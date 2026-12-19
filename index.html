@@ -68,6 +68,7 @@ body.insess .nav{transform:translateY(105%)}
 .navseg button svg{transition:transform .25s}
 .navseg button.on svg{transform:scale(1.08)}
 .navseg.drag .ind{transition:none!important}
+.v-f{animation:fade .25s ease both}
 .v-l{animation:vl .32s cubic-bezier(.3,.8,.25,1) both}.v-r{animation:vr .32s cubic-bezier(.3,.8,.25,1) both}
 @keyframes vl{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
 @keyframes vr{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
@@ -143,11 +144,12 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 <style>
 /* home: pick a day */
 .home{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--hh,64px) - var(--bh,0px) - var(--navv,0px));padding-block:12px;overflow:hidden}
-html.lock,html.lock body{overflow:hidden;overscroll-behavior:none;height:100%}
-/* on the day picker the page is a column: header, then the cards stretch to meet the bottom bar, whatever height the phone reports */
-html.lock body.onhome{display:flex;flex-direction:column;min-height:0}
-html.lock body.onhome>main,html.lock body.onhome #v-session{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
-html.lock body.onhome .home{flex:1;height:auto;min-height:0}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+/* day picker: pinned between the header and the bottom bar, so the cards always meet the bar */
+body.onhome .home{position:fixed;z-index:1;top:var(--hh,64px);bottom:calc(var(--navv,0px) + var(--bh,0px));left:0;right:0;height:auto;max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw);transition:bottom .4s cubic-bezier(.3,.8,.25,1)}
+/* iPhone home-screen app: with the see-through status bar, iOS can open the app with the page one status-bar shorter than the screen,
+   leaving an empty band under the bottom bar. A page at least screen + status bar tall makes iOS use the full screen. */
+@media (display-mode:standalone){html{min-height:calc(100% + var(--st))}}
 .big{min-height:0;container-type:size}
 @container (max-height:150px){.big .bm{display:none}}
 @container (max-height:118px){.big b{font-size:40px}.big small{display:none}.big em{top:10px;left:auto;right:14px}}
@@ -1099,7 +1101,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
 const VIEWS=['session','progress','plan'];
 function goView(v,anim,after){
   const from=VIEWS.indexOf(view),to=VIEWS.indexOf(v);
-  view=v;VIEWS.forEach(k=>{const el=$('#v-'+k);el.hidden=k!==v;el.style.transform='';el.style.opacity='';el.classList.remove('v-l','v-r','view-in')});if(anim)again($('#v-'+v),to>from?'v-l':to<from?'v-r':'view-in');
+  view=v;VIEWS.forEach(k=>{const el=$('#v-'+k);el.hidden=k!==v;el.style.transform='';el.style.opacity='';el.classList.remove('v-l','v-r','v-f','view-in')});if(anim)again($('#v-'+v),v==='session'?'v-f':to>from?'v-l':to<from?'v-r':'view-in');
   setSeg($('#tabs'),`[data-v="${v}"]`);if(v!=='session'){document.body.classList.remove('insess','onhome');setHeader()}
   if(v==='session'){animCards=true;renderSession()}if(v==='progress')renderProgress();if(v==='plan')renderPlan();
   updBar();window.scrollTo(0,0);if(after)setTimeout(after,50);
@@ -1117,12 +1119,12 @@ function goView(v,anim,after){
 {let sw=null;const M=$('main');
  const rend=v=>{if(v==='progress')renderProgress();else if(v==='plan')renderPlan();else renderSession()};
  const reset=el=>{if(!el)return;el.style.cssText=el.style.cssText.replace(/(transform|transition|position|top|left|width|opacity)[^;]*;?/g,'')};
- M.addEventListener('touchstart',e=>{if(e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1}},{passive:true});
+ M.addEventListener('touchstart',e=>{if(sw&&sw.dir)done();if(view==='session'||e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1}},{passive:true});
  M.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,W=M.clientWidth||innerWidth;
    if(!sw.dir){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4)sw.dir=1;else if(Math.abs(dy)>12){sw=null;return}else return}
    const i=VIEWS.indexOf(view),ni=dx<0?i+1:i-1,cur=$('#v-'+view);
    if(ni!==sw.ni){if(sw.nb){sw.nb.hidden=true;reset(sw.nb)}sw.ni=ni;sw.nb=null;
-     if(ni>=0&&ni<VIEWS.length){const v=VIEWS[ni],nb=$('#v-'+v),keepView=view;view=v;rend(v);view=keepView;setHeader();updBar();nb.hidden=false;nb.classList.remove('v-l','v-r','view-in');
+     if(ni>=1&&ni<VIEWS.length){const v=VIEWS[ni],nb=$('#v-'+v),keepView=view;view=v;rend(v);view=keepView;setHeader();updBar();nb.hidden=false;nb.classList.remove('v-l','v-r','view-in');
        const top=Math.max(0,scrollY-M.offsetTop);Object.assign(nb.style,{position:'absolute',top:top+'px',left:'0',width:'100%',transition:'none'});sw.nb=nb}}
    const edge=!sw.nb,x=edge?dx*.15:dx;sw.dx=x;cur.style.transition='none';cur.style.transform=`translateX(${x}px)`;
    if(sw.nb)sw.nb.style.transform=`translateX(${(dx<0?W:-W)+x}px)`;
