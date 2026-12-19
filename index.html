@@ -141,7 +141,11 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 
 <style>
 /* home: pick a day */
-.home{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--hh,64px) - var(--bh,0px) - var(--navv,0px));padding-block:12px}
+.home{display:flex;flex-direction:column;gap:10px;height:var(--homeh,calc(100dvh - var(--hh,64px) - var(--bh,0px) - var(--navv,0px)));padding-block:12px;overflow:hidden}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none;height:100%}
+.big{min-height:0}
+@media (max-height:620px){.big em{top:10px;left:auto;right:14px}}
+@media (max-height:700px){.big{padding:12px 18px}.big b{font-size:clamp(36px,10vw,48px)}.big .bm{display:none}}
 body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .bigs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .big{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;min-height:0;border:0;border-radius:24px;background:var(--c);color:var(--bg);padding:18px 20px;text-align:left;transition:transform .15s;animation:up .45s ease both;animation-delay:calc(var(--i)*70ms)}
@@ -769,8 +773,8 @@ function renderSession(dayAnim){
   updBar();
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return;c.outerHTML=card(id,i)}
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');requestAnimationFrame(()=>R.setProperty('--bh',sh?b.offsetHeight+'px':'0px'))}
-addEventListener('resize',()=>sizeHome());
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');requestAnimationFrame(()=>{const bh=sh?b.offsetHeight:0,nh=nv?$('#nav').offsetHeight:0,vh=(window.visualViewport&&visualViewport.height)||innerHeight;R.setProperty('--bh',bh+'px');R.setProperty('--homeh',Math.max(240,Math.floor(vh-$('.top').offsetHeight-nh-bh))+'px');document.documentElement.classList.toggle('lock',document.body.classList.contains('onhome'));if(document.body.classList.contains('onhome'))scrollTo(0,0)})}
+addEventListener('resize',()=>sizeHome());addEventListener('orientationchange',()=>setTimeout(sizeHome,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>sizeHome());
 function updBar(){const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
   if(!draft)return;{const t=draft.start&&draft.date===today()?Math.floor((Date.now()-draft.start)/1000):0;$('#elT').textContent=t>=3600?Math.floor(t/3600)+':'+pad2(Math.floor(t%3600/60))+':'+pad2(t%60):mmss(t)}const st=$('#stime');
