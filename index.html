@@ -112,7 +112,7 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .sv-grid b{display:block;font-size:34px;color:var(--c)}
 .sv-grid span{font-size:13px;color:var(--mute)}
 .mbox h2{font-size:30px;margin:0 0 4px}
-.mbox .sf{margin:14px 0}
+.mbox .sf{margin:14px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
 .mbox .sf b{color:var(--c)}
 .mbox .sf span{color:var(--mute);opacity:1}
 .mdate{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
@@ -123,7 +123,7 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .mbtn .bin{border:0;color:var(--hot);background:none}
 .mbtn .bin.arm{border:1.5px solid var(--hot)}
 /* toast, sheet */
-.toast{position:fixed;left:50%;bottom:calc(var(--navv,0px) + var(--bh,0px) + 16px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(max(var(--navv,0px) + var(--bh,0px),var(--sb)) + 16px);width:max-content;text-align:center;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
 .sheetbg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease both}
 .sheet{width:100%;max-width:640px;max-height:88dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:8px 16px calc(20px + var(--sb));animation:sheetin .3s cubic-bezier(.3,.8,.25,1) both;overscroll-behavior:contain}
@@ -142,8 +142,12 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 
 <style>
 /* home: pick a day */
-.home{display:flex;flex-direction:column;gap:10px;height:var(--homeh,calc(100dvh - var(--hh,64px) - var(--bh,0px) - var(--navv,0px)));padding-block:12px;overflow:hidden}
+.home{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--hh,64px) - var(--bh,0px) - var(--navv,0px));padding-block:12px;overflow:hidden}
 html.lock,html.lock body{overflow:hidden;overscroll-behavior:none;height:100%}
+/* on the day picker the page is a column: header, then the cards stretch to meet the bottom bar, whatever height the phone reports */
+html.lock body.onhome{display:flex;flex-direction:column;min-height:0}
+html.lock body.onhome>main,html.lock body.onhome #v-session{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+html.lock body.onhome .home{flex:1;height:auto;min-height:0}
 .big{min-height:0;container-type:size}
 @container (max-height:150px){.big .bm{display:none}}
 @container (max-height:118px){.big b{font-size:40px}.big small{display:none}.big em{top:10px;left:auto;right:14px}}
@@ -683,7 +687,7 @@ function openSheet(title,html,onMount){
   bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-close]'))close()});
   if(onMount)onMount(bg.querySelector('.sbody'),close);
 }
-addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetClose)sheetClose()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sheetClose)sheetClose();else if(modalClose)modalClose()});
 
 /* ---------- exercise picker ---------- */
 function picker(title,focusM,exclude,cb){
@@ -776,8 +780,8 @@ function renderSession(dayAnim){
   updBar();
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return;c.outerHTML=card(id,i)}
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');requestAnimationFrame(()=>{const bh=sh?b.offsetHeight:0,nh=nv?$('#nav').offsetHeight:0,vh=(window.visualViewport&&visualViewport.height)||innerHeight;R.setProperty('--bh',bh+'px');R.setProperty('--homeh',Math.max(240,Math.floor(vh-$('.top').offsetHeight-nh-bh))+'px');document.documentElement.classList.toggle('lock',document.body.classList.contains('onhome'));if(document.body.classList.contains('onhome'))scrollTo(0,0)})}
-addEventListener('resize',()=>sizeHome());addEventListener('orientationchange',()=>setTimeout(sizeHome,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>sizeHome());
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');document.documentElement.classList.toggle('lock',home);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if(document.body.classList.contains('onhome')&&scrollY)scrollTo(0,0)})}
+addEventListener('resize',()=>sizeHome());addEventListener('pageshow',()=>sizeHome());addEventListener('load',()=>sizeHome());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sizeHome());addEventListener('orientationchange',()=>setTimeout(sizeHome,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>sizeHome());
 function updBar(){const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
   if(!draft)return;{const t=draft.start&&draft.date===today()?Math.floor((Date.now()-draft.start)/1000):0;$('#elT').textContent=t>=3600?Math.floor(t/3600)+':'+pad2(Math.floor(t%3600/60))+':'+pad2(t%60):mmss(t)}const st=$('#stime');
@@ -797,13 +801,15 @@ function burst(c){
 }
 function flash(row,k){const i=row.querySelector(`[data-k="${k}"]`);i.parentElement.classList.add('need');i.focus();setTimeout(()=>i.parentElement.classList.remove('need'),1400);toast(k==='w'?'Enter the weight first (0 for bodyweight)':'Enter your reps first')}
 
+const sessMins=()=>draft.start&&Date.now()-draft.start<6*36e5?Math.max(1,Math.round((Date.now()-draft.start)/60000)):null;
+let modalClose=null;
 function confirmFinish(){
   const n=doneCount();if(!n){toast('Tick at least one set first');return}
-  const d=dayOf(draft.day),exs=draft.order.filter(k=>draft.ex[k].sets.some(s=>s.d)).length,left=draft.order.length-exs,mins=draft.start&&draft.date===today()?Math.max(1,Math.round((Date.now()-draft.start)/60000)):null;
+  const d=dayOf(draft.day),exs=draft.order.filter(k=>draft.ex[k].sets.some(s=>s.d)).length,left=draft.order.length-exs,mins=sessMins();
   const r=$('#modalRoot');
   r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox" style="--c:${COL[draft.day]||'var(--teal)'}"><h2 id="mT">Finish ${esc(d.short)}?</h2><p class="sub" style="margin:0">${left>0?`${left} exercise${left>1?'s':''} not started.`:'Every exercise done.'}</p><div class="sf"><div><b class="num">${n}</b><span>sets</span></div><div><b class="num">${exs}</b><span>exercises</span></div><div><b class="num">${mins??'–'}</b><span>minutes</span></div></div><label class="mdate">Date<input type="date" id="mDate" value="${esc(draft.date)}" max="${today()}"></label><div class="mbtn"><button class="go" data-m="save">Save session</button><button data-m="back">Keep training</button><button class="bin" data-m="bin">Discard session</button></div></div></div>`;
   document.body.style.overflow='hidden';const box=r.firstElementChild;box.querySelector('.go').focus();
-  const close=cb=>{box.classList.add('out');setTimeout(()=>{r.innerHTML='';document.body.style.overflow='';if(cb)cb()},180)};
+  const close=cb=>{modalClose=null;box.classList.add('out');setTimeout(()=>{r.innerHTML='';document.body.style.overflow='';if(cb)cb()},180)};modalClose=()=>close();
   box.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
     if(m==='save'){draft.date=box.querySelector('#mDate').value||draft.date;close(finish)}
     if(m==='back')close();
@@ -815,7 +821,7 @@ function finish(){
   draft.order.forEach(id=>{const x=draft.ex[id];const sets=x.sets.filter(s=>s.d).map(s=>({w:num(s.w)||0,r:num(s.r)||0}));if(sets.length)entries.push({id,name:info(id).name,sets})});
   entries.forEach(en=>{const h=hist(en.id);if(!h.length)return;const mt=Math.max(...h.map(p=>p.top)),mr=Math.max(...h.filter(p=>Math.abs(p.top-mt)<1e-9).map(p=>p.reps)),top=Math.max(...en.sets.map(s=>s.w)),at=en.sets.filter(s=>s.w===top),reps=at.reduce((a,s)=>a+s.r,0),set=at.reduce((a,b)=>b.r>a.r?b:a);if(top>mt+1e-9)prs.push({name:en.name,set,what:'new top weight'});else if(Math.abs(top-mt)<1e-9&&reps>mr)prs.push({name:en.name,set,what:`${reps} reps at this weight, up from ${mr}`})});
   const now=Date.now();
-  const doc={_id:uid('s'),ts:now,date:draft.date,day:draft.day,dayName:d.name,mins:draft.start&&draft.date===today()?Math.max(1,Math.round((now-draft.start)/60000)):null,note:draft.note||'',entries};
+  const doc={_id:uid('s'),ts:now,date:draft.date,day:draft.day,dayName:d.name,mins:sessMins(),note:draft.note||'',entries};
   sessions=sortS([doc,...sessions]);saveS();
   summary={...doc,prs,sets:n,vol:entries.reduce((a,en)=>a+en.sets.reduce((b,s)=>b+s.w*s.r,0),0)};
   stale=false;pendingDay=null;draft=newDraft(nextDay());saveDraft();animCards=true;renderSession(true);window.scrollTo(0,0);
@@ -825,7 +831,7 @@ function showSaved(s){
   const np=s.prs.length,r=$('#modalRoot');
   r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="sT"><div class="mbox saved" style="--c:${COL[s.day]||'var(--teal)'}"><div class="sv-ic">${CHECK}</div><h2 id="sT">Session saved</h2><p class="sub" style="margin:0">${esc(dayOf(s.day).short)} · ${esc(dlabel(s.date))}</p><div class="sv-grid"><div><b class="num">${np}</b><span>PR${np===1?'':'s'}</span></div><div><b class="num">${s.sets}</b><span>sets</span></div><div><b class="num">${s.mins??'–'}</b><span>minutes</span></div><div><b class="num">${Math.round(s.vol).toLocaleString('en-GB')}</b><span>kg moved</span></div></div><div class="mbtn"><button class="go" data-m="done">Done</button></div></div></div>`;
   document.body.style.overflow='hidden';const m=r.firstElementChild;m.querySelector('.go').focus();
-  m.addEventListener('click',e=>{if(!e.target.closest('[data-m=done]'))return;m.classList.add('out');setTimeout(()=>{r.innerHTML='';document.body.style.overflow=''},260)});
+  const shut=()=>{modalClose=null;m.classList.add('out');setTimeout(()=>{r.innerHTML='';document.body.style.overflow=''},260)};modalClose=shut;m.addEventListener('click',e=>{if(e.target.closest('[data-m=done]'))shut()});
 }
 
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -896,7 +902,7 @@ function renderProgress(){
   const ms=sessions.slice(0,10).map(s=>s.mins).filter(m=>m>0),avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
   const ids=[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sessions.flatMap(s=>s.entries.map(e=>e.id))])];
   const stl=ids.filter(id=>status(hist(id))[0]==='stalled').length;
-  $('#figs').innerHTML=[[d7,'sessions in the last 7 days'],[(d28/4).toFixed(1),'sessions a week','average over the last 4 weeks'],[avg??'–','min average session','from first ticked set to finish'],[stl,`stalled lift${stl===1?'':'s'}`,'no extra weight or reps for 3 sessions in a row: drop ~10% or swap it']].map(([v,l,s])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`).join('');
+  $('#figs').innerHTML=[[d7,'sessions in the last 7 days'],[String(Math.round(d28/4*10)/10),'sessions a week','average over the last 4 weeks'],[avg??'–','min average session','from first ticked set to finish'],[stl,`stalled lift${stl===1?'':'s'}`,'no extra weight or reps for 3 sessions in a row: drop ~10% or swap it']].map(([v,l,s])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`).join('');
   setSeg($('#weeks'),`[data-w="${weeks}"]`);
   renderGroups(ids);renderCal();renderData();
 }
@@ -974,7 +980,7 @@ function renderPlanEst(){const d=dayOf(planDay),a=adjust(d),sets=d.ex.reduce((x,
 function renderPlan(){
   if(!planDay||!plan.days.some(d=>d.id===planDay))planDay=draft?draft.day:plan.days[0].id;
   const seg=$('#planSeg');
-  if(!seg.querySelector('button')){seg.insertAdjacentHTML('beforeend',plan.days.map(d=>`<button data-pd="${esc(d.id)}">${esc(d.short)}</button>`).join(''))}
+  if([...seg.querySelectorAll('button')].map(b=>b.dataset.pd).join()!==plan.days.map(d=>d.id).join()){seg.querySelectorAll('button').forEach(b=>b.remove());seg.insertAdjacentHTML('beforeend',plan.days.map(d=>`<button data-pd="${esc(d.id)}">${esc(d.short)}</button>`).join(''))}
   seg.style.setProperty('--c',COL[planDay]||'var(--teal)');setSeg(seg,`[data-pd="${CSS.escape(planDay)}"]`);
   const d=dayOf(planDay);renderPlanEst();
   const F=[['sets','Sets'],['lo','Reps min'],['hi','Reps max'],['inc','+ kg'],['rest','Rest (s)']];
@@ -1136,7 +1142,7 @@ $('#homeBtn').addEventListener('pointerdown',e=>e.currentTarget.classList.add('p
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();if(!document.hidden&&draft&&draft.date!==today()&&!stale){checkStale();if(view==='session')renderSession()}});
 setInterval(tickRest,1000);
 [$('#tabs'),$('#weeks'),$('#planSeg')].forEach(el=>segRO.observe(el));
-new ResizeObserver(()=>sizeHome()).observe($('#nav'));
+{const ro=new ResizeObserver(()=>sizeHome());[$('#nav'),$('#bar'),$('.top')].forEach(el=>ro.observe(el))}
 
 
 checkStale();goView('session',false);setTimeout(()=>sync(),1500);
