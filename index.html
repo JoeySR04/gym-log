@@ -50,10 +50,14 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:va
 /* header */
 .top{position:sticky;top:0;z-index:5;background:var(--band);color:var(--bi);padding-top:var(--st)}
 .topin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding-block:8px}
-.top h1{font-size:28px;margin:0;line-height:1}
+.top h1{font-size:28px;margin:0;line-height:1;white-space:nowrap}
+@media(max-width:380px){.top h1{font-size:24px}#tabs button{padding:0 9px}}
 .top{transition:background-color .4s,color .4s}
 .hb,.el{display:none}
 body.insess .top{background:var(--c);color:var(--bg)}
+body.insess{--teal:var(--dc)}
+html{background:var(--band)}
+body{min-height:100dvh}
 body.insess #tabs{display:none}
 body.insess .hb{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgb(0 0 0/.14);color:inherit;margin-left:-4px;transition:transform .15s}
 body.insess .hb:active{transform:scale(.9)}
@@ -109,16 +113,17 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 
 <style>
 /* home: pick a day */
-.home{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 64px - var(--st) - 16px);padding-block:12px calc(12px + var(--sb))}
-.bigs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:330px}
-.big{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;border:0;border-radius:24px;background:var(--c);color:var(--bg);padding:18px 20px;text-align:left;transition:transform .15s;animation:up .45s ease both;animation-delay:calc(var(--i)*70ms)}
+.home{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--hh,64px) - var(--bh,0px));padding-block:12px calc(12px + var(--sbh,var(--sb)))}
+body.onhome,body.onhome.hasbar{padding-bottom:0}
+.bigs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.big{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;min-height:0;border:0;border-radius:24px;background:var(--c);color:var(--bg);padding:18px 20px;text-align:left;transition:transform .15s;animation:up .45s ease both;animation-delay:calc(var(--i)*70ms)}
 .big:active{transform:scale(.97)}
 .big .bi{position:absolute;right:20px;top:50%;width:min(30%,112px);aspect-ratio:1;transform:translateY(-50%);opacity:.22}
 .big .bi svg{width:100%;height:100%}
-.big b{font:700 clamp(46px,13vw,64px)/.95 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
-.big small{font-size:15px;font-weight:600;opacity:.85}
+.big b{font:700 clamp(44px,12vw,60px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin-bottom:2px}
+.big small{font-size:15px;font-weight:600;line-height:1.25;opacity:.85}
 .big em{position:absolute;top:16px;left:20px;font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg);color:var(--c)}
-.big .bm{font-size:13.5px;opacity:.8;margin-top:2px}
+.big .bm{font-size:13.5px;line-height:1.25;opacity:.8}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.8,.25,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 /* session */
@@ -208,7 +213,9 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .sum .btn{margin-top:12px;background:var(--bi);color:#07514c;border:0}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;transform:translateY(110%);transition:transform .35s cubic-bezier(.3,.8,.25,1),background .4s;background:var(--band);color:var(--bi);padding:10px max(16px,4vw) calc(10px + var(--sb));display:flex;align-items:center;gap:12px}
 .bar.show{transform:none}
-.bar.ready{background:#1b6e3c}
+.bar{background:color-mix(in srgb,var(--dc,var(--band)) 62%,#000)}
+.bar.ready{background:color-mix(in srgb,var(--dc,var(--band)) 85%,#000)}
+.bar .primary{color:color-mix(in srgb,var(--dc,#07514c) 70%,#000)}
 .rest{display:flex;align-items:baseline;gap:4px 8px;flex:1;flex-wrap:wrap;cursor:pointer}
 body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .rest b{font-size:36px}
@@ -711,7 +718,8 @@ function renderEst(){
   $('#est').innerHTML=t;
 }
 const onHome=()=>!draft.picked&&!stale;
-function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);$('.top').style.setProperty('--c',COL[draft.day]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:'Gym log';tickRest()}
+function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
+  requestAnimationFrame(()=>{const bg=getComputedStyle($('.top')).backgroundColor;const m=document.querySelector('meta[name=theme-color]');if(m&&bg)m.content=bg;document.documentElement.style.background=bg;sizeHome()});$('.top').style.setProperty('--c',COL[draft.day]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:'Gym log';tickRest()}
 function renderHome(){
   renderSummary();const nd=nextDay();
   $('#bigs').innerHTML=plan.days.map((d,i)=>{const last=sessions.find(s=>s.day===d.id),a=adjust(d),n=d.ex.length;
@@ -730,7 +738,9 @@ function renderSession(dayAnim){
   updBar();
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return;c.outerHTML=card(id,i)}
-function updBar(){const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
+function sizeHome(){const R=document.documentElement.style,b=$('#bar');R.setProperty('--hh',$('.top').offsetHeight+'px');R.setProperty('--bh',b.classList.contains('show')?b.offsetHeight+'px':'0px');R.setProperty('--sbh',b.classList.contains('show')?'0px':'env(safe-area-inset-bottom,0px)')}
+addEventListener('resize',()=>sizeHome());
+function updBar(){const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
   if(!draft)return;{const t=draft.start&&draft.date===today()?Math.floor((Date.now()-draft.start)/1000):0;$('#elT').textContent=t>=3600?Math.floor(t/3600)+':'+pad2(Math.floor(t%3600/60))+':'+pad2(t%60):mmss(t)}const st=$('#stime');
   st.textContent=draft.start&&draft.date===today()?`Started ${new Date(draft.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, ${Math.round((Date.now()-draft.start)/60000)} min in.`:'';
@@ -1038,7 +1048,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
 const VIEWS=['session','progress','plan'];
 function goView(v,anim,after){
   view=v;VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v});if(anim)again($('#v-'+v),'view-in');
-  setSeg($('#tabs'),`[data-v="${v}"]`);if(v!=='session')document.body.classList.remove('insess');
+  setSeg($('#tabs'),`[data-v="${v}"]`);if(v!=='session'){document.body.classList.remove('insess','onhome');setHeader()}
   if(v==='session'){animCards=true;renderSession()}if(v==='progress')renderProgress();if(v==='plan')renderPlan();
   updBar();window.scrollTo(0,0);if(after)setTimeout(after,50);
 }
