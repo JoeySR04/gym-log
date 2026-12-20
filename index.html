@@ -321,6 +321,14 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 <style>
 /* progress: one even 16px rhythm from header to footer */
 #v-progress:not([hidden]){display:flex;flex-direction:column;gap:16px;padding-top:16px}
+/* calendar view fills exactly the space between header and bottom bar: no scrolling needed */
+body.calfit #v-progress{height:calc(100dvh - var(--hh,64px) - var(--navv,0px) - var(--bh,0px) - 16px)}
+body.calfit #pg-cal{flex:1;min-height:0}
+body.calfit .calw{flex:1;min-height:0;display:flex}
+body.calfit .cal{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+body.calfit .cd{min-height:0}
+body.calfit .cd>span:not(.dn){display:none}
+body.calfit .figs{flex:none}
 #v-progress .psec{display:flex;flex-direction:column;gap:16px}
 #v-progress .psec[hidden]{display:none}
 .ptab button,#weeks button{flex:1 1 0}
@@ -691,7 +699,7 @@ let custom=Array.isArray(LS.get('gl2.custom'))?LS.get('gl2.custom'):[];
 let meta=LS.get('gl2.meta')||{};
 let weeks=[4,8,12].includes(LS.get('gl2.weeks'))?LS.get('gl2.weeks'):4;
 let draft=LS.get('gl2.draft');
-let view='session',summary=null,pendingDay=null,stale=false,planDay=null,openPlan=null,openGroup=null,selDay=null,calM=null;
+let ptab='groups',view='session',summary=null,pendingDay=null,stale=false,planDay=null,openPlan=null,openGroup=null,selDay=null,calM=null;
 let animCards=true;const openEx=new Set();
 const savePlan=()=>{LS.set('gl2.plan',plan);markDirty()},saveS=()=>{LS.set('gl2.sessions',sessions);markDirty()},saveC=()=>{LS.set('gl2.custom',custom);markDirty()},saveMeta=()=>LS.set('gl2.meta',meta);
 
@@ -882,7 +890,8 @@ function renderSession(dayAnim){
   updBar();
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return;c.outerHTML=card(id,i)}
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');document.documentElement.classList.toggle('lock',home);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if(document.body.classList.contains('onhome')&&scrollY)scrollTo(0,0)})}
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=calFit();document.body.classList.toggle('calfit',cf);document.documentElement.classList.toggle('lock',home||cf);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if((home||cf)&&scrollY)scrollTo(0,0)})}
+const calFit=()=>view==='progress'&&ptab==='cal';
 addEventListener('resize',()=>sizeHome());addEventListener('pageshow',()=>sizeHome());addEventListener('load',()=>sizeHome());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sizeHome());addEventListener('orientationchange',()=>setTimeout(sizeHome,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>sizeHome());
 function updBar(){const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
@@ -1041,8 +1050,8 @@ function renderProgress(){
   setSeg($('#weeks'),`[data-w="${weeks}"]`);setPtab(false);
   renderGroups(ids);renderCal();renderData();
 }
-let ptab=LS.get('gl2.ptab')==='cal'?'cal':'groups';
-function setPtab(anim){setSeg($('#ptab'),`[data-pt="${ptab}"]`);const a=$('#pg-groups'),c=$('#pg-cal');a.hidden=ptab!=='groups';c.hidden=ptab!=='cal';if(anim){const el=ptab==='cal'?c:a;el.classList.remove('v-l','v-r');again(el,ptab==='cal'?'v-l':'v-r')}}
+ptab=LS.get('gl2.ptab')==='cal'?'cal':'groups';
+function setPtab(anim){setTimeout(sizeHome);setSeg($('#ptab'),`[data-pt="${ptab}"]`);const a=$('#pg-groups'),c=$('#pg-cal');a.hidden=ptab!=='groups';c.hidden=ptab!=='cal';if(anim){const el=ptab==='cal'?c:a;el.classList.remove('v-l','v-r');again(el,ptab==='cal'?'v-l':'v-r')}}
 segSlide($('#ptab'),b=>{if(b.dataset.pt===ptab)return;ptab=b.dataset.pt;LS.set('gl2.ptab',ptab);selDay=null;setPtab(true)});
 function groupData(ids){const by={};ids.forEach(id=>{const m=muscleOf(id);(by[m]=by[m]||[]).push(id)});return by}
 function grpInfo(m,list){const ch=list.map(id=>exChange(id,weeks)).filter(c=>c!==null),avg=ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null;return{ch,avg,st:cstat(avg),name:m==='other'?'Other':MUS[m][0],col:m==='other'?'var(--teal)':mcol(m)}}
@@ -1322,6 +1331,25 @@ $('#pasteBox').addEventListener('click',e=>{if(e.target.id!=='ptGo')return;const
 function csv(){const rows=[['date','day','exercise','set','kg','reps','energy_drink']];sessions.slice().reverse().forEach(s=>s.entries.forEach(e=>e.sets.forEach((t,i)=>rows.push([s.date,s.day,e.name,i+1,t.w,t.r,s.energy?'yes':'no']))));return rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n')}
 $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.clipboard.writeText(t);toast('Log copied. Paste it to Claude for a review.')}catch(e){$('#pasteBox').innerHTML='<label class="sub" for="cv">Copy this text:</label><textarea id="cv" rows="6" readonly></textarea>';$('#cv').value=t;$('#cv').select()}});
 
+/* pages that fit the screen (day picker, calendar): a drag stretches them with heavy resistance and they spring back */
+{let el=null,y0=0,x0=0,dir=0;const M=$('main');
+ const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):document.body.classList.contains('calfit')?$('#v-progress'):null;
+ const band=d=>{const H=innerHeight,c=.18;return Math.sign(d)*(1-1/(Math.abs(d)*c/H+1))*H};
+ M.addEventListener('touchstart',e=>{el=null;dir=0;if(e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild)return;const t=target();if(!t)return;el=t;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
+ M.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
+   if(!dir){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx))dir=1;else if(Math.abs(dx)>8){el=null;return}else return}
+   e.preventDefault();el.style.transition='none';el.style.transform=`translateY(${band(dy).toFixed(1)}px)`},{passive:false});
+ const end=()=>{if(!el)return;const t=el;el=null;if(!dir)return;t.style.transition='transform .5s cubic-bezier(.2,.9,.25,1)';t.style.transform='';setTimeout(()=>{t.style.transition=''},520)};
+ M.addEventListener('touchend',end,{passive:true});M.addEventListener('touchcancel',end,{passive:true});}
+/* while a pop-out is open nothing behind it moves: touches outside it are swallowed, and its own scroll never hands over to the page */
+{let py=0,px=0;
+ const open=()=>$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||$('#viewRoot').firstElementChild;
+ document.addEventListener('touchstart',e=>{py=e.touches[0].clientY;px=e.touches[0].clientX},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{if(!open())return;const t=e.touches[0],dy=t.clientY-py,dx=t.clientX-px;py=t.clientY;px=t.clientX;
+   const sc=e.target.closest('.mbox,.sheet');if(!sc||$('#viewRoot').firstElementChild){e.preventDefault();return}
+   if(Math.abs(dx)>Math.abs(dy)){if(!e.target.closest('.phs'))e.preventDefault();return}
+   const top=sc.scrollTop<=0,bot=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;if((dy>0&&top)||(dy<0&&bot))e.preventDefault()},{passive:false,capture:true});
+ document.addEventListener('wheel',e=>{if(!open())return;const sc=e.target.closest('.mbox,.sheet');if(!sc)e.preventDefault()},{passive:false});}
 /* ---------- views ---------- */
 const VIEWS=['session','progress','plan'];
 function goView(v,anim,after){
