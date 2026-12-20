@@ -1156,7 +1156,7 @@ function openDay(k,cell){
     const del=e.target.closest('[data-del]');
     if(del){if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='Tap again to delete';setTimeout(()=>{if(del.isConnected){del.classList.remove('arm');del.textContent='Delete session'}},4000);return}
       const gone=sessions.find(s=>s._id===del.dataset.del);(gone&&gone.photos||[]).forEach(PH.del);
-      sessions=sessions.filter(s=>s._id!==del.dataset.del);saveS();toast('Session deleted');
+      tomb.add(del.dataset.del);saveTomb();sessions=sessions.filter(s=>s._id!==del.dataset.del);saveS();toast('Session deleted');
       if(!(sessByDay()[k]||[]).length){cell=null;selDay=null;shut();setTimeout(renderProgress,260)}else{fill();renderProgress();setSel(k)}}
   });
   md.addEventListener('change',e=>{const i=e.target.closest('[data-en]');if(!i)return;const s=sessions.find(x=>x._id===i.dataset.en);if(s){s.energy=i.checked;saveS()}});
@@ -1228,7 +1228,14 @@ const FILE='/contents/gym-log.json';
 const ghReq=(path,opt={})=>fetch('https://api.github.com/repos/'+gh.repo+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
 function b64(t){const b=new TextEncoder().encode(t);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)}
 function unb64(v){const bin=atob(String(v).replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
-const payload=()=>JSON.stringify({app:'gym-log',v:2,exported:new Date().toISOString(),plan,sessions,custom});
+const payload=()=>JSON.stringify({app:'gym-log',v:2,exported:new Date().toISOString(),plan,sessions,custom,deleted:[...tomb]});
+/* deleted session ids, so a merge never brings a deleted session back */
+const tomb=new Set(Array.isArray(LS.get('gl2.deleted'))?LS.get('gl2.deleted'):[]);const saveTomb=()=>LS.set('gl2.deleted',[...tomb]);
+/* before uploading, pull in anything the backup has that this phone doesn't, so one copy of the app can never wipe another's sessions */
+function mergeRemote(data){if(!data)return 0;(data.deleted||[]).forEach(id=>tomb.add(id));saveTomb();const before=sessions.length;sessions=sessions.filter(s=>!tomb.has(s._id));
+  const have=new Set(sessions.map(s=>s._id)),keys=new Set(sessions.map(s=>s.date+'|'+s.day+'|'+s.entries.length));let added=0;
+  okSessions(data.sessions).forEach(s=>{if(!s._id||tomb.has(s._id)||have.has(s._id)||keys.has(s.date+'|'+s.day+'|'+s.entries.length))return;sessions.push({...s,energy:s.energy??true});added++});
+  if(added||sessions.length!==before){sessions=sortS(sessions);LS.set('gl2.sessions',sessions);if(view==='progress')renderProgress();else if(view==='session'&&onHome())renderHome()}return added}
 function ghErr(e){const c=e&&e.status;return c===401?'GitHub rejected the token. It may have expired: make a new one and paste it in.':c===403?'The token can’t write to that repository. It needs Contents: Read and write.':c===404?'Repository not found. Check the name, and that the token has access to it.':'Couldn’t reach GitHub. It will try again when you’re back online.'}
 let syncing=false,syncAgain=false,syncT;
 function markDirty(){if(!ghOn())return;gh.dirty=true;saveGh();clearTimeout(syncT);syncT=setTimeout(sync,3000)}
@@ -1253,7 +1260,7 @@ async function sync(force){
   if(!ghOn()||(!gh.dirty&&!force))return;if(syncing){syncAgain=true;return}
   syncing=true;
   try{for(let k=0;k<2;k++){
-      if(!gh.sha){const rm=await remote();gh.sha=rm?rm.sha:''}
+      {const rm=await remote();gh.sha=rm?rm.sha:'';if(rm)mergeRemote(rm.data)}
       const body={message:`Gym log backup, ${today()} (${sessions.length} sessions)`,content:b64(payload())};if(gh.sha)body.sha=gh.sha;
       const r=await ghReq(FILE,{method:'PUT',body:JSON.stringify(body)});
       if(r.ok){const j=await r.json();gh.sha=j.content.sha;gh.last=Date.now();gh.err='';gh.bad=false;gh.dirty=false;await syncPhotos();break}
@@ -1290,7 +1297,7 @@ async function backup(){
 }
 function mergeSessions(list){
   const have=new Set(sessions.map(s=>s._id)),keys=new Set(sessions.map(s=>s.date+'|'+s.day+'|'+s.entries.length));let added=0;
-  okSessions(list).forEach(s=>{const id=s._id||uid('s');const k=s.date+'|'+s.day+'|'+s.entries.length;if(have.has(id)||keys.has(k))return;sessions.push({...s,energy:s.energy??true,_id:id,ts:s.ts||dnum(s.date)*864e5});have.add(id);keys.add(k);added++});
+  okSessions(list).forEach(s=>{const id=s._id||uid('s');if(tomb.has(id))return;const k=s.date+'|'+s.day+'|'+s.entries.length;if(have.has(id)||keys.has(k))return;sessions.push({...s,energy:s.energy??true,_id:id,ts:s.ts||dnum(s.date)*864e5});have.add(id);keys.add(k);added++});
   sessions=sortS(sessions);saveS();return added;
 }
 function importJSON(o,keepPlan){
