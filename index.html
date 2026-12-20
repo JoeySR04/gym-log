@@ -327,7 +327,13 @@ body.calfit #pg-cal{flex:1;min-height:0}
 body.calfit .calw{flex:1;min-height:0;display:flex}
 body.calfit .cal{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
 body.calfit .cd{min-height:0}
-body.calfit .cd>span:not(.dn){display:none}
+body.calfit .cd{container-type:size;padding:3px 4px;gap:0;line-height:1.15}
+.cd .r1{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap;line-height:1.15}
+body.calfit .cd .r1{flex-wrap:nowrap;white-space:nowrap;gap:3px;font-family:"Barlow Condensed",Barlow,sans-serif}
+body.calfit .cd .r1 .dn,body.calfit .cd .r1 b{font-size:14px;font-family:inherit;letter-spacing:0}
+body.calfit .cd .ex{font-size:10.5px;white-space:nowrap}
+@container (max-height:26px){.cd .ex{display:none}}
+@container (max-height:38.5px){.cd .ex+.ex{display:none}}
 body.calfit .figs{flex:none}
 #v-progress .psec{display:flex;flex-direction:column;gap:16px}
 #v-progress .psec[hidden]{display:none}
@@ -1046,7 +1052,7 @@ function renderProgress(){
   const ms=sessions.slice(0,10).map(s=>s.mins).filter(m=>m>0),avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
   const ids=[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sessions.flatMap(s=>s.entries.map(e=>e.id))])];
   const stl=ids.filter(id=>status(hist(id))[0]==='stalled').length;
-  $('#figs').innerHTML=[[d7,`session${d7===1?'':'s'} last week`],[String(Math.round(d28/4*10)/10),'avg/week last month'],[avg??'–','min avg session'],[stl,`stalled lift${stl===1?'':'s'}`]].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  $('#figs').innerHTML=[[d7,`session${d7===1?'':'s'} in the last week`],[String(Math.round(d28/4*10)/10),'avg/week last month'],[avg??'–','min avg session'],[stl,`stalled lift${stl===1?'':'s'}`]].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('');
   setSeg($('#weeks'),`[data-w="${weeks}"]`);setPtab(false);
   renderGroups(ids);renderCal();renderData();
 }
@@ -1119,7 +1125,7 @@ function renderCal(dir){
   let cnt=0,mins=0;
   for(let d=1;d<=days;d++){const k=y+'-'+pad2(m+1)+'-'+pad2(d),ss=byD[k]||[],t=k===today(),sel=selDay===k?' sel':'';
     if(ss.length){cnt+=ss.length;ss.forEach(s=>mins+=s.mins||0);const s=ss[0],n=ss.reduce((a,x)=>a+x.entries.reduce((b,e)=>b+e.sets.length,0),0),mn=ss.reduce((a,x)=>a+(x.mins||0),0),lab=ss.map(x=>dayOf(x.day).id===x.day?dayOf(x.day).short:(x.dayName||x.day)).join('+');
-      h+=`<button class="cd has${ss.length>1?' multi':''}${t?' today':''}${sel}" data-d="${k}" style="--c:${COL[s.day]||'var(--teal)'};--c2:${COL[(ss[1]||s).day]||'var(--teal)'}" aria-label="${esc(dlabel(k))}: ${esc(lab)}, ${n} sets"><span class="dn">${d}</span><b>${esc(lab)}</b><span>${n} sets</span>${mn?`<span>${mn} min</span>`:''}</button>`}
+      h+=`<button class="cd has${ss.length>1?' multi':''}${t?' today':''}${sel}" data-d="${k}" style="--c:${COL[s.day]||'var(--teal)'};--c2:${COL[(ss[1]||s).day]||'var(--teal)'}" aria-label="${esc(dlabel(k))}: ${esc(lab)}, ${n} sets"><span class="r1"><span class="dn">${d}</span><b>${esc(lab)}</b></span><span class="ex">${n} sets</span>${mn?`<span class="ex">${mn} min</span>`:''}</button>`}
     else h+=`<button class="cd${t?' today':''}${sel}" data-e="${k}" aria-label="${esc(dlabel(k))}: no session"><span class="dn">${d}</span></button>`}
   const c=$('#cal');c.innerHTML=h;c.classList.remove('in-l','in-r');if(dir)again(c,dir>0?'in-l':'in-r');
 }
