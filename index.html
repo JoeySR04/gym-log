@@ -327,13 +327,15 @@ body.calfit #pg-cal{flex:1;min-height:0}
 body.calfit .calw{flex:1;min-height:0;display:flex}
 body.calfit .cal{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
 body.calfit .cd{min-height:0}
-body.calfit .cd{container-type:size;padding:3px 4px;gap:0;line-height:1.15}
-.cd .r1{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap;line-height:1.15}
-body.calfit .cd .r1{flex-wrap:nowrap;white-space:nowrap;gap:3px;font-family:"Barlow Condensed",Barlow,sans-serif}
-body.calfit .cd .r1 .dn,body.calfit .cd .r1 b{font-size:14px;font-family:inherit;letter-spacing:0}
-body.calfit .cd .ex{font-size:10.5px;white-space:nowrap}
-@container (max-height:26px){.cd .ex{display:none}}
-@container (max-height:38.5px){.cd .ex+.ex{display:none}}
+/* day boxes: the text scales with the box (container units) so it uses the space; date always on its own line */
+body.calfit .cd{container-type:size;padding:4px 5px;gap:0;justify-content:flex-start}
+body.calfit .cd .r1{display:flex;flex-direction:column;align-items:flex-start;gap:0;white-space:nowrap}
+body.calfit .cd .dn,body.calfit .cd b,body.calfit .cd .ex{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:0;white-space:nowrap}
+body.calfit .cd .dn{font-size:min(26cqh,40cqw);font-weight:700}
+body.calfit .cd b{font-size:min(23cqh,36cqw);font-weight:700}
+body.calfit .cd .ex{font-size:min(20cqh,31cqw);font-weight:600;opacity:.92}
+@container (max-height:52px){body.calfit .cd .ex+.ex{display:none}body.calfit .cd .dn{font-size:min(33cqh,40cqw)}body.calfit .cd b{font-size:min(29cqh,36cqw)}body.calfit .cd .ex{font-size:min(26cqh,31cqw)}}
+@container (max-height:34px){body.calfit .cd .ex{display:none}body.calfit .cd .dn{font-size:min(46cqh,40cqw)}body.calfit .cd b{font-size:min(40cqh,36cqw)}}
 body.calfit .figs{flex:none}
 #v-progress .psec{display:flex;flex-direction:column;gap:16px}
 #v-progress .psec[hidden]{display:none}
