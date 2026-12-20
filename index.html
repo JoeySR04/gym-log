@@ -69,7 +69,8 @@ html,body{overflow-x:hidden}
 body.insess .nav{transform:translateY(105%)}
 .navseg{max-width:560px;margin:0 auto;background:none!important;padding:0}
 .navseg .ind{top:2px;bottom:2px}
-.navseg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;font-size:12px;padding:0 6px;flex:1 1 0}
+.nav{padding-top:3px;padding-bottom:max(3px,calc(var(--sb) - 16px))}
+.navseg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:42px;line-height:1.25;font-size:12px;padding:0 6px;flex:1 1 0}
 .navseg button svg{transition:transform .25s}
 .navseg button.on svg{transform:scale(1.08)}
 .navseg.drag .ind{transition:none!important}
@@ -174,6 +175,7 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 <style>
 /* home: pick a day */
 .home{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--hh,64px) - var(--bh,0px) - var(--navv,0px));padding-block:12px;overflow:hidden}
+#summary:empty{display:none}
 html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 /* day picker: pinned between the header and the bottom bar, so the cards always meet the bar */
 body.onhome .home{position:fixed;z-index:1;top:var(--hh,64px);bottom:calc(var(--navv,0px) + var(--bh,0px));left:0;right:0;height:auto;max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw);transition:bottom .4s cubic-bezier(.3,.8,.25,1)}
@@ -837,8 +839,9 @@ const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
   requestAnimationFrame(()=>{const bg=getComputedStyle($('.top')).backgroundColor;const m=document.querySelector('meta[name=theme-color]');if(m&&bg)m.content=bg;document.documentElement.style.background=bg;sizeHome()});$('.top').style.setProperty('--c',COL[draft.day]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:'Gym log';$('#hIcon').innerHTML=ins?(ICON[draft.day]||''):'';tickRest()}
 function renderHome(){
-  renderSummary();const nd=nextDay();
-  $('#bigs').innerHTML=plan.days.map((d,i)=>{const last=sessions.find(s=>s.day===d.id),a=adjust(d),n=d.ex.length;
+  renderSummary();const nd=nextDay(),top=doneCount()?draft.day:nd,k=Math.max(0,plan.days.findIndex(d=>d.id===top));
+  /* rotate so the day that's up next (or in progress) is always first */
+  $('#bigs').innerHTML=[...plan.days.slice(k),...plan.days.slice(0,k)].map((d,i)=>{const last=sessions.find(s=>s.day===d.id),a=adjust(d),n=d.ex.length;
     return`<button class="big" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:${i}">${doneCount()&&d.id===draft.day?`<em>In progress · ${doneCount()} set${doneCount()>1?'s':''}</em>`:d.id===nd&&!doneCount()?'<em>Next up</em>':''}<span class="bi">${ICON[d.id]||ICON.def}</span><b>${esc(d.short)}</b><small>${esc(d.name)}</small><span class="bm">${n} exercises · about ${a.mins} min${last?` · last done ${esc(dshort(last.date))}`:''}</span></button>`}).join('');
 }
 function renderSession(dayAnim){
@@ -1303,7 +1306,7 @@ setInterval(tickRest,1000);
 [$('#tabs'),$('#weeks'),$('#planSeg'),$('#themeSeg')].forEach(el=>segRO.observe(el));
 setSeg($('#themeSeg'),`[data-th="${document.documentElement.dataset.theme}"]`);
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;document.documentElement.dataset.theme=t;LS.set('gl2.theme',t);setSeg($('#themeSeg'),`[data-th="${t}"]`);setHeader()});
-{const ro=new ResizeObserver(()=>sizeHome());[$('#nav'),$('#bar'),$('.top')].forEach(el=>ro.observe(el))}
+{const ro=new ResizeObserver(()=>sizeHome());[$('#nav'),$('#bar'),$('.top')].forEach(el=>ro.observe(el,{box:'border-box'}))}
 
 /* sessions logged before the energy drink box existed were all with one */
 if(sessions.some(s=>s.energy===undefined)){sessions.forEach(s=>{if(s.energy===undefined)s.energy=true});saveS()}
