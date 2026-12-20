@@ -241,6 +241,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .more>div{overflow:hidden}
 .more .aim{margin-top:8px}
 .card{position:relative}
+.card.part{border-color:var(--c)}
 .card.all{border-color:var(--c);background:color-mix(in srgb,var(--c) 11%,var(--card));transition:border-color .3s,background-color .4s}
 @keyframes shake{0%,100%{transform:none}15%{transform:translateX(-7px) rotate(-1deg)}30%{transform:translateX(6px) rotate(.8deg)}45%{transform:translateX(-5px) rotate(-.5deg)}60%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
 @keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 60%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
@@ -341,9 +342,9 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .grp.open{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
 .grp.bounce{animation:squish .34s cubic-bezier(.3,.8,.25,1)}
 @keyframes squish{0%{transform:scale(1)}35%{transform:scale(.965)}70%{transform:scale(1.012)}100%{transform:scale(1)}}
-.grp>button{width:100%;display:flex;align-items:stretch;gap:10px;min-height:56px;padding:8px 12px 8px 10px;border:0;background:none;text-align:left}
-.grp>button>*{align-self:center}
-.grp .vb{flex:none;align-self:stretch;width:5px;border-radius:99px;background:var(--c);margin:2px 2px 2px 0}
+.grp{position:relative}
+.grp>button{width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px 8px 26px;border:0;background:none;text-align:left}
+.grp .vb{position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--c);pointer-events:none}
 .grp .gn{flex:1;font-weight:700;font-size:17px}
 .grp .gn small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
 .chg{font:700 20px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
@@ -807,7 +808,7 @@ function picker(title,focusM,exclude,cb){
 /* ---------- session view ---------- */
 function card(id,i){
   const e=info(id),x=draft.ex[id],s=suggest(e,x.sets.length),h=hist(id),L=h[h.length-1],done=x.sets.filter(t=>t.d).length,sid=esc(id);
-  return `<article class="card${done&&done>=x.sets.length?' all':''}" data-id="${sid}" style="--i:${i}">
+  return `<article class="card${done&&done>=x.sets.length?' all':done?' part':''}" data-id="${sid}" style="--i:${i}">
 <header><span class="no">${i+1}</span><button class="nm" data-a="info" aria-expanded="${openEx.has(id)}"><h3>${esc(e.name)}</h3><span class="chev">▶</span></button><span class="tg num">${x.sets.length} × ${e.lo}–${e.hi}</span></header>
 <p class="last">${L?`Last, ${esc(dshort(L.date))}: `+L.sets.map(t=>`<span class="num">${esc(fmt(num(t.w)))}×${esc(t.r)}</span>`).join(''):'No history yet'}</p>
 <div class="more${openEx.has(id)?' open':''}"><div>
@@ -904,7 +905,7 @@ const PH={db:null,
   async tx(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('p',mode),st=t.objectStore('p'),r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})},
   put(id,b){return PH.tx('readwrite',st=>st.put(b,id))},keys(){return PH.tx('readonly',st=>st.getAllKeys())},get(id){return PH.tx('readonly',st=>st.get(id))},del(id){return PH.tx('readwrite',st=>st.delete(id)).catch(()=>{})}};
 const purl=new Map();
-async function photoURL(id){if(purl.has(id))return purl.get(id);const b=await PH.get(id).catch(()=>null);if(!b)return null;const u=URL.createObjectURL(b);purl.set(id,u);return u}
+async function photoURL(id){if(purl.has(id))return purl.get(id);const b=await PH.get(id).catch(()=>null)||await photoFromGh(id);if(!b)return null;const u=URL.createObjectURL(b);purl.set(id,u);return u}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.8)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 const CAM='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
 /* a row of thumbnails plus an "add photo" tile; get() returns the ids, set(ids) stores them */
@@ -1010,6 +1011,8 @@ $('#cards').addEventListener('click',ev=>{
       row.classList.toggle('done',t.d);b.setAttribute('aria-pressed',String(t.d));b.setAttribute('aria-label',(t.d?'Undo':'Log')+' set '+(j+1));
       if(t.d)again(row,'pop');else row.classList.remove('pop');
       const done=x.sets.filter(s=>s.d).length,all=done>=x.sets.length;
+      c.classList.toggle('part',done>0&&!all);
+      if(!t.d&&!doneCount()){draft.start=null;draft.lastTick=null;draft.lastEx=null}
       if(all&&!c.classList.contains('all')){c.classList.add('all');again(c,'fin');burst(c);try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}}else if(!all)c.classList.remove('all','fin');
       saveDraft();updBar();if(stale||pendingDay)renderNotice();return}
   }
@@ -1192,7 +1195,7 @@ const whenTxt=t=>{const d=new Date(t),k=ymd(d),tm=d.toLocaleTimeString('en-GB',{
 function renderGhStatus(){
   const st=$('#ghStat');if(!st)return;const on=ghOn();
   $('#ghForm').hidden=on;$('#ghBtns').hidden=!on;
-  st.innerHTML=on?`Saving your log to <b>${esc(gh.repo)}</b> after every session. ${gh.err?`<span class="bad">${esc(gh.err)}</span>`:gh.dirty?'Changes waiting to upload.':gh.last?`<span class="ok">Up to date</span>, last saved ${esc(whenTxt(gh.last))}.`:''}`:'Connect a private GitHub repository and your log saves itself after every session. Never paste the token anywhere except here.';
+  st.innerHTML=on?`Saving your log and photos to <b>${esc(gh.repo)}</b> after every session. ${gh.err?`<span class="bad">${esc(gh.err)}</span>`:gh.dirty?'Changes waiting to upload.':gh.last?`<span class="ok">Up to date</span>, last saved ${esc(whenTxt(gh.last))}.`:''}`:'Connect a private GitHub repository and your log saves itself after every session. Never paste the token anywhere except here.';
   if(on&&gh.err&&gh.bad){$('#ghForm').hidden=false;$('#ghRepo').value=gh.repo}
 }
 /* GitHub sync */
@@ -1206,6 +1209,22 @@ const payload=()=>JSON.stringify({app:'gym-log',v:2,exported:new Date().toISOStr
 function ghErr(e){const c=e&&e.status;return c===401?'GitHub rejected the token. It may have expired: make a new one and paste it in.':c===403?'The token can’t write to that repository. It needs Contents: Read and write.':c===404?'Repository not found. Check the name, and that the token has access to it.':'Couldn’t reach GitHub. It will try again when you’re back online.'}
 let syncing=false,syncAgain=false,syncT;
 function markDirty(){if(!ghOn())return;gh.dirty=true;saveGh();clearTimeout(syncT);syncT=setTimeout(sync,3000)}
+/* photos go up as separate files (photos/<id>.jpg) after the log itself; gh.ph remembers what's uploaded */
+function b64bin(u){let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)}
+const PFILE=id=>`/contents/photos/${encodeURIComponent(id)}.jpg`;
+async function syncPhotos(){
+  gh.ph=gh.ph||{};const want=new Set(sessions.flatMap(s=>s.photos||[]));let failed=false;
+  for(const id of want){if(gh.ph[id])continue;
+    try{const b=await PH.get(id);if(!b)continue;const body={message:`Gym log photo ${id}`,content:b64bin(new Uint8Array(await b.arrayBuffer()))};
+      let r=await ghReq(PFILE(id),{method:'PUT',body:JSON.stringify(body)});
+      if(r.status===422){const g=await ghReq(PFILE(id));if(g.ok){const j=await g.json();gh.ph[id]=j.sha;saveGh();continue}}
+      if(!r.ok){failed=true;continue}const j=await r.json();gh.ph[id]=j.content.sha;saveGh()}catch(e){failed=true}}
+  for(const id of Object.keys(gh.ph)){if(want.has(id))continue;
+    try{const r=await ghReq(PFILE(id),{method:'DELETE',body:JSON.stringify({message:`Remove gym log photo ${id}`,sha:gh.ph[id]})});if(r.ok||r.status===404){delete gh.ph[id];saveGh()}else failed=true}catch(e){failed=true}}
+  if(failed){gh.dirty=true;saveGh()}
+}
+/* a photo that isn't on this phone (e.g. after restoring) is fetched from the GitHub backup */
+async function photoFromGh(id){if(!ghOn())return null;try{const r=await ghReq(PFILE(id),{headers:{}});if(!r.ok)return null;const j=await r.json();if(!j.content)return null;const bin=atob(j.content.replace(/\s/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const b=new Blob([u],{type:'image/jpeg'});await PH.put(id,b);gh.ph=gh.ph||{};gh.ph[id]=j.sha;saveGh();return b}catch(e){return null}}
 async function remote(){const r=await ghReq(FILE);if(r.status===404)return null;if(!r.ok)throw r;const j=await r.json();return{sha:j.sha,data:j.content?JSON.parse(unb64(j.content)):null}}
 async function sync(force){
   if(!ghOn()||(!gh.dirty&&!force))return;if(syncing){syncAgain=true;return}
@@ -1214,7 +1233,7 @@ async function sync(force){
       if(!gh.sha){const rm=await remote();gh.sha=rm?rm.sha:''}
       const body={message:`Gym log backup, ${today()} (${sessions.length} sessions)`,content:b64(payload())};if(gh.sha)body.sha=gh.sha;
       const r=await ghReq(FILE,{method:'PUT',body:JSON.stringify(body)});
-      if(r.ok){const j=await r.json();gh.sha=j.content.sha;gh.last=Date.now();gh.err='';gh.bad=false;gh.dirty=false;break}
+      if(r.ok){const j=await r.json();gh.sha=j.content.sha;gh.last=Date.now();gh.err='';gh.bad=false;gh.dirty=false;await syncPhotos();break}
       if((r.status===409||r.status===422)&&k===0){gh.sha='';continue}
       throw r}
   }catch(e){gh.err=ghErr(e);gh.bad=e&&(e.status===401||e.status===403||e.status===404)}
