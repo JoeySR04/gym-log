@@ -62,7 +62,7 @@ body.insess .topin{justify-content:flex-start}
 body.insess .hi{display:block;width:34px;height:34px;opacity:.4;flex:none}
 body.insess .hi svg{width:100%;height:100%}
 body.insess .el{margin-left:auto}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--band);color:var(--bi);padding:4px max(10px,3vw) calc(3px + var(--sb));transition:transform .4s cubic-bezier(.3,.8,.25,1);touch-action:none}
@@ -154,6 +154,14 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .mbtn .go{background:var(--c);border-color:var(--c);color:var(--bg)}
 .mbtn .bin{border:0;color:var(--hot);background:none}
 .mbtn .bin.arm{border:1.5px solid var(--hot)}
+/* portrait only: iPhone home-screen apps can't lock rotation, so landscape phones get a turn-back screen */
+.rot{display:none}
+@media (orientation:landscape) and (max-height:520px){.rot{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--band);color:var(--bi);font-size:20px;text-align:center}html,body{overflow:hidden}}
+/* soft fade where the page meets the header and the bottom bar */
+.top::after,.nav::before,.bar::before{content:'';position:absolute;left:0;right:0;height:18px;pointer-events:none;transition:opacity .3s}
+.top::after{top:100%;background:linear-gradient(var(--bg),transparent)}
+.nav::before,.bar::before{bottom:100%;background:linear-gradient(transparent,var(--bg))}
+body.onhome .top::after,body.onhome .nav::before,body.hasbar .nav::before,.bar:not(.show)::before{opacity:0}
 /* toast, sheet */
 .toast{position:fixed;left:50%;bottom:calc(max(var(--navv,0px) + var(--bh,0px),var(--sb)) + 16px);width:max-content;text-align:center;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
@@ -315,9 +323,12 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .fig b{display:block;font-size:clamp(28px,8.5vw,40px);line-height:1}
 .fig span{font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.2}
 @media(min-width:600px){.figs{gap:12px}.fig span{font-size:14px}}
-.gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
-.gh h3{margin:0;font-size:26px}
-.gh .seg{min-width:190px}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:26px 0 10px}
+.gh h3{margin:0;font-size:clamp(22px,6.4vw,26px);white-space:nowrap}
+.gh .ghb{flex:none}
+.gh .seg{flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.gh .seg button{padding:0 clamp(7px,2.4vw,11px);min-height:38px;font-size:15px}
+.navseg{touch-action:none;user-select:none;-webkit-user-select:none}
 .ghb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;min-height:44px;transition:transform .15s}
 .ghb:active{transform:scale(.95)}
 .inf{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);color:var(--mute);display:grid;place-items:center;font:700 13px/1 Barlow,sans-serif;font-style:italic;transition:background-color .25s,color .25s,border-color .25s}
@@ -480,6 +491,7 @@ svg .gl2{stroke:var(--line)}
 </main>
 
 <div class="bar" id="bar"><div class="rest" id="restArea" role="button" tabindex="0" aria-label="Back to your session"><b id="rest" class="num">0:00</b><span id="restT">Tick a set to start rest</span></div><button class="primary" id="finish">Finish session</button></div>
+<div class="rot" aria-hidden="true"><svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="6" width="18" height="32" rx="4"/><path d="M21 33h6"/><path d="M38 16a16 16 0 0 1 0 16"/><path d="M38 32l-4-1M38 32l1-4"/></svg><b>Turn your phone upright</b></div>
 <div id="modalRoot"></div><div id="viewRoot"></div>
 <div id="fx" aria-hidden="true"></div>
 <nav class="nav" id="nav" aria-label="Views"><div class="seg navseg" id="tabs"><span class="ind" aria-hidden="true"></span><button data-v="session" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><rect x="2" y="8" width="3.5" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="18.5" y="8" width="3.5" height="8" rx="1" fill="currentColor" stroke="none"/></svg><span>Session</span></button><button data-v="progress"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button><button data-v="plan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Plan</span></button></div></nav>
@@ -751,6 +763,12 @@ function todayMins(){const items=draft.order.map(id=>({e:info(id),n:draft.ex[id]
 
 /* ---------- segmented controls ---------- */
 function placeSeg(el,anim){const b=el.querySelector('button.on'),ind=el.querySelector('.ind');if(!b||!ind)return;if(!anim)el.classList.remove('go');ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(!anim)requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('go')))}
+/* press, or hold and slide: the item under the finger is selected as soon as the finger reaches it */
+function segSlide(el,pick){let on=false;const at=x=>[...el.querySelectorAll('button')].find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<r.right});
+  el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}const b=at(e.clientX);if(b)pick(b)});
+  el.addEventListener('pointermove',e=>{if(!on)return;const b=at(e.clientX);if(b)pick(b)});
+  ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,()=>{on=false}));
+  el.addEventListener('keydown',e=>{const b=e.target.closest('button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(b)}})}
 function setSeg(el,sel){el.querySelectorAll('button').forEach(b=>{const on=b.matches(sel);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});placeSeg(el,el.classList.contains('go'))}
 const segRO=new ResizeObserver(es=>es.forEach(e=>placeSeg(e.target,false)));
 
@@ -884,7 +902,7 @@ const sessMins=()=>draft.start&&Date.now()-draft.start<6*36e5?Math.max(1,Math.ro
 const PH={db:null,
   open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('gl2-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
   async tx(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('p',mode),st=t.objectStore('p'),r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})},
-  put(id,b){return PH.tx('readwrite',st=>st.put(b,id))},get(id){return PH.tx('readonly',st=>st.get(id))},del(id){return PH.tx('readwrite',st=>st.delete(id)).catch(()=>{})}};
+  put(id,b){return PH.tx('readwrite',st=>st.put(b,id))},keys(){return PH.tx('readonly',st=>st.getAllKeys())},get(id){return PH.tx('readonly',st=>st.get(id))},del(id){return PH.tx('readwrite',st=>st.delete(id)).catch(()=>{})}};
 const purl=new Map();
 async function photoURL(id){if(purl.has(id))return purl.get(id);const b=await PH.get(id).catch(()=>null);if(!b)return null;const u=URL.createObjectURL(b);purl.set(id,u);return u}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.8)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
@@ -1028,7 +1046,7 @@ $('#groups').addEventListener('click',e=>{
   const x=e.target.closest('[data-ex]');if(x)exDetail(x.dataset.ex);
 });
 $('#mgB').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));$('#mgI').classList.toggle('open',o)});
-$('#weeks').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;weeks=+b.dataset.w;LS.set('gl2.weeks',weeks);setSeg($('#weeks'),`[data-w="${weeks}"]`);renderGroups([...new Set([...plan.days.flatMap(d=>d.ex.map(x=>x.id)),...sessions.flatMap(s=>s.entries.map(x=>x.id))])])});
+segSlide($('#weeks'),b=>{if(+b.dataset.w===weeks)return;weeks=+b.dataset.w;LS.set('gl2.weeks',weeks);setSeg($('#weeks'),`[data-w="${weeks}"]`);renderGroups([...new Set([...plan.days.flatMap(d=>d.ex.map(x=>x.id)),...sessions.flatMap(s=>s.entries.map(x=>x.id))])])});
 
 function exDetail(id){
   const e=info(id),h=hist(id),L=h[h.length-1],s=status(h),c=exChange(id,weeks),best=h.length?Math.round(Math.max(...h.map(p=>p.e1))):null;
@@ -1267,11 +1285,11 @@ function goView(v,anim,after){
 /* bottom nav: tap or drag along it */
 {const tb=$('#tabs'),ind=tb.querySelector('.ind'),btns=[...tb.querySelectorAll('button')];let dr=null;
  const idxAt=x=>{const r=tb.getBoundingClientRect(),w=btns[0].offsetWidth;return Math.max(0,Math.min(btns.length-1,Math.floor((x-r.left-3)/w)))};
- const follow=x=>{const r=tb.getBoundingClientRect(),w=btns[0].offsetWidth;const left=Math.max(3,Math.min(r.width-3-w,x-r.left-w/2));ind.style.transform=`translateX(${left}px)`;const i=idxAt(x);btns.forEach((b,k)=>b.classList.toggle('on',k===i))};
- tb.addEventListener('pointerdown',e=>{dr={x:e.clientX,moved:false,id:e.pointerId};try{tb.setPointerCapture(e.pointerId)}catch(_){}});
- tb.addEventListener('pointermove',e=>{if(!dr)return;if(!dr.moved&&Math.abs(e.clientX-dr.x)>6){dr.moved=true;tb.classList.add('drag')}if(dr.moved)follow(e.clientX)});
- const end=e=>{if(!dr)return;const wasDrag=dr.moved;dr=null;tb.classList.remove('drag');const v=btns[idxAt(e.clientX)].dataset.v;if(v!==view)goView(v,true);else{setSeg(tb,`[data-v="${view}"]`);if(!wasDrag&&v==='session'&&!onHome()&&!document.body.classList.contains('insess'))toSession()}};
- tb.addEventListener('pointerup',end);tb.addEventListener('pointercancel',()=>{dr=null;tb.classList.remove('drag');setSeg(tb,`[data-v="${view}"]`)});
+ /* sliding a held finger selects each item as it passes over it */
+ tb.addEventListener('pointerdown',e=>{dr={x:e.clientX,moved:false,id:e.pointerId,i:idxAt(e.clientX)};try{tb.setPointerCapture(e.pointerId)}catch(_){}});
+ tb.addEventListener('pointermove',e=>{if(!dr)return;if(!dr.moved&&Math.abs(e.clientX-dr.x)>6)dr.moved=true;if(!dr.moved)return;const i=idxAt(e.clientX);if(i!==dr.i){dr.i=i;const v=btns[i].dataset.v;if(v!==view)goView(v,true)}});
+ const end=e=>{if(!dr)return;const wasDrag=dr.moved;dr=null;if(wasDrag){setSeg(tb,`[data-v="${view}"]`);return}const v=btns[idxAt(e.clientX)].dataset.v;if(v!==view)goView(v,true);else if(v==='session'&&!onHome()&&!document.body.classList.contains('insess'))toSession()};
+ tb.addEventListener('pointerup',end);tb.addEventListener('pointercancel',()=>{dr=null;setSeg(tb,`[data-v="${view}"]`)});
  tb.addEventListener('keydown',e=>{const b=e.target.closest('button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(b.dataset.v!==view)goView(b.dataset.v,true)}});}
 /* swipe between pages: both pages follow the finger */
 {let sw=null;const M=$('main');
@@ -1279,7 +1297,7 @@ function goView(v,anim,after){
  /* the day picker is pinned to the screen, so on Session it's the picker itself that slides */
  const pane=v=>v==='session'&&document.body.classList.contains('onhome')?$('#home'):$('#v-'+v);
  const reset=el=>{if(!el)return;el.style.cssText=el.style.cssText.replace(/(transform|transition|position|top|left|width|opacity)[^;]*;?/g,'')};
- M.addEventListener('touchstart',e=>{if(sw&&sw.dir)done();if((view==='session'&&!onHome())||e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1}},{passive:true});
+ M.addEventListener('touchstart',e=>{if(sw&&sw.dir)done();if((view==='session'&&!onHome())||e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step,.seg')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1}},{passive:true});
  M.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,W=M.clientWidth||innerWidth;
    if(!sw.dir){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4)sw.dir=1;else if(Math.abs(dy)>12){sw=null;return}else return}
    const i=VIEWS.indexOf(view),ni=dx<0?i+1:i-1,cur=pane(view);
@@ -1312,6 +1330,8 @@ $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]'
 if(sessions.some(s=>s.energy===undefined)){sessions.forEach(s=>{if(s.energy===undefined)s.energy=true});saveS()}
 checkStale();if(plan.days.map(groupDay).some(Boolean)){savePlan();refreshDraft()}
 goView('session',false);setTimeout(()=>sync(),1500);
+/* a photo is only kept once its session is saved: clear out any left from sessions that were discarded or never finished */
+setTimeout(()=>{if(!window.indexedDB)return;PH.keys().then(ks=>{const keep=new Set([...sessions.flatMap(s=>s.photos||[]),...((draft&&draft.photos)||[])]);(ks||[]).forEach(k=>{if(!keep.has(k))PH.del(k)})}).catch(()=>{})},2500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
