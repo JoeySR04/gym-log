@@ -1118,25 +1118,27 @@ function goView(v,anim,after){
 /* swipe between pages: both pages follow the finger */
 {let sw=null;const M=$('main');
  const rend=v=>{if(v==='progress')renderProgress();else if(v==='plan')renderPlan();else renderSession()};
+ /* the day picker is pinned to the screen, so on Session it's the picker itself that slides */
+ const pane=v=>v==='session'&&document.body.classList.contains('onhome')?$('#home'):$('#v-'+v);
  const reset=el=>{if(!el)return;el.style.cssText=el.style.cssText.replace(/(transform|transition|position|top|left|width|opacity)[^;]*;?/g,'')};
- M.addEventListener('touchstart',e=>{if(sw&&sw.dir)done();if(view==='session'||e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1}},{passive:true});
+ M.addEventListener('touchstart',e=>{if(sw&&sw.dir)done();if((view==='session'&&!onHome())||e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1}},{passive:true});
  M.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,W=M.clientWidth||innerWidth;
    if(!sw.dir){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4)sw.dir=1;else if(Math.abs(dy)>12){sw=null;return}else return}
-   const i=VIEWS.indexOf(view),ni=dx<0?i+1:i-1,cur=$('#v-'+view);
-   if(ni!==sw.ni){if(sw.nb){sw.nb.hidden=true;reset(sw.nb)}sw.ni=ni;sw.nb=null;
-     if(ni>=1&&ni<VIEWS.length){const v=VIEWS[ni],nb=$('#v-'+v),keepView=view;view=v;rend(v);view=keepView;setHeader();updBar();nb.hidden=false;nb.classList.remove('v-l','v-r','view-in');
-       const top=Math.max(0,scrollY-M.offsetTop);Object.assign(nb.style,{position:'absolute',top:top+'px',left:'0',width:'100%',transition:'none'});sw.nb=nb}}
+   const i=VIEWS.indexOf(view),ni=dx<0?i+1:i-1,cur=pane(view);
+   if(ni!==sw.ni){if(sw.nb){sw.sec.hidden=true;reset(sw.nb)}sw.ni=ni;sw.nb=null;sw.sec=null;
+     if(ni>=0&&ni<VIEWS.length&&(ni>0||onHome())){const v=VIEWS[ni],sec=$('#v-'+v),keepView=view;view=v;rend(v);view=keepView;setHeader();updBar();sec.hidden=false;sec.classList.remove('v-l','v-r','v-f','view-in');
+       const top=Math.max(0,scrollY-M.offsetTop);Object.assign(sec.style,{position:'absolute',top:top+'px',left:'0',width:'100%',transition:'none'});sw.nb=sec;sw.sec=sec}}
    const edge=!sw.nb,x=edge?dx*.15:dx;sw.dx=x;cur.style.transition='none';cur.style.transform=`translateX(${x}px)`;
    if(sw.nb)sw.nb.style.transform=`translateX(${(dx<0?W:-W)+x}px)`;
    const tb=$('#tabs'),ind=tb.querySelector('.ind'),bw=tb.querySelector('button').offsetWidth;tb.classList.add('drag');ind.style.transform=`translateX(${3+(i-x/W)*bw}px)`},{passive:true});
- const done=()=>{if(!sw||!sw.dir){sw=null;return}const s2=sw;sw=null;const W=M.clientWidth||innerWidth,cur=$('#v-'+view),dx=s2.dx||0,v=Math.abs(dx)/Math.max(1,Date.now()-s2.t);
+ const done=()=>{if(!sw||!sw.dir){sw=null;return}const s2=sw;sw=null;const W=M.clientWidth||innerWidth,cur=pane(view),dx=s2.dx||0,v=Math.abs(dx)/Math.max(1,Date.now()-s2.t);
    $('#tabs').classList.remove('drag');
    const go=s2.nb&&(Math.abs(dx)>W*.33||(v>.5&&Math.abs(dx)>40));const T='transform .28s cubic-bezier(.3,.8,.25,1)';
    cur.style.transition=T;if(s2.nb)s2.nb.style.transition=T;
    if(go){cur.style.transform=`translateX(${dx<0?-W:W}px)`;s2.nb.style.transform='translateX(0)';
      setTimeout(()=>{reset(cur);reset(s2.nb);goView(VIEWS[s2.ni],false)},290)}
    else{cur.style.transform='translateX(0)';if(s2.nb)s2.nb.style.transform=`translateX(${dx<0?W:-W}px)`;setSeg($('#tabs'),`[data-v="${view}"]`);
-     setTimeout(()=>{reset(cur);if(s2.nb){s2.nb.hidden=true;reset(s2.nb)}},290)}};
+     setTimeout(()=>{reset(cur);if(s2.nb){s2.sec.hidden=true;reset(s2.nb)}},290)}};
  M.addEventListener('touchend',done,{passive:true});M.addEventListener('touchcancel',done,{passive:true});}
 document.addEventListener('touchstart',()=>{},{passive:true});
 $('#homeBtn').addEventListener('pointerdown',e=>e.currentTarget.classList.add('press'));
