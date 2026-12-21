@@ -833,7 +833,9 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const sortS=a=>a.slice().sort((p,q)=>String(q.date||'').localeCompare(String(p.date||''))||(q.ts||0)-(p.ts||0));
 const clamp=(v,a,b,d)=>{const n=num(v);return Number.isFinite(n)?Math.min(b,Math.max(a,n)):d};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-function again(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+/* replay an entrance animation; once it ends the class comes off, so its held end-state can't block later transforms (the stretch-and-bounce) */
+function again(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+ const f=e=>{if(e.target!==el)return;el.removeEventListener('animationend',f);el.classList.remove(cls)};el.addEventListener('animationend',f)}
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)}
 
 function okEx(e){const x={id:String(e.id||uid('x')),name:String(e.name||'').trim()||'Exercise',sets:Math.round(clamp(e.sets,1,10,3)),lo:Math.round(clamp(e.lo,1,50,8)),hi:Math.round(clamp(e.hi,1,60,12)),inc:clamp(e.inc,.25,50,2.5),rest:Math.round(clamp(e.rest,15,900,90)),tip:String(e.tip||'').slice(0,240)};if(e.m)x.m=String(e.m);if(x.hi<x.lo)[x.lo,x.hi]=[x.hi,x.lo];return x}
@@ -1671,7 +1673,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
 {let el=null,y0=0,x0=0,dir=0;const M=$('main');
  /* every page: if it all fits on screen, a vertical drag stretches it and it springs back to the same place; pages taller than the screen scroll normally */
  const fits=()=>document.documentElement.scrollHeight<=innerHeight+1;
- const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):document.body.classList.contains('calfit')?null:fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
+ const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):document.body.classList.contains('calfit')?$('#v-calendar'):fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
  const band=d=>{const H=innerHeight,c=.55;return Math.sign(d)*(1-1/(Math.abs(d)*c/H+1))*H};
  M.addEventListener('touchstart',e=>{el=null;dir=0;if(e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild)return;const t=target();if(!t)return;el=t;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
  M.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
