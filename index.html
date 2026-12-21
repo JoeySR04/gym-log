@@ -732,6 +732,28 @@ body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 4px 12px -6px rgb(0 
 .step{background:color-mix(in srgb,var(--line) 50%,var(--bg));box-shadow:inset 0 2px 4px var(--well)}
 .top:not(body.insess .top),.nav{background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--band) 95%,#fff),color-mix(in srgb,var(--band) 95%,#000));background-blend-mode:soft-light,normal}
 .nav{box-shadow:0 -6px 16px -10px var(--lift)}
+
+/* ===== Floating dock (Joey picked option 3, Dec 2026): the footer and the rest bar are raised rounded bars that float above the bottom edge.
+   The fixed strips stay full width (so measured heights still work) but are see-through; the dock is drawn inside them. */
+.nav,.bar{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 80%,transparent))!important;border-top:0!important;box-shadow:none!important}
+.nav::before,.bar::before{display:none}
+.nav{padding:0 12px max(10px,calc(var(--sb) - 12px))!important}
+.seg.navseg{max-width:560px;padding:4px 3px;border-radius:22px;
+  background-color:var(--card)!important;background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,#fff),var(--card))!important;background-blend-mode:soft-light,normal;
+  box-shadow:inset 0 1px 0 var(--hi),0 10px 24px -6px rgb(0 0 0/.35),0 2px 4px rgb(0 0 0/.08)}
+.seg.navseg .ind{top:4px;bottom:4px}
+.navseg .ind::before{inset:0 2px;border-radius:16px;background:color-mix(in srgb,var(--ink) 9%,var(--card));box-shadow:inset 0 2px 4px var(--well)}
+/* rest bar: same dock shape, in the day colour, sitting just above the footer dock (or the screen edge in a session) */
+.bar{padding:6px 12px calc(10px + var(--sbb,var(--sb)))!important;gap:0}
+.bar::after{content:'';position:absolute;z-index:-1;left:12px;right:12px;top:6px;bottom:calc(10px + var(--sbb,var(--sb)));border-radius:22px;
+  background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-color:var(--s);background-blend-mode:soft-light,normal;
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.3),inset 0 -2px 0 rgb(0 0 0/.15),0 10px 24px -6px rgb(0 0 0/.35)}
+.bar>.rest{padding:10px 0 10px 16px;gap:4px 8px}
+.bar>button,.bar>.primary{margin:0 10px 0 12px}
+.bar .rf{left:24px;top:6px;width:calc(var(--rp,0)*(100% - 48px));border-radius:0 0 3px 3px}
+/* header: sits on a clear shadow so it reads as a separate layer */
+body:not(.insess) .top{border-bottom-color:transparent;background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,#fff),var(--card))!important;background-color:var(--card);box-shadow:inset 0 -1px 0 var(--line),0 8px 18px -8px var(--lift)}
+body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 8px 18px -8px rgb(0 0 0/.4)}
 </style>
 
 <script>
