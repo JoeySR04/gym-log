@@ -1666,7 +1666,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
  /* every page: if it all fits on screen, a vertical drag stretches it and it springs back to the same place; pages taller than the screen scroll normally */
  const fits=()=>document.documentElement.scrollHeight<=innerHeight+1;
  const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):document.body.classList.contains('calfit')?$('#v-calendar'):fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
- const band=d=>{const H=innerHeight,c=.18;return Math.sign(d)*(1-1/(Math.abs(d)*c/H+1))*H};
+ const band=d=>{const H=innerHeight,c=.55;return Math.sign(d)*(1-1/(Math.abs(d)*c/H+1))*H};
  M.addEventListener('touchstart',e=>{el=null;dir=0;if(e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild)return;const t=target();if(!t)return;el=t;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
  M.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
    if(!dir){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx))dir=1;else if(Math.abs(dx)>8){el=null;return}else return}
