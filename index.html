@@ -439,6 +439,11 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 #v-muscles:not([hidden]),#v-calendar:not([hidden]){display:flex;flex-direction:column;gap:16px;padding-top:16px}
 /* calendar view fills exactly the space between header and bottom bar: no scrolling needed */
 body.calfit #v-calendar{height:calc(100dvh - var(--hh,64px) - var(--navv,0px) - var(--bh,0px) - 16px)}
+/* the calendar scrolls inside itself by 1px, so iPhone gives it its own native stretch-and-bounce */
+body.calfit #v-calendar{overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.calfit #v-calendar::-webkit-scrollbar{display:none}
+body.calfit #v-calendar{position:relative}
+body.calfit #v-calendar::after{content:'';position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
 body.calfit .calw{flex:1;min-height:0;display:flex}
 body.calfit .cal{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
 body.calfit .cd{min-height:0}
@@ -1127,7 +1132,7 @@ function renderSession(dayAnim){
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return null;c.outerHTML=card(id,i);requestAnimationFrame(()=>fitPager(true));return $('#cards').children[i]}
 new ResizeObserver(()=>{if(!$('#pager').hidden)fitPager(true)}).observe($('#cards'));
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=calFit();document.body.classList.toggle('calfit',cf);document.documentElement.classList.toggle('lock',home);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if((home||cf)&&scrollY)scrollTo(0,0)})}
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=calFit();document.body.classList.toggle('calfit',cf);document.documentElement.classList.toggle('lock',home||cf);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if((home||cf)&&scrollY)scrollTo(0,0)})}
 const calFit=()=>view==='calendar';
 addEventListener('resize',()=>sizeHome());addEventListener('pageshow',()=>sizeHome());addEventListener('load',()=>sizeHome());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sizeHome());addEventListener('orientationchange',()=>setTimeout(sizeHome,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>sizeHome());
 function updBar(){const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
@@ -1262,10 +1267,11 @@ $('#cards').addEventListener('click',ev=>{
   const e=info(id),row=b.closest('.set'),a=b.dataset.a,fj=focJ(x);
   if(a==='next'){goEx(draft.order.indexOf(id)+1);return}
   if(a==='plate'){const t=x.sets[fj],w=num(t.w);setW(id,fj,(w>=BAR?w:BAR)+2*(+b.dataset.p));updPlates(id,true);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return}
-  if(a==='unplate'){const t=x.sets[fj],w=num(t.w);if(!(w>BAR))return;const {out}=loadOf(w);const lp=out[out.length-1];if(c._off)return;setW(id,fj,lp?w-2*lp[0]:BAR);
-    /* the outer plates slide off the bar ends and fade, then the bar redraws without them */
-    const go=[...c.querySelectorAll('.bbsvg .pl[data-last]')];if(reduced()||!go.length){updPlates(id,false);return}c._off=true;
-    Promise.all(go.map(pl=>pl.animate([{transform:'none',opacity:1},{opacity:1,offset:.6},{transform:`translateX(${pl.dataset.side==='l'?-70:70}px)`,opacity:0}],{duration:300,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}).finished)).then(()=>{c._off=false;updPlates(id,false)});return}
+  if(a==='unplate'){const t=x.sets[fj],w=num(t.w);if(!(w>BAR))return;const {out}=loadOf(w);const lp=out[out.length-1];setW(id,fj,lp?w-2*lp[0]:BAR);
+    /* the bar updates at once (so taps never wait); copies of the removed plates slide off the ends */
+    const gone=[...c.querySelectorAll('.bbsvg .pl[data-last]')].map(pl=>pl.cloneNode(true));updPlates(id,false);
+    const sv=c.querySelector('.bbsvg');if(sv&&!reduced())gone.forEach(pl=>{pl.removeAttribute('data-last');pl.classList.add('gone');sv.append(pl);
+      pl.animate([{transform:'none',opacity:1},{transform:`translateX(${pl.dataset.side==='l'?-70:70}px)`,opacity:0}],{duration:280,easing:'cubic-bezier(.4,0,.7,.4)',fill:'forwards'}).finished.then(()=>pl.remove())});return}
   if(a==='dbopen'){if(dbOpen.has(id))dbOpen.delete(id);else dbOpen.add(id);const nc=rerenderCard(id);if(dbOpen.has(id))centreDb(nc,false);return}
   if(a==='dbpick'){const r=b.closest('.dbrow');if(r._noclick)return;r._user=true;
     /* a tapped pair is picked straight away, then the rack slides it into the middle */
@@ -1665,7 +1671,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
 {let el=null,y0=0,x0=0,dir=0;const M=$('main');
  /* every page: if it all fits on screen, a vertical drag stretches it and it springs back to the same place; pages taller than the screen scroll normally */
  const fits=()=>document.documentElement.scrollHeight<=innerHeight+1;
- const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
+ const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):document.body.classList.contains('calfit')?null:fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
  const band=d=>{const H=innerHeight,c=.55;return Math.sign(d)*(1-1/(Math.abs(d)*c/H+1))*H};
  M.addEventListener('touchstart',e=>{el=null;dir=0;if(e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild)return;const t=target();if(!t)return;el=t;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
  M.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
@@ -1676,11 +1682,11 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
  /* the same stretch for a mouse wheel / trackpad, and for dragging with a mouse */
  const busy=()=>$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild;
  let wa=0,wt=null,wel=null;
- M.addEventListener('wheel',e=>{if(busy()||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const t=target();if(!t)return;e.preventDefault();wel=t;wa=Math.max(-innerHeight,Math.min(innerHeight,wa-e.deltaY));
+ M.addEventListener('wheel',e=>{if(busy()||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const t=document.body.classList.contains('calfit')?$('#v-calendar'):target();if(!t)return;e.preventDefault();wel=t;wa=Math.max(-innerHeight,Math.min(innerHeight,wa-e.deltaY));
    t.style.transition='none';t.style.transform=`translateY(${band(wa).toFixed(1)}px)`;clearTimeout(wt);
    wt=setTimeout(()=>{wa=0;wel.style.transition='transform .5s cubic-bezier(.2,.9,.25,1)';wel.style.transform='';const w=wel;setTimeout(()=>{w.style.transition=''},520)},140)},{passive:false});
  let md=null;
- M.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||busy())return;const t=target();if(!t)return;md={t,y:e.clientY,x:e.clientX,on:false}});
+ M.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||busy())return;const t=document.body.classList.contains('calfit')?$('#v-calendar'):target();if(!t)return;md={t,y:e.clientY,x:e.clientX,on:false}});
  addEventListener('pointermove',e=>{if(!md)return;const dy=e.clientY-md.y;if(!md.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(e.clientX-md.x))return;md.on=true}
    md.t.style.transition='none';md.t.style.transform=`translateY(${band(dy).toFixed(1)}px)`});
  addEventListener('pointerup',()=>{if(!md)return;const m=md;md=null;if(!m.on)return;
