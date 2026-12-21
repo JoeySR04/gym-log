@@ -410,7 +410,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .sets .set.cmp.done .tick{height:36px}
 .sets .set.foc{border:1.5px solid var(--ink);border-radius:12px;padding:8px 8px 8px 6px;margin:4px -8px 4px -6px;background:var(--card)}
 .sv{display:flex;align-items:baseline;justify-content:center;gap:4px;border:0;background:none;padding:0;min-height:44px;align-items:center;color:var(--mute);font-size:13px}
-.sv b{font:700 24px "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sv b{font:700 24px "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block}
 .set.done .sv b{color:var(--ink)}
 .sets .step{height:50px}
 .sets .step input{font-size:24px}
@@ -1122,6 +1122,14 @@ function fitPager(anim){
   cs.style.transform=`translateX(${-c*100}%)`;pg.style.height=p?p.offsetHeight+'px':'auto';
   if(!anim)requestAnimationFrame(()=>{cs.classList.remove('drag');pg.style.transition=''});
 }
+/* rows change size when a set is ticked (a ticked set is shorter); measure before, then ease each row from its old height to its new one */
+const rowHs=c=>{const m={};c.querySelectorAll('.sets .set').forEach(r=>{const b=r.querySelector('.sv b');m[r.dataset.j]=[r.offsetHeight,b?parseFloat(getComputedStyle(b).fontSize):0]});return m};
+function flipRows(c,old){if(!c||reduced())return;let any=false;
+  c.querySelectorAll('.sets .set').forEach(r=>{const o=old[r.dataset.j];if(!o)return;const h=r.offsetHeight;if(Math.abs(h-o[0])<1)return;any=true;
+    const opt={duration:280,easing:'cubic-bezier(.3,.8,.25,1)'};
+    if(h>o[0])r.animate([{height:o[0]+'px',overflow:'hidden'},{height:h+'px',overflow:'hidden'}],opt);else r.animate([{height:o[0]+'px'},{height:h+'px'}],opt);
+    r.querySelectorAll('.sv b').forEach(b=>{const f=parseFloat(getComputedStyle(b).fontSize);if(o[1]&&f&&Math.abs(f-o[1])>.5)b.animate([{transform:`scale(${o[1]/f})`},{transform:'none'}],opt)})});
+  if(any)trackH(c,320)}
 /* while a panel inside the card opens or closes, the pager's height follows it frame by frame */
 function trackH(c,ms=380){const pg=$('#pager'),t0=performance.now();pg.style.transition='none';
   const f=()=>{pg.style.height=c.offsetHeight+'px';if(performance.now()-t0<ms)requestAnimationFrame(f);else pg.style.transition=''};requestAnimationFrame(f)}
@@ -1312,7 +1320,7 @@ $('#cards').addEventListener('click',ev=>{
         for(let k=j+1;k<x.sets.length;k++)if(!x.sets[k].d)x.sets[k].w=t.w}
       else{delete t.at;x.f=j}
       if(!t.d&&!doneCount()){draft.start=null;draft.lastTick=null;draft.lastEx=null}
-      const nc=rerenderCard(id),nr=nc.querySelector(`.set[data-j="${j}"]`);if(t.d&&nr)again(nr,'pop');
+      const oh=rowHs(c),nc=rerenderCard(id),nr=nc.querySelector(`.set[data-j="${j}"]`);if(t.d&&nr)again(nr,'pop');flipRows(nc,oh);
       const all=x.sets.every(s=>s.d);
       saveDraft();updBar();renderStrip();
       if(all&&!was){const i=draft.order.indexOf(id),sg=$('#strip').children[i];if(sg)again(sg,'pop');burst(nc.querySelector('.sets'));try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
