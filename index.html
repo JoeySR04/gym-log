@@ -1262,7 +1262,10 @@ $('#cards').addEventListener('click',ev=>{
   const e=info(id),row=b.closest('.set'),a=b.dataset.a,fj=focJ(x);
   if(a==='next'){goEx(draft.order.indexOf(id)+1);return}
   if(a==='plate'){const t=x.sets[fj],w=num(t.w);setW(id,fj,(w>=BAR?w:BAR)+2*(+b.dataset.p));updPlates(id,true);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return}
-  if(a==='unplate'){const t=x.sets[fj],w=num(t.w);if(!(w>BAR))return;const {out}=loadOf(w);const lp=out[out.length-1];setW(id,fj,lp?w-2*lp[0]:BAR);updPlates(id,false);return}
+  if(a==='unplate'){const t=x.sets[fj],w=num(t.w);if(!(w>BAR))return;const {out}=loadOf(w);const lp=out[out.length-1];if(c._off)return;setW(id,fj,lp?w-2*lp[0]:BAR);
+    /* the outer plates slide off the bar ends and fade, then the bar redraws without them */
+    const go=[...c.querySelectorAll('.bbsvg .pl[data-last]')];if(reduced()||!go.length){updPlates(id,false);return}c._off=true;
+    Promise.all(go.map(pl=>pl.animate([{transform:'none',opacity:1},{opacity:1,offset:.6},{transform:`translateX(${pl.dataset.side==='l'?-70:70}px)`,opacity:0}],{duration:300,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}).finished)).then(()=>{c._off=false;updPlates(id,false)});return}
   if(a==='dbopen'){if(dbOpen.has(id))dbOpen.delete(id);else dbOpen.add(id);const nc=rerenderCard(id);if(dbOpen.has(id))centreDb(nc,false);return}
   if(a==='dbpick'){const r=b.closest('.dbrow');if(r._noclick)return;r._user=true;
     /* a tapped pair is picked straight away, then the rack slides it into the middle */
