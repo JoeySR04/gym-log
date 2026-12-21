@@ -755,17 +755,14 @@ body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 4px 12px -6px rgb(0 
 body:not(.insess) .top{border-bottom-color:transparent;background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,#fff),var(--card))!important;background-color:var(--card);box-shadow:inset 0 -1px 0 var(--line),0 8px 18px -8px var(--lift)}
 body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 8px 18px -8px rgb(0 0 0/.4)}
 
-/* header (Joey, Dec 2026): tab icon on a tile in the next session's colour, and a stripe of the four muscle-group colours sliding along the bottom */
+/* header (Joey, Dec 2026): tab icon on a tile in the next session's colour */
 .tic{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;color:var(--onc);
   background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--c) 72%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 74%,#000) 100%);background-color:var(--c);background-blend-mode:soft-light,normal;
   box-shadow:inset 0 1px 0 rgb(255 255 255/.35),inset 0 -2px 0 rgb(0 0 0/.15),0 3px 8px -2px rgb(0 0 0/.3);transition:background-color .4s}
 .tic svg{width:22px;height:22px}
 .tic:empty,body.insess .tic{display:none}
 body:not(.insess) .topin{gap:10px}
-body:not(.insess) .top::before{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;pointer-events:none;
-  background:linear-gradient(90deg,var(--legs) 0 12.5%,var(--push) 0 25%,var(--pull) 0 37.5%,var(--abs) 0 50%,var(--legs) 0 62.5%,var(--push) 0 75%,var(--pull) 0 87.5%,var(--abs) 0 100%);
-  background-size:200% 100%;animation:stripe 14s linear infinite}
-@keyframes stripe{from{background-position:0 0}to{background-position:100% 0}}
+
 </style>
 
 <script>
