@@ -73,7 +73,10 @@ html,body{overflow-x:clip}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--band);color:var(--bi);padding:4px max(10px,3vw) calc(3px + var(--sb));transition:transform .4s cubic-bezier(.3,.8,.25,1);touch-action:none}
 body.insess .nav{transform:translateY(105%)}
 .navseg{max-width:560px;margin:0 auto;background:none!important;padding:0}
-.navseg .ind{top:-3px;bottom:auto;height:3px;border-radius:0 0 3px 3px;background:var(--ink)}
+/* footer selection: a raised tile sits behind the chosen tab (icon and label), instead of a line above it */
+.seg.navseg .ind{top:2px;bottom:1px;height:auto;border-radius:0;background:none}
+.navseg .ind::before{content:'';position:absolute;inset:0 5px;border-radius:12px;background:var(--grain,none),linear-gradient(180deg,color-mix(in srgb,var(--card) 80%,#fff),var(--card));background-blend-mode:soft-light,normal;box-shadow:inset 0 1px 0 var(--hi,rgb(255 255 255/.6)),0 1px 0 rgb(0 0 0/.08),0 4px 10px -4px var(--lift,rgb(0 0 0/.25))}
+.navseg button{position:relative;z-index:1}
 .nav{border-top:1px solid var(--line)}
 .nav .navseg button{color:var(--mute);flex:1 1 0;min-width:0;padding:0}.nav .navseg button.on{color:var(--ink);font-weight:700}
 .nav{padding-top:3px;padding-bottom:max(3px,calc(var(--sb) - 16px))}
@@ -699,6 +702,35 @@ svg .gl2{stroke:var(--line)}
 .pi.cur{opacity:.45}
 .cust{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:14px}
 .cust input,.cust select{min-height:44px;padding:0 10px;width:100%}
+
+/* ===== Surface finish (Joey picked B + D + E, Dec 2026): light from above, colour runs light-to-deep, fine powder-coat grain =====
+   Placed last so it layers over the flat styles above. */
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --hi:light-dark(rgb(255 255 255/.65),rgb(255 255 255/.07));--lift:light-dark(rgb(0 0 0/.24),rgb(0 0 0/.7));--well:light-dark(rgb(0 0 0/.14),rgb(0 0 0/.55))}
+/* the page itself: a faint grain and a slight fall-off towards the bottom */
+body{background:var(--grain),linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 93%,#000)) fixed;background-blend-mode:soft-light,normal}
+/* coloured surfaces: light top-left to deep bottom-right, grain, a lit top edge and a shaded bottom edge */
+.big,body.insess .top,.bar,.mbtn .go,.cd.has,.no,.sv-ic,.set.done .tick,.kick .dn,.xr .dn,.day.on .ico,.mchk input:checked+.ck{
+  --s:var(--c);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-blend-mode:soft-light,normal}
+.bar{--s:var(--dc,var(--iron))}
+.xr .no,.xr .dn{--s:var(--mc)}
+.set.done .tick,.kick .dn{--s:var(--good)}
+.big{box-shadow:inset 0 1.5px 0 rgb(255 255 255/.35),inset 0 -3px 0 rgb(0 0 0/.18),0 10px 22px -8px color-mix(in srgb,var(--c) 70%,transparent)}
+.big .bi{opacity:.28;filter:drop-shadow(0 2px 0 rgb(0 0 0/.22))}
+body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 4px 12px -6px rgb(0 0 0/.3)}
+.bar{box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 -4px 14px -6px rgb(0 0 0/.3)}
+.mbtn .go,.cd.has,.no,.xr .dn,.kick .dn{box-shadow:inset 0 1px 0 rgb(255 255 255/.3),inset 0 -2px 0 rgb(0 0 0/.15)}
+.set.done .tick{box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 2px 0 rgb(0 0 0/.25)}
+/* neutral cards: grain, a gentle top-lit gradient, lifted off the page instead of outlined */
+.card,.pcard,.eqw,.mcard,.fig,.dd,.chart,.pc,.seg.light{background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--card) 88%,#fff),var(--card) 60%);background-blend-mode:soft-light,normal;
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 rgb(0 0 0/.05),0 8px 18px -8px var(--lift);border-color:transparent}
+.grp,.gsum{background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,var(--card)),color-mix(in srgb,var(--c) 4%,var(--card)));background-blend-mode:soft-light,normal;box-shadow:inset 0 1px 0 var(--hi),0 6px 14px -8px var(--lift)}
+.card.part,.card.all{border-color:var(--c)}
+/* buttons and small round controls stand up; number fields sit pressed in */
+.btn,.x,.bk,.tick,.mbtn button:not(.go):not(.bin){background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 85%,#fff),color-mix(in srgb,var(--bg) 92%,#000));box-shadow:inset 0 1px 0 var(--hi),0 2px 0 rgb(0 0 0/.12)}
+.step{background:color-mix(in srgb,var(--line) 50%,var(--bg));box-shadow:inset 0 2px 4px var(--well)}
+.top:not(body.insess .top),.nav{background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--band) 95%,#fff),color-mix(in srgb,var(--band) 95%,#000));background-blend-mode:soft-light,normal}
+.nav{box-shadow:0 -6px 16px -10px var(--lift)}
 </style>
 
 <script>
