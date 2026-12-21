@@ -188,7 +188,7 @@ body.onhome .top::after,body.onhome .nav::before,body.hasbar .nav::before,.bar:n
 <body>
 <header class="top"><div class="wrap topin">
 <button class="hb" id="homeBtn" aria-label="Back to the day picker"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg></button>
-<h1 id="title">Gym log</h1><span class="hi" id="hIcon" aria-hidden="true"></span>
+<span class="tic" id="tIc" aria-hidden="true"></span><h1 id="title">Gym log</h1><span class="hi" id="hIcon" aria-hidden="true"></span>
 <span class="el" id="elapsed" aria-label="Session time"><small>Session</small><b class="num" id="elT">0:00</b></span>
 </div></header>
 
@@ -754,6 +754,18 @@ body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 4px 12px -6px rgb(0 
 /* header: sits on a clear shadow so it reads as a separate layer */
 body:not(.insess) .top{border-bottom-color:transparent;background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,#fff),var(--card))!important;background-color:var(--card);box-shadow:inset 0 -1px 0 var(--line),0 8px 18px -8px var(--lift)}
 body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 8px 18px -8px rgb(0 0 0/.4)}
+
+/* header (Joey, Dec 2026): tab icon on a tile in the next session's colour, and a stripe of the four muscle-group colours sliding along the bottom */
+.tic{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;color:var(--onc);
+  background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--c) 72%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 74%,#000) 100%);background-color:var(--c);background-blend-mode:soft-light,normal;
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.35),inset 0 -2px 0 rgb(0 0 0/.15),0 3px 8px -2px rgb(0 0 0/.3);transition:background-color .4s}
+.tic svg{width:22px;height:22px}
+.tic:empty,body.insess .tic{display:none}
+body:not(.insess) .topin{gap:10px}
+body:not(.insess) .top::before{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;pointer-events:none;
+  background:linear-gradient(90deg,var(--legs) 0 12.5%,var(--push) 0 25%,var(--pull) 0 37.5%,var(--abs) 0 50%,var(--legs) 0 62.5%,var(--push) 0 75%,var(--pull) 0 87.5%,var(--abs) 0 100%);
+  background-size:200% 100%;animation:stripe 14s linear infinite}
+@keyframes stripe{from{background-position:0 0}to{background-position:100% 0}}
 </style>
 
 <script>
@@ -1139,7 +1151,9 @@ function renderEst(){
 }
 const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
-  requestAnimationFrame(()=>{const bg=getComputedStyle($('.top')).backgroundColor;const m=document.querySelector('meta[name=theme-color]');if(m&&bg)m.content=bg;document.documentElement.style.background=bg;sizeHome()});$('.top').style.setProperty('--c',COL[draft.day]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ins?(ICON[draft.day]||''):'';tickRest()}
+  requestAnimationFrame(()=>{const bg=getComputedStyle($('.top')).backgroundColor;const m=document.querySelector('meta[name=theme-color]');if(m&&bg)m.content=bg;document.documentElement.style.background=bg;sizeHome()});$('.top').style.setProperty('--c',COL[draft.day]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ins?(ICON[draft.day]||''):'';
+  /* outside a session: the tab's icon on a tile in the next session's colour */
+  if(!ins){const t=$('#tIc'),sv=$('#tabs button[data-v="'+view+'"] svg');t.innerHTML=sv?sv.outerHTML:'';t.style.setProperty('--c',COL[nextDay()]||'var(--teal)')}tickRest()}
 /* main lifts of a day: the ones with the longest rest (compounds), abs left out, at most three */
 function primaries(dayId){const d=dayOf(dayId);return d.ex.map((e,i)=>({e,i})).filter(o=>info(o.e.id).m!=='abs').sort((p,q)=>q.e.rest-p.e.rest||p.i-q.i).slice(0,3).sort((p,q)=>p.i-q.i).map(o=>o.e.id)}
 function renderHome(){
