@@ -349,6 +349,16 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .pcard .lg .up{color:var(--good)}.pcard .lg .down{color:var(--hot)}
 .pcard .none{margin:auto;color:var(--mute);font-size:14px;text-align:center}
 @container (max-height:70px){.pcard .lg{display:none}}
+.pcard{position:relative;touch-action:pan-y}
+.hvp{flex:1;min-height:0;position:relative;overflow:hidden;margin:-12px -14px -10px;border-radius:19px}
+.hpg{position:absolute;inset:12px 14px 10px;display:flex;flex-direction:column;will-change:transform}
+.hpg h3{padding-right:62px;white-space:nowrap}.hpg h3 small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hvp.drag+.mdots{opacity:0}
+.pcard .mdots{position:absolute;top:0;right:0;padding:18px 14px 14px;border:0;background:none;gap:5px;transition:opacity .2s,transform .15s}
+.pcard .mdots:active{transform:scale(.9)}
+.pcard .mdots i{width:7px;height:7px}
+.pcard svg text{stroke:none;fill:var(--mute)}
+.est{fill:none;stroke-width:2;stroke-dasharray:4 4;stroke-linejoin:round;opacity:.75;animation:fade .6s ease both}
 .pl0{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw .9s ease both}
 /* ---------- session: one exercise at a time ---------- */
 .strip{display:flex;gap:5px;width:100%;padding:12px 0 10px;margin:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
@@ -531,7 +541,13 @@ body.calfit .figs{flex:none}
 .mxc{margin-top:16px}
 .mxc .mr{grid-template-columns:minmax(0,1fr) auto;min-height:54px}
 .mxc .mv small{display:block;font:600 13px Barlow,sans-serif}.mxc .mv .up{color:var(--good)}.mxc .mv .down{color:var(--hot)}
-.mft{margin:-4px 4px 0;font-size:13px;line-height:1.35;color:var(--mute)}
+.mt{display:flex;align-items:center}
+.ib{display:grid;place-items:center;width:44px;height:40px;margin:-10px 0;border:0;padding:0;background:none;color:var(--mute);transition:transform .15s,color .2s}
+.ib:active{transform:scale(.85)}.ib[aria-expanded=true]{color:var(--ink)}
+.mi{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s cubic-bezier(.3,.8,.25,1),opacity .25s}
+.mi.open{grid-template-rows:1fr;opacity:1}
+.mi p{overflow:hidden;min-height:0;margin:0;padding:0 16px;font-size:14px;line-height:1.4;color:var(--mute)}
+.mi p::after{content:'';display:block;height:12px}
 /* progress */
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .fig{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px 11px}
@@ -637,11 +653,11 @@ svg .gl2{stroke:var(--line)}
 .hl2 .num{font-size:17px;word-spacing:4px;text-align:right}
 </style>
 <section id="v-muscles" class="wrap" hidden>
-<div class="mcard" id="mcard"><div class="mhd"><b id="mPer"></b><span class="mdots" id="mDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="mcard" id="mcard"><div class="mhd"><span class="mt"><b id="mPer"></b><button class="ib" data-info="mi1" aria-expanded="false" aria-controls="mi1" aria-label="More info"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button></span><span class="mdots" id="mDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="mi" id="mi1" inert><p>Change between the first and latest session of each lift in the period: heavier weight first, then more reps. Swipe the card for 4 weeks, 12 weeks or all time; tap a muscle for its lifts.</p></div>
 <div class="mvp" id="mvp"><div class="mtrack" id="mTrack"></div></div></div>
-<p class="mft">Change between the first and latest session of each lift in the period: heavier weight first, then more reps. Swipe the card for 4 weeks, 12 weeks or all time; tap a muscle for its lifts.</p>
-<div class="mcard mxc"><div class="mhd"><b>Max lifts</b></div><div id="mxRows"></div></div>
-<p class="mft mxf">Bold is your tested one-rep max. The estimate comes from your normal sets, so treat it as a guide. Each lift is tested every 3 months.</p>
+<div class="mcard mxc"><div class="mhd"><span class="mt"><b>Max lifts</b><button class="ib" data-info="mi2" aria-expanded="false" aria-controls="mi2" aria-label="More info"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button></span></div>
+<div class="mi" id="mi2" inert><p>Bold is your tested one-rep max. The estimate comes from your normal sets, so treat it as a guide. Each lift is tested every 3 months.</p></div><div id="mxRows"></div></div>
 </section>
 <section id="v-calendar" class="wrap" hidden>
 <div class="calh"><h3 id="calT"></h3><button class="x arw" id="calP" aria-label="Previous month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button class="x arw" id="calN" aria-label="Next month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>
@@ -1090,8 +1106,8 @@ function maxOffer(dayId){
   return MAXL.map(l=>({...l,due:maxDue(l.id)})).filter(l=>l.due<=today()&&(maxDay(l.id)||{}).id===dayId&&maxReady(l.id)).sort((a,b)=>a.due.localeCompare(b.due))[0]||null}
 /* best guess at today's max, from normal sets of 10 reps or fewer in the last 12 weeks (else the latest session) */
 function estMax(id){
-  const h=hist(id);if(!h.length)return null;const rec=h.filter(x=>ago(x.date)<84),use=rec.length?rec:h.slice(-1),all=use.flatMap(x=>x.sets),low=all.filter(t=>num(t.r)<=10);
-  const v=Math.max(...(low.length?low:all).map(t=>e1({w:t.w,r:Math.min(10,num(t.r)||0)})));return v>0?v:null}
+  const h=hist(id);if(!h.length)return null;const rec=h.filter(x=>ago(x.date)<84);return estOf((rec.length?rec:h.slice(-1)).flatMap(x=>x.sets))}
+function estOf(all){const low=all.filter(t=>num(t.r)<=10),v=Math.max(...(low.length?low:all).map(t=>e1({w:t.w,r:Math.min(10,num(t.r)||0)})));return v>0?v:null}
 const r25=w=>Math.max(BAR,Math.round(w/2.5)*2.5);
 /* what to plan the attempts around: the estimate, but no more than 5% past the last tested max, and never below it */
 function maxBase(id){const e=estMax(id),h=maxHist(id),t=h.length?h[h.length-1].top:0;return t?Math.max(t,Math.min(e||t,t*1.05)):e||0}
@@ -1300,30 +1316,64 @@ function renderHome(){
   $('#bigs').innerHTML=`<button class="big hero" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:0">${tag?`<em>${tag}</em>`:''}<span class="bi">${ICON[d.id]||ICON.def}</span><b>${esc(d.short)}</b><small>${esc(d.name)}</small><span class="bm">${d.ex.length} exercises · about ${a.mins} min${last?` · last done ${esc(dshort(last.date))}`:''}</span><span class="go">${going?'Back to':'Start'} ${esc(d.short)}</span></button>
 <div class="smalls">${ds.slice(1).map((x,i)=>{const l=sessions.find(s=>s.day===x.id);return`<button class="big sm" data-pick="${esc(x.id)}" style="--c:${COL[x.id]||'var(--teal)'};--i:${i+1}"><span class="bi">${ICON[x.id]||ICON.def}</span><b>${esc(x.short)}</b><span class="bm">${l?`Last done ${esc(dshort(l.date))}`:'Not done yet'}</span></button>`}).join('')}</div>
 <div class="pcard" id="pcard"></div>`;
-  homeChart(d.id);
+  homeChart();
 }
 /* 4-week chart: each main lift's top weight as % change from its first session in the window */
 /* the home chart always shows these three: one main lift per day, each drawn in its muscle group's colour */
 const HOMELIFTS=['squat','dbbench','lpd'],SHORT={squat:'Squat',dbbench:'DB bench press',lpd:'Lat pulldown'};
-function homeChart(dayId){
-  const el=$('#pcard');if(!el)return;const ids=HOMELIFTS,D=28,t1=dnum(today()),t0=t1-D+1;
-  const LC=ids.map(id=>`color-mix(in srgb,${mcol(info(id).m)} 85%,#000)`);
-  const ser=ids.map((id,i)=>{const h=hist(id).filter(p=>ago(p.date)<D),b=h.length&&h[0].top;return{id,i,h,pts:b>0?h.map(p=>[dnum(p.date),(p.top-b)/b]):[],L:h[h.length-1],ch:h.length>1&&b>0?(h[h.length-1].top-b)/b:null}});
-  const any=ser.some(x=>x.pts.length);
-  el.innerHTML=`<h3>Lift Progression<small>last 4 weeks</small></h3><div class="pc-ch">${any?'<svg role="img" aria-label="Change in top weight over the last four weeks"></svg>':'<p class="none">None of these lifts logged in the last 4 weeks yet. They’ll chart here.</p>'}</div>
+/* the home card has four views: that chart, then the bench, squat and deadlift maxes. Swiping goes round in a loop */
+const HOMEV=[null,'bbbench','squat','deadlift'];let homeV=0,homeRO=null;
+function homeChart(){
+  const el=$('#pcard');if(!el)return;const N=HOMEV.length,views=HOMEV.map(id=>id?maxView(id):liftView());
+  el.innerHTML=`<div class="hvp">${views.map(v=>`<div class="hpg">${v.html}</div>`).join('')}</div><button class="mdots" data-hv aria-label="Next chart">${HOMEV.map(()=>'<i></i>').join('')}</button>`;
+  const vp=el.firstElementChild,pgs=[...vp.children],dots=[...el.lastElementChild.children],pos=i=>(i-homeV+N+1)%N-1;
+  /* each view sits one card's width from its neighbours; only views that are on screen slide, so the one going round the loop is never seen crossing */
+  const put=(dx,go)=>pgs.forEach((g,i)=>{const o=pos(i);g.style.transition=go&&go.includes(i)?'transform .34s cubic-bezier(.3,.8,.25,1)':'none';g.style.transform=`translateX(calc(${o*100}% + ${o*28+dx}px))`;g.inert=i!==homeV});
+  const mark=()=>dots.forEach((d,i)=>d.classList.toggle('on',i===homeV));
+  const step=d=>{const old=homeV;homeV=(homeV+d+N)%N;put(0,reduced()?[]:[old,homeV]);mark()};
+  put(0);mark();el.lastElementChild.addEventListener('click',()=>{const old=homeV;homeV=(old+1)%N;const to=homeV;homeV=old;put(0);void vp.offsetWidth;homeV=to;put(0,reduced()?[]:[old,to]);mark()});
+  let sw=null;
+  el.addEventListener('touchstart',e=>{if(e.touches.length!==1){end();return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,dx:0}},{passive:true});
+  el.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+    if(!sw.dir){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3)sw.dir=1;else if(Math.abs(dy)>10){sw=null;return}else return}
+    if(e.cancelable)e.preventDefault();vp.classList.add('drag');const W=vp.clientWidth;sw.dx=Math.max(-W,Math.min(W,dx));put(sw.dx)},{passive:false});
+  const end=()=>{if(!sw)return;const q=sw;sw=null;if(!q.dir)return;vp.classList.remove('drag');const W=vp.clientWidth,v=Math.abs(q.dx)/Math.max(1,Date.now()-q.t);
+    if(Math.abs(q.dx)>W*.25||(v>.45&&Math.abs(q.dx)>40))step(q.dx<0?1:-1);else put(0,reduced()?[]:[0,1,2,3].filter(i=>pos(i)<2))};
+  el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true});
+  const draw=()=>views.forEach((v,i)=>{const sv=pgs[i].querySelector('svg');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H||(sv._w===W&&sv._h===H))return;sv._w=W;sv._h=H;sv.innerHTML=v.draw(W,H)});
+  draw();if(homeRO)homeRO.disconnect();homeRO=new ResizeObserver(draw);homeRO.observe(vp);
+}
+const hcol=m=>`color-mix(in srgb,${mcol(m)} 85%,#000)`;
+function liftView(){
+  const ids=HOMELIFTS,D=28,t1=dnum(today()),t0=t1-D+1,LC=ids.map(id=>hcol(info(id).m));
+  const ser=ids.map((id,i)=>{const h=hist(id).filter(p=>ago(p.date)<D),b=h.length&&h[0].top;return{id,i,pts:b>0?h.map(p=>[dnum(p.date),(p.top-b)/b]):[]}});
+  const html=`<h3>Lift Progression<small>last 4 weeks</small></h3><div class="pc-ch">${ser.some(x=>x.pts.length)?'<svg role="img" aria-label="Change in top weight over the last four weeks"></svg>':'<p class="none">None of these lifts logged in the last 4 weeks yet. They’ll chart here.</p>'}</div>
 <div class="lg">${ser.map(x=>`<span style="--lc:${LC[x.i]}"><i></i>${esc(SHORT[x.id]||info(x.id).name)}</span>`).join('')}</div>`;
-  if(!any)return;
-  const draw=()=>{const sv=el.querySelector('svg');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H||(sv._w===W&&sv._h===H))return;sv._w=W;sv._h=H;
+  const draw=(W,H)=>{
     const vals=ser.flatMap(x=>x.pts.map(p=>p[1]));let y0=Math.min(-.04,...vals),y1=Math.max(.04,...vals);const pd=(y1-y0)*.15;y0-=pd;y1+=pd;
     const m={l:6,r:6,t:6,b:6},X=v=>m.l+(v-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
-    let g=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>`;
-    ser.forEach(x=>{if(!x.pts.length)return;const P=x.pts.map(p=>[X(p[0]),Y(p[1])]);
-      if(P.length>1)g+=`<path d="${P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" pathLength="1" class="pl0" stroke="${LC[x.i]}"/>`;
-      g+=P.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===P.length-1?4:3}" fill="${i===P.length-1?LC[x.i]:'var(--card)'}" stroke="${LC[x.i]}" stroke-width="2"/>`).join('')});
-    sv.innerHTML=g};
-  draw();if(homeRO)homeRO.disconnect();homeRO=new ResizeObserver(draw);homeRO.observe(el.querySelector('.pc-ch'));
-}
-let homeRO=null;
+    return`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>`+ser.map(x=>plot(x.pts.map(p=>[X(p[0]),Y(p[1])]),LC[x.i])).join('')};
+  return{html,draw}}
+/* a line with a dot per session, the latest one filled */
+function plot(P,col){if(!P.length)return'';
+  return(P.length>1?`<path d="${P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" pathLength="1" class="pl0" stroke="${col}"/>`:'')+
+    P.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===P.length-1?4:3}" fill="${i===P.length-1?col:'var(--card)'}" stroke="${col}" stroke-width="2"/>`).join('')}
+/* one lift's max over the last year, in kg: tested maxes as the solid line, the estimate from normal sets dashed behind it */
+function maxView(id){
+  const yr=p=>ago(p.date)<365,T=maxHist(id).filter(yr),E=hist(id).filter(yr).map(p=>({date:p.date,top:estOf(p.sets)})).filter(p=>p.top),col=hcol(muscleOf(id)),L=T[T.length-1],est=estMax(id);
+  const html=`<h3>${maxOf(id).name} max<small>${L?`${esc(fmt(L.top))} kg tested`:est?`about ${Math.round(est)} kg`:''}</small></h3><div class="pc-ch">${T.length||E.length?`<svg role="img" aria-label="${maxOf(id).name} max in kilograms over the last year"></svg>`:`<p class="none">Not logged yet. ${cap(maxWhen(id))}.</p>`}</div>
+<div class="lg mxl" style="--lc:${col}"><span><i></i>Tested max</span><span><i class="dash"></i>Estimate from normal sets</span></div>`;
+  const draw=(W,H)=>{
+    const all=[...T,...E],vs=all.map(p=>p.top),xs=all.map(p=>dnum(p.date)),x0=Math.min(...xs),x1=Math.max(dnum(today()),x0+1);
+    let lo=Math.min(...vs),hi=Math.max(...vs);const rows=H>110?4:3,mid=(lo+hi)/2;if(hi-lo<8){lo=mid-4;hi=mid+4}
+    const st=[2.5,5,10,20,25,50,100].find(q=>Math.ceil(hi/q)-Math.floor(lo/q)<=rows)||200,y0=Math.floor(lo/st)*st,y1=Math.ceil(hi/st)*st;
+    const dates=H>76,m={l:46,r:8,t:8,b:dates?20:8},X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b),pt=a=>a.map(p=>[X(dnum(p.date)),Y(p.top)]);
+    let g='';for(let v=y0;v<=y1+.01;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl2"/><text x="${m.l-7}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}${v+st>y1+.01?' kg':''}</text>`;
+    if(dates)g+=`<text x="${m.l}" y="${H-3}">${esc(dshort(all.reduce((a,b)=>a.date<b.date?a:b).date))}</text><text x="${W-m.r}" y="${H-3}" text-anchor="end">Today</text>`;
+    const e=pt(E);if(e.length>1)g+=`<path d="${e.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" class="est" stroke="${col}"/>`;
+    g+=e.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--card)" stroke="${col}" stroke-width="1.6"/>`).join('');
+    return g+plot(pt(T),col)};
+  return{html,draw}}
 let smode='list';
 /* the list of exercises is the default; an exercise that's part-done opens full screen instead */
 function defMode(){const part=id=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length;return n>0&&n<x.sets.length};
@@ -1675,7 +1725,7 @@ function renderMuscles(){
   renderMax();setPer(false);
 }
 /* true one-rep maxes: tested weight on the right, the estimate and the next test date under the name */
-const maxWhen=id=>{const d=maxDue(id);return d>today()?`next test from ${dshort(d)}`:maxReady(id)?`test due${maxDay(id)?` on ${maxDay(id).short} day`:''}`:`test due after ${2-hist(id).length} more normal session${hist(id).length===1?'':'s'}`};
+const maxWhen=id=>{const d=maxDue(id);return d>today()?`${maxHist(id).length?'next':'first'} test from ${dshort(d)}`:maxReady(id)?`test due${maxDay(id)?` on ${maxDay(id).short} day`:''}`:`test due after ${2-hist(id).length} more normal session${hist(id).length===1?'':'s'}`};
 const maxChg=h=>h.length<2?null:h[h.length-1].top-h[h.length-2].top,kgChg=c=>(c>0?'+':c<0?'−':'')+fmt(Math.abs(c))+' kg',cap=t=>t[0].toUpperCase()+t.slice(1);
 function renderMax(){$('#mxRows').innerHTML=MAXL.map(l=>{const h=maxHist(l.id),L=h[h.length-1],c=maxChg(h),est=estMax(l.id);
   return`<button class="mr" data-mx="${l.id}" style="--c:${mcol(muscleOf(l.id))}"><span class="mn">${l.name}<small>${est?`Estimate ${Math.round(est)} kg · ${maxWhen(l.id)}`:cap(maxWhen(l.id))}</small></span>${L?`<span class="mv">${esc(fmt(L.top))} kg${c===null?'':`<small class="${c>0?'up':c<0?'down':''}">${c?kgChg(c):'no change'}</small>`}</span>`:'<span class="mv na">Not tested</span>'}</button>`}).join('')}
@@ -1684,6 +1734,7 @@ function openMax(id,from){const l=maxOf(id),h=maxHist(id),L=h[h.length-1],c=maxC
 <div class="chart" style="--c:${col}"><svg role="img" aria-label="Tested max over time"></svg></div><p class="sub">${cap(w)}. The app offers it when you open that session, and it stays due until you’ve done it.</p>
 <ul class="hl2">${h.slice().reverse().map(t=>`<li><span>${esc(dlabel(t.date))}</span><span class="num">${triesTxt(t.tries)}</span></li>`).join('')||'<li>Not tested yet.</li>'}</ul>`;
   o.open();requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h.map(t=>({date:t.date,top:t.top,mx:true,sets:[{w:t.top,r:1}]}))))}
+$('#v-muscles').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;const p=$('#'+b.dataset.info),on=!p.classList.contains('open');p.classList.toggle('open',on);p.inert=!on;b.setAttribute('aria-expanded',on)});
 $('#mxRows').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(b)openMax(b.dataset.mx,b)});
 function setPer(anim){const k=Math.max(0,PERS.indexOf(weeks)),tr=$('#mTrack'),vp=$('#mvp');
   if(!anim)tr.style.transition='none';tr.style.transform=`translateX(${-k*100}%)`;$('#mPer').textContent=weeks?`Last ${weeks} weeks`:'All time';
@@ -1700,7 +1751,7 @@ function stepPer(d){const k=PERS.indexOf(weeks),n=Math.max(0,Math.min(PERS.lengt
    if(Math.abs(s2.dx)>W*.25||(v>.45&&Math.abs(s2.dx)>40))stepPer(s2.dx<0?1:-1);else setPer(true)};
  vp.addEventListener('touchend',end,{passive:true});vp.addEventListener('touchcancel',end,{passive:true});
  /* mouse / trackpad users: the dots step through the periods too */
- $('#mDots').parentElement.addEventListener('click',()=>{const k=PERS.indexOf(weeks);weeks=PERS[(k+1)%PERS.length];LS.set('gl2.weeks',weeks);setPer(true)});}
+ $('#mDots').parentElement.addEventListener('click',e=>{if(e.target.closest('.ib'))return;const k=PERS.indexOf(weeks);weeks=PERS[(k+1)%PERS.length];LS.set('gl2.weeks',weeks);setPer(true)});}
 const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`Last: ${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${learning(id,h)?`${h.length}/${LEARN}`:pct(c)}</span><span class="chev">▶</span></button>`};
 function exHTML(id){
   const e=info(id),h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c),bw=L&&L.bw,noW=L&&bwOnly(L.sets),lr=learning(id,h),
@@ -2060,7 +2111,7 @@ function goView(v,anim,after){
  /* the day picker is pinned to the screen, so on Session it's the picker itself that slides */
  const pane=v=>v==='session'&&document.body.classList.contains('onhome')?$('#home'):$('#v-'+v);
  const reset=el=>{if(!el)return;el.style.cssText=el.style.cssText.replace(/(transform|transition|position|top|left|width|opacity)[^;]*;?/g,'')};
- M.addEventListener('touchstart',e=>{if(sw&&sw.dir)done();if((view==='session'&&!onHome())||e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step,.seg,.mvp')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1,plan:view==='plan'&&!!e.target.closest('#plist')}},{passive:true});
+ M.addEventListener('touchstart',e=>{if(sw&&sw.dir)done();if((view==='session'&&!onHome())||e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild||e.target.closest('input,textarea,select,.chips,.step,.seg,.mvp,.pcard')){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),dir:0,nb:null,ni:-1,plan:view==='plan'&&!!e.target.closest('#plist')}},{passive:true});
  M.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,W=M.clientWidth||innerWidth;
    if(!sw.dir){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4)sw.dir=1;else if(Math.abs(dy)>12){sw=null;return}else return;
      /* on Plan the list swipes between days first; only past the last day does it move to the next page */
