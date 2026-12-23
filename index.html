@@ -118,6 +118,7 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .modal,.sheetbg{touch-action:none;overscroll-behavior:none}
 .mbox,.sheet{touch-action:pan-y}
 .dbox .phs{touch-action:pan-x}
+.sheet .chips{touch-action:pan-x pan-y}
 .modal{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:20px;background:rgb(0 0 0/.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade .25s ease both}
 @keyframes zoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .mbox{width:100%;max-width:400px;background:var(--bg);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgb(0 0 0/.35);animation:zoom .3s cubic-bezier(.3,.8,.25,1) both}
@@ -357,7 +358,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .strip i.cur{background:var(--ink);transform:scaleY(1.5)}
 .strip:active i{transform:scaleY(1.9)}
 .strip i.pop{animation:pop .45s ease}
-.pager{overflow:hidden;margin-inline:calc(-1*max(16px,4vw));touch-action:pan-y;transition:height .32s cubic-bezier(.3,.8,.25,1)}
+.pager{overflow:hidden;overflow:clip;/* clip: nothing (a focus, a tap) can nudge the row of cards sideways */margin-inline:calc(-1*max(16px,4vw));touch-action:pan-y;transition:height .32s cubic-bezier(.3,.8,.25,1)}
 .pager .cards{display:flex;align-items:flex-start;gap:0;will-change:transform;transition:transform .34s cubic-bezier(.3,.8,.25,1)}
 .pager .cards.drag{transition:none}
 .pager .card{flex:0 0 100%;background:none;border:0;border-radius:0;padding:2px max(16px,4vw) 18px}
@@ -365,6 +366,8 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .kick{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
 .kick .dn{padding:1px 8px;border-radius:999px;background:var(--good);color:#fff;font-size:12px}
 .xn{font:700 clamp(30px,8.6vw,40px)/1.02 "Barlow Condensed",sans-serif;margin:2px 0 4px;letter-spacing:-.01em}
+.xn{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.xn small{flex:none;font-size:19px;font-weight:600;letter-spacing:0;color:var(--mute);white-space:nowrap}
 .card .last{margin:0 0 10px}
 .card .aim{margin:0 0 12px;border-left:4px solid var(--teal);border-radius:4px}
 .card .aim.up{border-left-color:var(--good)}
@@ -381,14 +384,16 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .plwrap>div{overflow:hidden}
 .bbw.fold .plates{opacity:0}
 .plates{transition:opacity .25s}
-.bbsvg{display:block;width:100%;height:auto;margin:6px 0 4px;cursor:pointer}
-.bbsvg .pl{transition:opacity .15s}
+.bbsvg{position:relative;overflow:hidden;margin:6px 0 4px;cursor:pointer}
+.bbsvg svg{display:block;width:100%;height:auto}
+.bbsvg .pl{position:absolute;border-radius:3px;transition:opacity .15s}
 .bbsvg .pl.hide{opacity:0}
 .plates{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:4px}
 .plb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;border:0;padding:0;height:72px;background:none;transition:transform .12s}
 .plb:active{transform:scale(.86)}
 .plb small{font:700 13px "Barlow Condensed",sans-serif;color:var(--mute);line-height:1}
-.plb svg{display:block;filter:drop-shadow(0 1px 1.5px rgb(0 0 0/.25))}
+.plb .pf{display:block;border-radius:50%}
+.plb svg{display:block;width:100%;height:100%}
 .flyp{position:fixed;z-index:16;border-radius:5px;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.25)}
 .dbb{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left}
 .dbb svg{flex:none;width:96px;height:48px;color:var(--ink)}
@@ -436,6 +441,9 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .xr .xt{flex:1;font:700 22px/1.1 "Barlow Condensed",sans-serif}
 .xr.cur .xt{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .xr .chev{color:var(--mute)}
+/* the exercise in progress: outlined in its muscle colour */
+.xr.now{border:2.5px solid var(--mc);border-radius:14px;padding:6px 10px;margin:4px 0}
+.xr.now .xt{text-decoration:none}
 /* a finished exercise: the row fills with its muscle colour and says Done */
 .xr.done{background:color-mix(in srgb,var(--mc) 22%,transparent);border-radius:14px;border-bottom-color:transparent;padding:6px 10px;margin:2px 0}
 .xr.done .xt{opacity:.85}
@@ -722,6 +730,10 @@ body.insess .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 4px 12px -6px rgb(0 
 .bar{box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 -4px 14px -6px rgb(0 0 0/.3)}
 .mbtn .go,.cd.has,.no,.xr .dn,.kick .dn{box-shadow:inset 0 1px 0 rgb(255 255 255/.3),inset 0 -2px 0 rgb(0 0 0/.15)}
 .set.done .tick{box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 2px 0 rgb(0 0 0/.25)}
+/* barbell plates, on the bar and on the buttons: the same light-to-deep colour and grain as the session cards */
+.bbsvg .pl,.plb .pf{background-color:var(--s);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-blend-mode:soft-light,normal}
+.bbsvg .pl{box-shadow:inset 0 0 0 1px rgb(0 0 0/.3),inset 0 2px 0 rgb(255 255 255/.3),inset 0 -3px 0 rgb(0 0 0/.18)}
+.plb .pf{box-shadow:inset 0 0 0 1px rgb(0 0 0/.28),inset 0 2px 0 rgb(255 255 255/.35),inset 0 -2.5px 0 rgb(0 0 0/.18),0 1px 2px rgb(0 0 0/.3)}
 /* neutral cards: grain, a gentle top-lit gradient, lifted off the page instead of outlined */
 .card,.pcard,.eqw,.mcard,.fig,.dd,.chart,.pc,.seg.light{background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--card) 88%,#fff),var(--card) 60%);background-blend-mode:soft-light,normal;
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 rgb(0 0 0/.05),0 8px 18px -8px var(--lift);border-color:transparent}
@@ -872,6 +884,7 @@ const DEF={days:[
  P('squat',3,6,10,2.5,180,'Warm up: empty bar × 10, then 2 lighter sets (don’t log them). Rack taken? Do the RDLs first and come back.'),
  P('rdl',3,8,12,2.5,150,'Barbell. Push your hips back with soft knees and keep the bar close to your legs.'),
  P('bss',3,8,12,2,90,'Back foot on a bench. Log one dumbbell and the reps for one leg. Weaker leg first.'),
+ P('legext',3,10,15,2.5,75,'Pause for a second with your legs straight, then lower slowly.'),
  P('lcurl',3,10,15,2.5,90,'Machine: no good free-weight swap for hamstring curls. Lying leg curl if it’s taken.'),
  P('slcalf',3,10,15,2,60,'Stand on a step holding a dumbbell. Pause 1 second at the bottom. Log reps for one leg.'),
  P('hkr',3,10,15,2,60,'Abs. Log 0 kg. Curl your hips up rather than just lifting your knees, and don’t swing. Captain’s chair if the bar is busy.')]},
@@ -978,7 +991,7 @@ function suggest(ex,n){
     const w=top+ex.inc;
     return{kind:'up',head:'Add weight.',msg:`You hit ${ex.hi} on every set. Today: ${fmt(w)} kg, aim for ${ex.lo}+ reps.`,sets:rep(n,()=>({w:fmt(w),r:String(ex.lo)}))};
   }
-  const sets=rep(n,i=>{const s=last[i]||last[last.length-1];return{w:fmt(num(s.w)),r:String(s.r)}});
+  const sets=rep(n,i=>{const s=last[i]||last[last.length-1];return{w:fmt(num(s.w)),r:String(s.r),p:s.p}});
   const st=stall(h);
   if(st>=3&&top===0)return{kind:'stall',head:`Stalled ${st} sessions.`,msg:'Slow the reps down, pause at the hardest point, or swap the variation.',sets};
   if(st>=3){const w=Math.round(top*.9/ex.inc)*ex.inc;return{kind:'stall',head:`Stalled ${st} sessions.`,msg:`Drop to ${fmt(w)} kg and build back up, or swap the variation.`,sets}}
@@ -1003,7 +1016,7 @@ function adjust(day){
 }
 
 /* ---------- draft ---------- */
-function fresh(id,n){const e=info(id),c=n||e.sets,s=suggest(e,c);return{name:e.name,auto:true,sets:s.sets.map(x=>({w:x.w,r:x.r,d:false}))}}
+function fresh(id,n){const e=info(id),c=n||e.sets,s=suggest(e,c);return{name:e.name,auto:true,sets:s.sets.map(x=>({w:x.w,r:x.r,d:false,...(Array.isArray(x.p)?{p:x.p.slice()}:{})}))}}
 function nextDay(){const ids=plan.days.map(d=>d.id),s=sessions[0];if(!s)return ids[0];const i=ids.indexOf(s.day);return ids[(i+1)%ids.length]}
 function newDraft(dayId){const d=dayOf(dayId),a=adjust(d),ex={};d.ex.forEach(e=>{ex[e.id]=fresh(e.id,a.counts[e.id])});return{day:d.id,date:today(),start:null,lastTick:null,lastEx:null,note:'',order:d.ex.map(e=>e.id),ex,adj:a.notes,upd:Date.now()}}
 function ensure(){if(!okDraft(draft))draft=newDraft(nextDay());if(!plan.days.some(d=>d.id===draft.day))draft=newDraft(plan.days[0].id)}
@@ -1062,18 +1075,22 @@ function picker(title,focusM,exclude,cb){
 const PLATES=[[25,'#e8483a',90,15],[20,'#4a82e6',90,14],[15,'#f2b705',86,13],[10,'#3a9d5d',74,11],[5,'#f4f4ef',56,9],[2.5,'#a3231a',42,7],[1.25,'#b9bdc1',34,6]];
 const BAR=20;
 const isBar=e=>e.eq==='Barbell',isDb=e=>e.eq==='Dumbbell';
-function loadOf(w){const per=(w-BAR)/2,out=[];let r=per;if(!(per>0))return{out,left:0};for(const p of PLATES){while(r>=p[0]-1e-9){out.push(p);r=Math.round((r-p[0])*1000)/1000}}return{out,left:r}}
-const sideTxt=w=>{const {out,left}=loadOf(w);if(!(w>BAR))return w>0&&w<BAR?'Lighter than the 20 kg bar':'Just the 20 kg bar';const g=[];out.forEach(p=>{const l=g[g.length-1];if(l&&l[0]===p[0])l[1]++;else g.push([p[0],1])});return'Each side: '+g.map(([k,n])=>(n>1?n+'×':'')+fmt(k)).join(' + ')+(left>0?` + ${fmt(left)} not in plates`:'')};
-/* side view of an Olympic bar to scale-ish: sleeves are the outer fifth each side, plates load from the collar outwards */
-function barSVG(w){
-  const {out}=loadOf(w),W=340,H=110,cy=55,cl=70,cr=W-70;let xl=cl,xr=cr,L='',Rr='';
-  const plate=(x,p,side,last)=>{const pw=p[3],ph=p[2],y=cy-ph/2,edge=p[0]===5?'#9a9a94':'rgb(0 0 0/.35)';
-    return`<g class="pl"${last?' data-last="1"':''} data-side="${side}" fill="${p[1]}"><rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="3" stroke="${edge}" stroke-width="1"/></g>`};
-  out.forEach((p,i)=>{const last=i===out.length-1;L+=plate(xl-p[3],p,'l',last);xl-=p[3];Rr+=plate(xr,p,'r',last);xr+=p[3]});
-  return`<svg class="bbsvg" data-a="unplate" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(fmt(w))} kg on the bar. Tap to take off the outer plates."><rect x="6" y="${cy-7}" width="${cl-6}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cr}" y="${cy-7}" width="${W-6-cr}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cl+8}" y="${cy-3}" width="${cr-cl-16}" height="6" fill="#6b7277"/><rect x="${cl}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/><rect x="${cr-8}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/>${L}${Rr}</svg>`;
+/* plates on one side. p = the plates the user actually put on, collar outwards; used as long as it still fits the weight.
+   Without it (weight typed, or changed with + and −) the fewest plates that make the weight. */
+function loadOf(w,p){const per=(w-BAR)/2,out=[];let r=per;if(!(per>0))return{out,left:0};
+  if(Array.isArray(p)&&p.length){const own=p.map(k=>PLATES.find(q=>q[0]===k)),left=Math.round((per-p.reduce((a,b)=>a+b,0))*1000)/1000;if(own.every(Boolean)&&left>=0&&left<1.25)return{out:own,left}}
+  for(const p of PLATES){while(r>=p[0]-1e-9){out.push(p);r=Math.round((r-p[0])*1000)/1000}}return{out,left:r}}
+const sideTxt=(w,p)=>{const {out,left}=loadOf(w,p);if(!(w>BAR))return w>0&&w<BAR?'Lighter than the 20 kg bar':'Just the 20 kg bar';const g=[];out.forEach(p=>{const l=g[g.length-1];if(l&&l[0]===p[0])l[1]++;else g.push([p[0],1])});return'Each side: '+g.map(([k,n])=>(n>1?n+'×':'')+fmt(k)).join(' + ')+(left>0?` + ${fmt(left)} not in plates`:'')};
+/* side view of an Olympic bar to scale-ish: sleeves are the outer fifth each side, plates load from the collar outwards.
+   The bar is drawn as SVG; the plates are boxes on top of it so they can carry the same grain finish as the session cards. */
+function barSVG(w,p){
+  const {out}=loadOf(w,p),W=340,H=110,cy=55,cl=70,cr=W-70,k=Math.min(1,62/Math.max(1,out.reduce((a,p)=>a+p[3],0)));let xl=cl,xr=cr,h='';
+  const plate=(x,p,side,last)=>`<i class="pl"${last?' data-last="1"':''} data-side="${side}" style="--s:${p[1]};left:${x/W*100}%;top:${(cy-p[2]/2)/H*100}%;width:${p[3]*k/W*100}%;height:${p[2]/H*100}%"></i>`;
+  out.forEach((p,i)=>{const last=i===out.length-1,pw=p[3]*k;xl-=pw;h+=plate(xl,p,'l',last)+plate(xr,p,'r',last);xr+=pw});
+  return`<div class="bbsvg" data-a="unplate" role="img" aria-label="${esc(fmt(w))} kg on the bar. Tap to take off the outer plates."><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="6" y="${cy-7}" width="${cl-6}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cr}" y="${cy-7}" width="${W-6-cr}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cl+8}" y="${cy-3}" width="${cr-cl-16}" height="6" fill="#6b7277"/><rect x="${cl}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/><rect x="${cr-8}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/></svg>${h}</div>`;
 }
 /* a plate seen face-on, for the buttons: coloured disc, raised rim, centre hole, weight printed on it */
-const plateFace=(p,txt)=>{const r=p[0]>=5?21:p[0]>=2.5?15:12;return`<svg viewBox="-27 -27 54 54" width="${2*r}" height="${2*r}" aria-hidden="true" style="width:${2*r}px;height:${2*r}px"><circle r="26" fill="${p[1]}" stroke="${p[0]===5?'#9a9a94':'rgb(0 0 0/.35)'}" stroke-width="1.5"/><circle r="20.5" fill="none" stroke="rgb(0 0 0/.18)" stroke-width="2"/><circle r="6.5" fill="#5f666b"/><circle r="3.6" fill="var(--card)"/>${p[0]<5?'':`<text y="-9.5" text-anchor="middle" dominant-baseline="middle" style="font:700 ${p[0]>=10?11:12}px 'Barlow Condensed',sans-serif;fill:${txt};stroke:none">${fmt(p[0])}</text>`}</svg>`};
+const plateFace=(p,txt)=>{const r=p[0]>=5?21:p[0]>=2.5?15:12;return`<span class="pf" style="--s:${p[1]};width:${2*r}px;height:${2*r}px"><svg viewBox="-27 -27 54 54" aria-hidden="true"><circle r="20.5" fill="none" stroke="rgb(0 0 0/.18)" stroke-width="2"/><circle r="6.5" fill="#5f666b"/><circle r="3.6" fill="var(--card)"/>${p[0]<5?'':`<text y="-9.5" text-anchor="middle" dominant-baseline="middle" style="font:700 ${p[0]>=10?11:12}px 'Barlow Condensed',sans-serif;fill:${txt};stroke:none">${fmt(p[0])}</text>`}</svg></span>`};
 const DBS=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42.5,45,47.5,50];
 const dbSVG=k=>{const h=Math.min(30,12+Math.sqrt(k)*3.2),hw=Math.min(16,6+Math.sqrt(k)*1.6);return`<svg viewBox="0 0 60 36" aria-hidden="true"><rect x="${30-14}" y="16" width="28" height="4" rx="2" fill="currentColor" opacity=".55"/><rect x="${16-hw}" y="${18-h/2}" width="${hw}" height="${h}" rx="3" fill="currentColor"/><rect x="44" y="${18-h/2}" width="${hw}" height="${h}" rx="3" fill="currentColor"/></svg>`};
 const kbSVG=k=>{const r=Math.min(14,7+Math.sqrt(k)*.55);return`<svg viewBox="0 0 60 36" aria-hidden="true"><path d="M${30-r*.62} ${33-r*1.7}a${r*.62} ${r*.75} 0 0 1 ${r*1.24} 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="${34.5-r}" r="${r}" fill="currentColor"/></svg>`};
@@ -1086,8 +1103,8 @@ const dbShut=new Set();let plFold=localStorage.getItem('gl2.plfold')==='1';
 const focJ=x=>{if(Number.isInteger(x.f)&&x.sets[x.f])return x.f;const k=x.sets.findIndex(t=>!t.d);return k<0?x.sets.length-1:k};
 function eqHTML(e,x){
   const j=focJ(x),w=num(x.sets[j]&&x.sets[j].w);
-  if(isBar(e)){const wv=Number.isFinite(w)?w:0;
-    return`<div class="eqw bbw${plFold?' fold':''}"><div class="bbh"><span class="l">Set ${j+1}</span><button class="tot num" data-a="plfold" aria-expanded="${!plFold}" aria-label="${wv?esc(fmt(wv))+' kg':'No weight'}. Tap to ${plFold?'show':'hide'} the plates">${wv?esc(fmt(wv))+' kg':'– kg'}</button><span class="r">${esc(sideTxt(wv))}</span></div>${barSVG(wv)}
+  if(isBar(e)){const wv=Number.isFinite(w)?w:0,own=x.sets[j]&&x.sets[j].p;
+    return`<div class="eqw bbw${plFold?' fold':''}"><div class="bbh"><span class="l">Set ${j+1}</span><button class="tot num" data-a="plfold" aria-expanded="${!plFold}" aria-label="${wv?esc(fmt(wv))+' kg':'No weight'}. Tap to ${plFold?'show':'hide'} the plates">${wv?esc(fmt(wv))+' kg':'– kg'}</button><span class="r">${esc(sideTxt(wv,own))}</span></div>${barSVG(wv,own)}
 <div class="plwrap"><div><div class="plates">${PLATES.map(p=>`<button class="plb" data-a="plate" data-p="${p[0]}" aria-label="Add a ${fmt(p[0])} kg plate each side">${plateFace(p,p[0]===5||p[0]===1.25||p[0]===15?'#141414':'#fff')}<small>${fmt(p[0])}</small></button>`).join('')}</div></div></div></div>`}
   /* every other lift gets a rack too: dumbbells for dumbbell lifts, kettlebells (1–200 kg) for machines, cables and the rest */
   const kind=isDb(e)?'db':'kb',wv=Number.isFinite(w)?w:0,o=!dbShut.has(e.id),list=rackList(e,wv);
@@ -1100,7 +1117,7 @@ function card(id,i){
   const nid=draft.order[i+1],nx=nid&&draft.ex[nid],ne=nid&&info(nid),nw=nx&&nx.sets[0]&&num(nx.sets[0].w);
   return `<article class="card${all?' all':done?' part':''}" data-id="${sid}" style="--i:${i}">
 <p class="kick"><span>Exercise ${i+1} of ${draft.order.length} · ${esc((MUS[e.m]||['Other'])[0])}</span>${all?'<span class="dn">Done</span>':''}</p>
-<h2 class="xn">${esc(e.name)}</h2>
+<h2 class="xn"><span>${esc(e.name)}</span><small>${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`} reps</small></h2>
 <p class="last">${L?`Last time, ${esc(dshort(L.date))}: `+L.sets.map(t=>`<span class="num">${esc(fmt(num(t.w)))}×${esc(t.r)}</span>`).join(''):'No history yet'}</p>
 ${x.from?`<p class="from">Swapped in for ${esc(info(x.from).name)} today</p>`:x.extra?'<p class="from">Added for today</p>':''}
 ${s.kind==='beat'?'':`<p class="aim ${s.kind}"><b>${esc(s.head)}</b> ${esc(s.msg)}</p>`}
@@ -1189,9 +1206,22 @@ let smode='list';
 /* the list of exercises is the default; an exercise that's part-done opens full screen instead */
 function defMode(){const part=id=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length;return n>0&&n<x.sets.length};
   if(draft.order[curI()]&&part(draft.order[curI()]))return'one';const k=draft.order.findIndex(part);if(k>=0){draft.cur=k;return'one'}return'list'}
+/* exercises run in the order they're done: finished ones first (in the order they were finished), then the one in progress,
+   then the rest in their planned order. x.o remembers the planned place, so unticking everything puts a lift back. */
+const nDone=x=>x.sets.filter(t=>t.d).length,isPart=id=>{const x=draft.ex[id];if(!x)return false;const n=nDone(x);return n>0&&n<x.sets.length};
+const inProg=()=>isPart(draft.lastEx)?draft.lastEx:draft.order.find(isPart);
+function reorder(){
+  const X=draft.ex,old=draft.order,at=id=>X[id].sets.filter(t=>t.d).map(t=>t.at||0);
+  let mx=Math.max(-1,...old.map(id=>X[id].o??-1));old.forEach(id=>{X[id].o??=++mx});
+  const rest=old.filter(id=>!nDone(X[id])).sort((a,b)=>X[a].o-X[b].o),part=old.filter(isPart).sort((a,b)=>Math.min(...at(b))-Math.min(...at(a))),
+    done=old.filter(id=>nDone(X[id])&&!isPart(id)).sort((a,b)=>Math.max(...at(a))-Math.max(...at(b)));
+  const nw=[...done,...part,...rest];if(nw.every((id,i)=>id===old[i]))return false;
+  const cur=old[curI()];draft.order=nw;draft.cur=Math.max(0,nw.indexOf(cur));return true}
+/* same, with the cards already on the page moved to match; the card on screen stays on screen */
+function reorderCards(){if(!reorder())return;const cs=$('#cards');cs.innerHTML=draft.order.map((id,i)=>card(id,i)).join('');[...cs.children].forEach(c=>centreDb(c,false));fitPager(false)}
 const curI=()=>Math.min(Math.max(0,draft.cur|0),Math.max(0,draft.order.length-1));
 function renderStrip(){const c=curI();$('#strip').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length;return`<i class="${n&&n>=x.sets.length?'done':n?'part':''}${i===c&&smode==='one'?' cur':''}" data-s="${i}"></i>`}).join('')}
-function renderXList(){const c=curI();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}</span><span class="dn">Done</span><span class="chev">▶</span></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
+function renderXList(){const c=curI(),ip=inProg();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}${id===ip?' now':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}</span><span class="dn">Done</span><span class="chev">▶</span></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
 function fitPager(anim){
   const cs=$('#cards'),pg=$('#pager'),c=curI(),p=cs.children[c];
   if(!anim){cs.classList.add('drag');pg.style.transition='none'}
@@ -1304,7 +1334,7 @@ function confirmFinish(){
 function finish(){
   const n=doneCount();if(!n){toast('Tick at least one set first');return}
   const d=dayOf(draft.day),entries=[],prs=[];
-  draft.order.forEach(id=>{const x=draft.ex[id];const sets=x.sets.filter(s=>s.d).map(s=>{const o={w:num(s.w)||0,r:num(s.r)||0};if(s.at)o.at=s.at;return o});if(sets.length)entries.push({id,name:info(id).name,sets})});
+  draft.order.forEach(id=>{const x=draft.ex[id];const sets=x.sets.filter(s=>s.d).map(s=>{const o={w:num(s.w)||0,r:num(s.r)||0};if(s.at)o.at=s.at;if(s.p)o.p=s.p;return o});if(sets.length)entries.push({id,name:info(id).name,sets})});
   entries.forEach(en=>{const h=hist(en.id);if(!h.length)return;const mt=Math.max(...h.map(p=>p.top)),mr=Math.max(...h.filter(p=>Math.abs(p.top-mt)<1e-9).map(p=>p.reps)),top=Math.max(...en.sets.map(s=>s.w)),at=en.sets.filter(s=>s.w===top),reps=at.reduce((a,s)=>a+s.r,0),set=at.reduce((a,b)=>b.r>a.r?b:a);if(top>mt+1e-9)prs.push({name:en.name,set,what:'new top weight'});else if(Math.abs(top-mt)<1e-9&&reps>mr)prs.push({name:en.name,set,what:`${reps} reps at this weight, up from ${mr}`})});
   const now=Date.now();
   /* kept for later analysis, not shown anywhere: the order exercises were actually done in (by first ticked set),
@@ -1358,7 +1388,7 @@ $('#v-session').addEventListener('click',ev=>{
   if(a==='toplan')goView('settings',true);
 });
 const cardOf=id=>$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);
-function setW(id,j,w){const x=draft.ex[id];x.auto=false;x.sets[j].w=fmt(Math.max(0,w));saveDraft()}
+function setW(id,j,w,p){const x=draft.ex[id],t=x.sets[j];x.auto=false;t.w=fmt(Math.max(0,w));if(p&&p.length)t.p=p;else delete t.p;saveDraft()}
 /* only the bar widget and the weight box change, so nothing else on the page jumps; new plates slide on from the bar ends */
 function updPlates(id,slide){const c=cardOf(id),x=draft.ex[id],e=info(id);if(!c)return;const j=focJ(x),w=c.querySelector('.bbw');
   if(w){const t=document.createElement('div');t.innerHTML=eqHTML(e,x);w.replaceWith(t.firstElementChild)}
@@ -1368,8 +1398,8 @@ $('#cards').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;let c=b.closest('.card');const id=c.dataset.id,x=draft.ex[id];if(!x)return;
   const e=info(id),row=b.closest('.set'),a=b.dataset.a,fj=focJ(x);
   if(a==='next'){goEx(draft.order.indexOf(id)+1);return}
-  if(a==='plate'){const t=x.sets[fj],w=num(t.w);setW(id,fj,(w>=BAR?w:BAR)+2*(+b.dataset.p));updPlates(id,true);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return}
-  if(a==='unplate'){const t=x.sets[fj],w=num(t.w);if(!(w>BAR))return;const {out}=loadOf(w);const lp=out[out.length-1];setW(id,fj,lp?w-2*lp[0]:BAR);
+  if(a==='plate'){const t=x.sets[fj],w=num(t.w),k=+b.dataset.p;setW(id,fj,(w>=BAR?w:BAR)+2*k,[...loadOf(w,t.p).out.map(p=>p[0]),k]);updPlates(id,true);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return}
+  if(a==='unplate'){const t=x.sets[fj],w=num(t.w);if(!(w>BAR))return;const {out}=loadOf(w,t.p);const lp=out[out.length-1];setW(id,fj,lp?w-2*lp[0]:BAR,out.slice(0,-1).map(p=>p[0]));
     /* the bar updates at once (so taps never wait); copies of the removed plates slide off the ends */
     const gone=[...c.querySelectorAll('.bbsvg .pl[data-last]')].map(pl=>pl.cloneNode(true));updPlates(id,false);
     const sv=c.querySelector('.bbsvg');if(sv&&!reduced())gone.forEach(pl=>{pl.removeAttribute('data-last');pl.classList.add('gone');sv.append(pl);
@@ -1381,11 +1411,11 @@ $('#cards').addEventListener('click',ev=>{
   if(a==='dbpick'){const r=b.closest('.dbrow');if(r._noclick)return;r._user=true;
     /* a tapped pair is picked straight away, then the rack slides it into the middle */
     rackPick(r,b);
-    r.scrollTo({left:b.offsetLeft+b.offsetWidth/2-r.clientWidth/2,behavior:reduced()?'auto':'smooth'});return}
+    rackTo(r,b);return}
   if(a==='focus'&&row){x.f=+row.dataset.j;rerenderCard(id);return}
   if(row){const j=+row.dataset.j,t=x.sets[j];x.auto=false;
     if(a==='w-'||a==='w+'||a==='r-'||a==='r+'){const k=a[0];
-      if(k==='w')t.w=fmt(Math.max(0,(num(t.w)||0)+(a==='w+'?e.inc:-e.inc)));else t.r=String(Math.max(0,(num(t.r)||0)+(a==='r+'?1:-1)));
+      if(k==='w'){t.w=fmt(Math.max(0,(num(t.w)||0)+(a==='w+'?e.inc:-e.inc)));delete t.p}else t.r=String(Math.max(0,(num(t.r)||0)+(a==='r+'?1:-1)));
       saveDraft();if(k==='w'){const nc=rerenderCard(id);again(nc.querySelector('.foc [data-k="w"]'),'bump');return}
       const inp=row.querySelector(`[data-k="${k}"]`);inp.value=t[k];again(inp,'bump');return}
     if(a==='tick'){
@@ -1393,10 +1423,10 @@ $('#cards').addEventListener('click',ev=>{
       if(!t.d&&!(num(t.r)>0)){if(row.querySelector('input'))flash(row,'r');else{x.f=j;flash(rerenderCard(id).querySelector('.foc'),'r')}return}
       t.d=!t.d;const was=x.sets.filter(s=>s.d).length-(t.d?1:0)>=x.sets.length;
       if(t.d){const now=Date.now();draft.start=draft.start||now;draft.lastTick=now;draft.lastEx=id;t.at=now;delete x.f;
-        for(let k=j+1;k<x.sets.length;k++)if(!x.sets[k].d)x.sets[k].w=t.w}
+        for(let k=j+1;k<x.sets.length;k++)if(!x.sets[k].d){x.sets[k].w=t.w;if(t.p)x.sets[k].p=t.p.slice();else delete x.sets[k].p}}
       else{delete t.at;x.f=j}
       if(!t.d&&!doneCount()){draft.start=null;draft.lastTick=null;draft.lastEx=null}
-      const oh=rowHs(c),nc=rerenderCard(id),nr=nc.querySelector(`.set[data-j="${j}"]`);if(t.d&&nr)again(nr,'pop');flipRows(nc,oh);
+      const oh=rowHs(c);reorderCards();const nc=rerenderCard(id),nr=nc.querySelector(`.set[data-j="${j}"]`);if(t.d&&nr)again(nr,'pop');flipRows(nc,oh);
       const all=x.sets.every(s=>s.d);
       saveDraft();updBar();renderStrip();
       if(all&&!was){const i=draft.order.indexOf(id),sg=$('#strip').children[i];if(sg)again(sg,'pop');burst(nc.querySelector('.sets'));try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
@@ -1404,14 +1434,14 @@ $('#cards').addEventListener('click',ev=>{
         setTimeout(()=>{if(smode==='one'&&document.body.classList.contains('insess')&&draft.order[curI()]===id&&draft.ex[id]&&draft.ex[id].sets.every(s=>s.d))setMode('list')},1100)}
       if(stale||pendingDay)renderNotice();return}
   }
-  if(a==='add'){x.auto=false;const l=x.sets[x.sets.length-1]||{w:'',r:''};x.sets.push({w:l.w,r:l.r,d:false});saveDraft();const nc=rerenderCard(id);const rows=nc.querySelectorAll('.set');rows[rows.length-1].classList.add('new');renderEst();renderStrip();updBar();return}
-  if(a==='del'&&x.sets.length>1){x.auto=false;x.sets.pop();if(x.f>=x.sets.length)delete x.f;saveDraft();rerenderCard(id);renderEst();renderStrip();updBar();return}
+  if(a==='add'){x.auto=false;const l=x.sets[x.sets.length-1]||{w:'',r:''};x.sets.push({w:l.w,r:l.r,d:false,...(l.p?{p:l.p.slice()}:{})});reorderCards();saveDraft();const nc=rerenderCard(id);const rows=nc.querySelectorAll('.set');rows[rows.length-1].classList.add('new');renderEst();renderStrip();updBar();return}
+  if(a==='del'&&x.sets.length>1){x.auto=false;x.sets.pop();if(x.f>=x.sets.length)delete x.f;reorderCards();saveDraft();rerenderCard(id);renderEst();renderStrip();updBar();return}
   if(a==='skip'){if(x.sets.some(s=>s.d)){toast('Untick its sets first');return}const i=draft.order.indexOf(id),ci=curI();draft.order=draft.order.filter(k=>k!==id);delete draft.ex[id];draft.cur=ci>i?ci-1:Math.min(ci,Math.max(0,draft.order.length-1));saveDraft();c.style.transition='opacity .2s,transform .2s';c.style.opacity='0';c.style.transform='scale(.97)';setTimeout(()=>{renderSession();toast(`Skipped ${e.name} today`)},200);return}
   if(a==='swap'){if(x.sets.some(s=>s.d)){toast('Untick its sets first');return}
-    picker(`Swap ${e.name}`,e.m,new Set(draft.order),nid=>{const i=draft.order.indexOf(id),orig=x.from||id;draft.order[i]=nid;delete draft.ex[id];draft.ex[nid]={...fresh(nid,x.sets.length),auto:false};if(nid!==orig)draft.ex[nid].from=orig;saveDraft();
+    picker(`Swap ${e.name}`,e.m,new Set(draft.order),nid=>{const i=draft.order.indexOf(id),orig=x.from||id;draft.order[i]=nid;delete draft.ex[id];draft.ex[nid]={...fresh(nid,x.sets.length),auto:false,o:x.o};if(nid!==orig)draft.ex[nid].from=orig;saveDraft();
       const cc=cardOf(id);if(cc)cc.outerHTML=card(nid,i);if(i>0){const pv=$('#cards').children[i-1];if(pv)pv.outerHTML=card(draft.order[i-1],i-1)}renderEst();renderStrip();renderXList();fitPager(true);const nc=cardOf(nid);if(nc)again(nc,'in');toast(`Swapped to ${info(nid).name} for today`)})}
 });
-$('#cards').addEventListener('input',ev=>{const i=ev.target;if(!i.dataset||!i.dataset.k)return;const c=i.closest('.card'),row=i.closest('.set'),x=draft.ex[c.dataset.id];if(!x)return;x.sets[+row.dataset.j][i.dataset.k]=i.value.trim();x.auto=false;saveDraft()});
+$('#cards').addEventListener('input',ev=>{const i=ev.target;if(!i.dataset||!i.dataset.k)return;const c=i.closest('.card'),row=i.closest('.set'),x=draft.ex[c.dataset.id];if(!x)return;const t=x.sets[+row.dataset.j];t[i.dataset.k]=i.value.trim();if(i.dataset.k==='w')delete t.p;x.auto=false;saveDraft()});
 $('#cards').addEventListener('change',ev=>{const i=ev.target;if(!i.dataset||i.dataset.k!=='w')return;const id=i.closest('.card').dataset.id;rerenderCard(id)});
 /* dumbbell rack: whichever pair sits in the middle when the row stops is the one picked */
 function centreDb(nc,smooth){const r=nc&&nc.querySelector('.dbrow');if(!r)return;const on=r.querySelector('.dbi.on')||r.querySelector('.dbi[data-k="10"]');r._k=on;if(on)requestAnimationFrame(()=>r.scrollTo({left:on.offsetLeft+on.offsetWidth/2-r.clientWidth/2,behavior:smooth?'smooth':'auto'}))}
@@ -1424,20 +1454,38 @@ function rackPick(r,item){if(!item||r._k===item)return;r._k=item;[...r.children]
   try{navigator.vibrate&&navigator.vibrate(5)}catch(_){}}
 $('#cards').addEventListener('scroll',ev=>{const r=ev.target;if(!r.classList||!r.classList.contains('dbrow'))return;
   const mid=r.scrollLeft+r.clientWidth/2,items=[...r.children],near=items.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-mid)<Math.abs(a.offsetLeft+a.offsetWidth/2-mid)?b:a,items[0]);
-  if(r._user)rackPick(r,near)},true);
+  if(r._user&&!r._hold)rackPick(r,near)},true);
 /* only a finger (or a tap on a dumbbell) picks; scrolling the rack into place when it opens doesn't */
 ['touchstart','pointerdown','wheel'].forEach(t=>$('#cards').addEventListener(t,e=>{const r=e.target.closest&&e.target.closest('.dbrow');if(r)r._user=true},{passive:true,capture:true}));
-/* the rack is flicked like a wheel: it keeps gliding after the finger lifts, slows with friction, then settles on the nearest pair */
-{let d=null,raf=0;const near=r=>{const mid=r.scrollLeft+r.clientWidth/2;return[...r.children].reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-mid)<Math.abs(a.offsetLeft+a.offsetWidth/2-mid)?b:a)};
- const settle=r=>{const n=near(r);r.scrollTo({left:n.offsetLeft+n.offsetWidth/2-r.clientWidth/2,behavior:reduced()?'auto':'smooth'})};
- $('#cards').addEventListener('pointerdown',e=>{const r=e.target.closest('.dbrow');if(!r)return;cancelAnimationFrame(raf);r._user=true;d={r,x:e.clientX,s:r.scrollLeft,moved:false,v:0,lx:e.clientX,lt:performance.now(),id:e.pointerId}});
- $('#cards').addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x;if(!d.moved&&Math.abs(dx)>6){d.moved=true;try{d.r.setPointerCapture(e.pointerId)}catch(_){}}if(!d.moved)return;
-   const t=performance.now(),dt=Math.max(1,t-d.lt);d.v=.8*((d.lx-e.clientX)/dt)+.2*d.v;d.lx=e.clientX;d.lt=t;d.r.scrollLeft=d.s-dx});
- const up=e=>{if(!d||e.pointerId!==d.id)return;const {r,moved}=d;let v=d.v;if(performance.now()-d.lt>80)v=0;d=null;if(!moved)return;
+/* The rack follows the finger, then coasts to rest exactly on a weight. A flick carries on past several; a slow drag always
+   moves at least one weight the way it was dragged, rather than springing back when it stops short of halfway. */
+const rackX=(r,b)=>b.offsetLeft+b.offsetWidth/2-r.clientWidth/2;
+const rackNear=(r,x)=>[...r.children].reduce((a,b)=>Math.abs(rackX(r,b)-x)<Math.abs(rackX(r,a)-x)?b:a);
+let rackRaf=0,rackRun=null;
+function rackStop(){cancelAnimationFrame(rackRaf);if(rackRun){rackRun._hold=false;rackRun=null}}
+function rackTo(r,b){rackStop();const to=rackX(r,b),from=r.scrollLeft,bs=[...r.children];
+  /* a short move is picked at once, so a set ticked straight after gets the right weight; a long glide counts through the weights it passes */
+  if(r._k===b||Math.abs(bs.indexOf(b)-bs.indexOf(rackNear(r,from)))<=1){r._hold=true;rackPick(r,b)}
+  rackRun=r;const end=()=>{r.scrollLeft=to;rackPick(r,b);rackRaf=requestAnimationFrame(()=>{if(rackRun===r)rackStop()})};
+  if(reduced()){r._hold=true;end();return}
+  const t0=performance.now(),step=t=>{if(!r.isConnected){rackStop();return}const x=(from-to)*Math.exp(-Math.max(0,t-t0)/GLIDE);if(Math.abs(x)<.6){r._hold=true;end();return}r.scrollLeft=to+x;rackRaf=requestAnimationFrame(step)};
+  rackRaf=requestAnimationFrame(step)}
+const GLIDE=167;/* ms: how far a flick coasts (same reach as before) */
+{let d=null;const cs=$('#cards');
+ cs.addEventListener('pointerdown',e=>{const r=e.target.closest('.dbrow');if(!r||d)return;const run=rackRun===r;rackStop();r._user=true;
+   d={r,x:e.clientX,y:e.clientY,s:r.scrollLeft,k:rackNear(r,r.scrollLeft),run,moved:false,far:0,v:0,lx:e.clientX,lt:performance.now(),id:e.pointerId}});
+ cs.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,ax=Math.abs(dx);
+   if(!d.moved&&ax>6&&ax>Math.abs(e.clientY-d.y)){d.moved=true;try{d.r.setPointerCapture(e.pointerId)}catch(_){}}if(!d.moved)return;
+   const t=performance.now(),dt=Math.max(1,t-d.lt);d.v=.8*((d.lx-e.clientX)/dt)+.2*d.v;d.lx=e.clientX;d.lt=t;d.far=Math.max(d.far,ax);d.r.scrollLeft=d.s-dx});
+ /* once the drag is sideways, the phone mustn't take it over as a page scroll: that would cut a slow drag short */
+ cs.addEventListener('touchmove',e=>{if(d&&d.moved&&e.cancelable)e.preventDefault()},{passive:false});
+ const up=e=>{if(!d||e.pointerId!==d.id)return;const {r,moved,k,run,far}=d,dx=d.lx-d.x,v=performance.now()-d.lt>80?0:d.v;d=null;
+   if(!moved){if(run)rackTo(r,rackNear(r,r.scrollLeft));return}
    r._noclick=true;setTimeout(()=>{r._noclick=false},50);
-   let last=performance.now();const step=t=>{const dt=t-last;last=t;r.scrollLeft+=v*dt;v*=Math.pow(.994,dt);
-     const atEnd=r.scrollLeft<=0||r.scrollLeft>=r.scrollWidth-r.clientWidth-1;if(Math.abs(v)>.05&&!atEnd)raf=requestAnimationFrame(step);else settle(r)};raf=requestAnimationFrame(step)};
- $('#cards').addEventListener('pointerup',up);$('#cards').addEventListener('pointercancel',up);}
+   let b=rackNear(r,r.scrollLeft+v*GLIDE);
+   if(b===k&&Math.abs(dx)>=14&&Math.abs(dx)>=far*.6)b=(dx<0?k.nextElementSibling:k.previousElementSibling)||k;
+   rackTo(r,b)};
+ cs.addEventListener('pointerup',up);cs.addEventListener('pointercancel',up);}
 /* strip of bars: tap for the list of every exercise; tap a row to open it full screen */
 $('#strip').addEventListener('click',()=>setMode(smode==='one'?'list':'one'));
 $('#xrows').addEventListener('click',e=>{const r=e.target.closest('.xr');if(!r)return;draft.cur=+r.dataset.k;saveDraft();setMode('one')});
@@ -1809,7 +1857,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
  document.addEventListener('touchstart',e=>{py=e.touches[0].clientY;px=e.touches[0].clientX},{passive:true,capture:true});
  document.addEventListener('touchmove',e=>{if(!open())return;const t=e.touches[0],dy=t.clientY-py,dx=t.clientX-px;py=t.clientY;px=t.clientX;
    const sc=e.target.closest('.mbox,.sheet');if(!sc||$('#viewRoot').firstElementChild){e.preventDefault();return}
-   if(Math.abs(dx)>Math.abs(dy)){if(!e.target.closest('.phs'))e.preventDefault();return}
+   if(Math.abs(dx)>Math.abs(dy)){if(!e.target.closest('.phs,.chips'))e.preventDefault();return}
    const top=sc.scrollTop<=0,bot=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;if((dy>0&&top)||(dy<0&&bot))e.preventDefault()},{passive:false,capture:true});
  document.addEventListener('wheel',e=>{if(!open())return;const sc=e.target.closest('.mbox,.sheet');if(!sc)e.preventDefault()},{passive:false});}
 /* ---------- views ---------- */
@@ -1869,7 +1917,11 @@ $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]'
 
 /* sessions logged before the energy drink box existed were all with one */
 if(sessions.some(s=>s.energy===undefined)){sessions.forEach(s=>{if(s.energy===undefined)s.energy=true});saveS()}
-checkStale();if(plan.days.map(groupDay).some(Boolean)){savePlan();refreshDraft()}smode=defMode();
+/* leg extension joined leg day in Dec 2026: add it once to a plan saved before then (removing it later sticks) */
+let planUp=false;
+if(!meta.legext){meta.legext=true;saveMeta();const d=plan.days.find(d=>d.id==='legs');
+  if(d&&!d.ex.some(e=>e.id==='legext')){const at=d.ex.map(e=>info(e.id).m).lastIndexOf('quads');d.ex.splice(at<0?d.ex.length:at+1,0,okEx(DEF.days[0].ex.find(e=>e.id==='legext')));planUp=true}}
+checkStale();reorder();if(plan.days.map(groupDay).some(Boolean)||planUp){savePlan();refreshDraft()}smode=defMode();
 goView('session',false);setTimeout(()=>sync(),1500);
 /* a photo is only kept once its session is saved: clear out any left from sessions that were discarded or never finished */
 setTimeout(()=>{if(!window.indexedDB)return;PH.keys().then(ks=>{const keep=new Set([...sessions.flatMap(s=>s.photos||[]),...((draft&&draft.photos)||[])]);(ks||[]).forEach(k=>{if(!keep.has(k))PH.del(k)})}).catch(()=>{})},2500);
