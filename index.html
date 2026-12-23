@@ -1121,7 +1121,7 @@ function barSVG(w,p){
   const {out}=loadOf(w,p),W=340,H=110,cy=55,cl=70,cr=W-70,k=Math.min(1,62/Math.max(1,out.reduce((a,p)=>a+p[3],0)));let xl=cl,xr=cr,h='';
   const plate=(x,p,side,last)=>`<i class="pl"${last?' data-last="1"':''} data-side="${side}" style="--s:${p[1]};left:${x/W*100}%;top:${(cy-p[2]/2)/H*100}%;width:${p[3]*k/W*100}%;height:${p[2]/H*100}%"></i>`;
   out.forEach((p,i)=>{const last=i===out.length-1,pw=p[3]*k;xl-=pw;h+=plate(xl,p,'l',last)+plate(xr,p,'r',last);xr+=pw});
-  return`<div class="bbsvg" data-a="unplate" role="img" aria-label="${esc(fmt(w))} kg on the bar. Tap to take off the outer plates."><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="6" y="${cy-7}" width="${cl-6}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cr}" y="${cy-7}" width="${W-6-cr}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cl+8}" y="${cy-3}" width="${cr-cl-16}" height="6" fill="#6b7277"/><rect x="${cl}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/><rect x="${cr-8}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/></svg>${h}</div>`;
+  return`<div class="bbsvg" data-a="unplate" role="img" aria-label="${esc(fmt(w))} kg on the bar. Tap either end to take off the outer plates, or the middle to hide the plate buttons."><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="6" y="${cy-7}" width="${cl-6}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cr}" y="${cy-7}" width="${W-6-cr}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cl+8}" y="${cy-3}" width="${cr-cl-16}" height="6" fill="#6b7277"/><rect x="${cl}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/><rect x="${cr-8}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/></svg>${h}</div>`;
 }
 /* a plate seen face-on, for the buttons: coloured disc, raised rim, centre hole, weight printed on it */
 const plateFace=(p,txt)=>{const r=p[0]>=5?21:p[0]>=2.5?15:12;return`<span class="pf" style="--s:${p[1]};width:${2*r}px;height:${2*r}px"><svg viewBox="-27 -27 54 54" aria-hidden="true"><circle r="20.5" fill="none" stroke="rgb(0 0 0/.18)" stroke-width="2"/><circle r="6.5" fill="#5f666b"/><circle r="3.6" fill="var(--card)"/>${p[0]<5?'':`<text y="-9.5" text-anchor="middle" dominant-baseline="middle" style="font:700 ${p[0]>=10?11:12}px 'Barlow Condensed',sans-serif;fill:${txt};stroke:none">${fmt(p[0])}</text>`}</svg></span>`};
@@ -1438,7 +1438,9 @@ function updPlates(id,slide){const c=cardOf(id),x=draft.ex[id],e=info(id);if(!c)
   if(slide&&!reduced())c.querySelectorAll('.bbsvg .pl[data-last]').forEach(pl=>pl.animate([{transform:`translateX(${pl.dataset.side==='l'?-70:70}px)`,opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.8,.25,1)'}))}
 $('#cards').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;let c=b.closest('.card');const id=c.dataset.id,x=draft.ex[id];if(!x)return;
-  const e=info(id),row=b.closest('.set'),a=b.dataset.a,fj=focJ(x);
+  const e=info(id),row=b.closest('.set'),fj=focJ(x);let a=b.dataset.a;
+  /* the thin middle of the bar (between the collars, 70 to 270 of the drawing's 340) folds the plate buttons, like the total does */
+  if(a==='unplate'){const q=b.getBoundingClientRect(),f=(ev.clientX-q.left)/q.width*340;if(f>=70&&f<=270)a='plfold'}
   if(a==='next'){goEx(draft.order.indexOf(id)+1);return}
   if(a==='plate'){const t=x.sets[fj],w=num(t.w),k=+b.dataset.p;setW(id,fj,(w>=BAR?w:BAR)+2*k,[...loadOf(w,t.p).out.map(p=>p[0]),k]);updPlates(id,true);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return}
   if(a==='unplate'){const t=x.sets[fj],w=num(t.w);if(!(w>BAR))return;const {out}=loadOf(w,t.p);const lp=out[out.length-1];setW(id,fj,lp?w-2*lp[0]:BAR,out.slice(0,-1).map(p=>p[0]));
