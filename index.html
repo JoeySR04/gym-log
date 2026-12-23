@@ -1199,7 +1199,7 @@ function renderEst(){
 }
 const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
-  requestAnimationFrame(()=>{const bg=getComputedStyle($('.top')).backgroundColor;const m=document.querySelector('meta[name=theme-color]');if(m&&bg)m.content=bg;sizeHome()});const hd=ins?draft.day:nextDay();$('.top').style.setProperty('--c',COL[hd]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
+  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=COL[hd]&&getComputedStyle(document.documentElement).getPropertyValue(COL[hd].slice(4,-1)).trim();if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',COL[hd]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
   /* outside a session: the tab's icon on the far right */
   if(!ins){const t=$('#tIc'),sv=$('#tabs button[data-v="'+view+'"] svg');t.innerHTML=sv?sv.outerHTML:''}tickRest()}
 /* main lifts of a day: the ones with the longest rest (compounds), abs left out, at most three */
@@ -1713,7 +1713,7 @@ function renderPlan(){
   const seg=$('#planSeg');
   if([...seg.querySelectorAll('button')].map(b=>b.dataset.pd).join()!==plan.days.map(d=>d.id).join()){seg.querySelectorAll('button').forEach(b=>b.remove());seg.insertAdjacentHTML('beforeend',plan.days.map(d=>`<button data-pd="${esc(d.id)}">${esc(d.short)}</button>`).join(''))}
   seg.style.setProperty('--c',COL[planDay]||'var(--teal)');seg.style.setProperty('--son','var(--onc)');setSeg(seg,`[data-pd="${CSS.escape(planDay)}"]`);
-  const d=dayOf(planDay);
+  const d=dayOf(planDay);if(view==='plan')setHeader();
   const F=[['sets','Sets'],['lo','Reps min'],['hi','Reps max'],['inc','+ kg'],['rest','Rest (s)']];
   $('#plist').innerHTML=d.ex.map((e,i)=>{const m=info(e.id).m;return`<div class="pc${openPlan===e.id?' open':''}" data-i="${i}" style="--c:${COL[planDay]};--mc:${mcol(m)}"><button data-pa="toggle" aria-expanded="${openPlan===e.id}"><span class="no" style="--c:${mcol(m)}">${i+1}</span><span class="pn"><b>${esc(e.name)}</b><small>${planSub(e)}</small></span><span class="amt">${planAmt(e)}</span><span class="chev">▶</span></button>
 <div class="gl"><div><div class="pbody"><div class="pnum">${F.map(([f,l])=>`<label>${l}<input data-f="${f}" inputmode="decimal" value="${esc(e[f])}"></label>`).join('')}</div><label class="ptip">Tip<input data-f="tip" value="${esc(e.tip||'')}"></label>
