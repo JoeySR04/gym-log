@@ -1562,13 +1562,14 @@ const allIds=()=>[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sess
 const PERS=[4,12,0],perW=w=>w||1e5,perTxt=w=>w?`last ${w} weeks`:'all time',perHead=w=>w?`Last ${w} weeks`:'All time';
 function groupData(ids){const by={};ids.forEach(id=>{const m=muscleOf(id);(by[m]=by[m]||[]).push(id)});return by}
 function grpInfo(m,list,w=weeks){const ch=list.map(id=>exChange(id,perW(w))).filter(c=>c!==null),avg=ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null;const lr=avg===null&&list.some(id=>learning(id,hist(id)));return{ch,avg,lr,st:lr?['learn','Learning']:cstat(avg),name:m==='other'?'Other':MUS[m][0],col:m==='other'?'var(--teal)':mcol(m)}}
-/* muscle bars run from -40% to +40%; anything past that fills its side, and the number beside it still says how much */
-const BARMAX=.4;let lastIds=[];
+/* muscle bars run from -20% to +20% over 4 weeks and -40% to +40% over 12; anything past that fills its side, and the number beside it still
+   says how much. All time has no fixed range: the biggest change fills its side and the rest are drawn against it. */
+const BARMAX={4:.2,12:.4};let lastIds=[];
 function renderMuscles(){
   lastIds=allIds();const by=groupData(lastIds),groups=[...MORDER,'other'].filter(m=>by[m]);
-  $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)}));
+  $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)})),mx=BARMAX[w]||Math.max(.05,...rows.map(r=>Math.abs(r.g.avg||0)));
     return`<div class="mpg">${rows.map(({m,list,g})=>{const v=g.avg,n=list.filter(id=>hist(id).filter(p=>ago(p.date)<perW(w)*7).length).length;
-      return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}<small>${list.length} lift${list.length>1?'s':''}</small></span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.min(1,Math.abs(v)/BARMAX)*50).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${g.lr?'Learning':n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
+      return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}<small>${list.length} lift${list.length>1?'s':''}</small></span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.min(1,Math.abs(v)/mx)*50).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${g.lr?'Learning':n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
   setPer(false);
 }
 function setPer(anim){const k=Math.max(0,PERS.indexOf(weeks)),tr=$('#mTrack'),vp=$('#mvp');
