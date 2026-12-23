@@ -549,7 +549,7 @@ body.calfit .figs{flex:none}
 .badge.rising{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 .badge.holding{background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal)}
 .badge.stalled,.badge.dropping{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}
-.badge.new,.badge.nodata{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.badge.new,.badge.nodata,.badge.learn{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
 .calh{display:flex;align-items:center;gap:8px;margin:26px 0 10px}
 .calh h3{flex:1;margin:0;font-size:26px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -592,6 +592,7 @@ button.cd:active{transform:scale(.9)}
 .dbox .exr .chev{font-size:12px}
 .dpg{will-change:transform}
 .dbox .phs{margin:4px 0 12px}
+.dbox .mchk.lrn small{display:block;font-weight:400;font-size:13px;line-height:1.35;color:var(--mute)}
 .dbox .mchk{margin-top:6px;padding-top:6px;min-height:52px;color:var(--ink);font-weight:600}
 .dbox .dd ul{list-style:none;padding:0;margin:8px 0}
 .dbox .dd li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -974,13 +975,15 @@ const bwOnly=sets=>sets.every(t=>!(num(t.w)>0));
    - A weight counts once its best set reaches the bottom of the rep range. Then any heavier weight beats any lighter one, however many reps
      the lighter one got: average reps per set add at most one weight step (inc) on top.
    - If no weight got there, it's what the lift is worth at the bottom of the range by estimated max, so a heavy miss isn't a gain.
-   - Bodyweight lifts are measured in average reps per set; each step of added weight is worth a full rep range.
+   - Bodyweight lifts add the share of an average (75 kg) body the lift moves, so 5 kg on a knee raise isn't an endless improvement on 0 kg.
+     Between two sessions with no added weight the change is in average reps per set (see exChange).
    Average, not total, so an extra set on its own isn't progress. */
+const BODY={dips:75,pullup:75,chinup:75,pushup:48,tridip:48},bodyOf=id=>BODY[id]||30;
 function score(sets,e,bw){
+  if(bw){const b=bodyOf(e.id);sets=sets.map(t=>({w:b+Math.max(0,num(t.w)||0),r:t.r}))}
   const by={};sets.forEach(t=>{const r=num(t.r);if(r>0){const w=Math.max(0,num(t.w)||0);(by[w]=by[w]||[]).push(r)}});
   const ws=Object.keys(by).map(w=>{const rs=by[w];return{w:+w,avg:rs.reduce((a,b)=>a+b,0)/rs.length,max:Math.max(...rs)}});if(!ws.length)return 0;
   const {lo,hi,inc}=e;
-  if(bw)return Math.max(...ws.map(({w,avg,max})=>w/inc*(hi-lo+1)+(w>0&&max>=lo?Math.max(avg,lo-1+avg/(hi+1)):avg)));
   const ok=ws.filter(x=>x.w>0&&x.max>=lo);
   if(ok.length)return Math.max(...ok.map(x=>x.w+inc*Math.min(hi,x.avg)/(hi+1)));
   return Math.max(...ws.map(x=>x.w*(1+x.max/30)/(1+lo/30)))}
@@ -992,13 +995,19 @@ function hist(id){
   const bw=out.some(p=>bwOnly(p.sets));out.forEach(p=>{p.bw=bw;p.sc=score(p.sets,inf,bw);p.avg=p.sets.reduce((a,t)=>a+(num(t.r)||0),0)/p.sets.length});
   return out;
 }
-const better=(a,b)=>a.sc>b.sc+1e-9;
+const better=(a,b)=>a.sc>b.sc+1e-9||(a.bw&&Math.abs(a.sc-b.sc)<1e-9&&a.avg>b.avg+1e-9);
 function stall(h){let ref=null,since=0,prev=null;for(const p of h){if(prev&&p.top<prev.top*.93){ref=p;since=0}else if(!ref||better(p,ref)){ref=p;since=0}else since++;prev=p}return since}
-function exChange(id,W){const h=hist(id).filter(p=>ago(p.date)<W*7);if(h.length<2)return null;const a=h[0].sc,b=h[h.length-1].sc;return a>0?(b-a)/a:null}
+/* Learning: a lift that's new to you jumps for the first few weeks whatever you do. While a lift is set to learn, its first LEARN sessions are
+   the run-in: no percentage until they're done, then change is measured from the last of them. On by default for abs and Bulgarian split
+   squats (Joey, Dec 2026); the switch is on each lift's page. */
+const LEARN=6;let learn=LS.get('gl2.learn');if(!learn||typeof learn!=='object'||Array.isArray(learn))learn={};
+const learns=id=>learn[id]??(id==='bss'||muscleOf(id)==='abs'),learning=(id,h)=>learns(id)&&h.length>0&&h.length<=LEARN;
+function exChange(id,W){let h=hist(id);if(learns(id))h=h.slice(LEARN-1);h=h.filter(p=>ago(p.date)<W*7);if(h.length<2)return null;
+  const p=h[0],q=h[h.length-1],k=p.bw&&bwOnly(p.sets)&&bwOnly(q.sets)?'avg':'sc';return p[k]>0?(q[k]-p[k])/p[k]:null}
 const pct=c=>c===null?'–':Math.abs(c)<.0005?'0.0%':(c>0?'+':c<0?'−':'')+(Math.abs(c*100)<10?Math.abs(c*100).toFixed(1):Math.round(Math.abs(c*100)))+'%';
 const cstat=c=>c===null?['nodata','Too early']:c>=.0005?['rising','Rising']:c<=-.0005?['dropping','Dropping']:['holding','Holding'];
 /* the one label for a lift, on every screen: stalled if the last 3 sessions beat nothing, else which way it moved over the period */
-const isStalled=h=>h.length>=2&&stall(h)>=3,exStat=(h,c)=>isStalled(h)?['stalled','Stalled']:cstat(c);
+const isStalled=h=>h.length>=2&&stall(h)>=3,exStat=(id,h,c)=>learning(id,h)?['learn','Learning']:isStalled(h)?['stalled','Stalled']:cstat(c);
 const setTxt=(p,t)=>p.bw&&!(num(t.w)>0)?`${t.r} reps`:`${fmt(num(t.w))} kg × ${t.r}`;
 
 function suggest(ex,n){
@@ -1525,7 +1534,7 @@ $('#finish').addEventListener('click',confirmFinish);
 function renderCalendar(){
   const d7=sessions.filter(s=>ago(s.date)<7).length,d28=sessions.filter(s=>ago(s.date)<28).length;
   const ms=sessions.slice(0,10).map(s=>s.mins).filter(m=>m>0),avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
-  const stl=allIds().filter(id=>isStalled(hist(id))).length;
+  const stl=allIds().filter(id=>{const h=hist(id);return isStalled(h)&&!learning(id,h)}).length;
   $('#figs').innerHTML=[[d7,`session${d7===1?'':'s'} in the last week`],[String(Math.round(d28/4*10)/10),'avg/week last month'],[avg??'–','min avg session'],[stl,`stalled lift${stl===1?'':'s'}`]].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('');
   renderCal();setTimeout(sizeHome);
 }
@@ -1533,13 +1542,14 @@ const allIds=()=>[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sess
 /* periods for the muscle table: 4 weeks, 12 weeks, all time (0) */
 const PERS=[4,12,0],perW=w=>w||1e5,perTxt=w=>w?`last ${w} weeks`:'all time',perHead=w=>w?`Last ${w} weeks`:'All time';
 function groupData(ids){const by={};ids.forEach(id=>{const m=muscleOf(id);(by[m]=by[m]||[]).push(id)});return by}
-function grpInfo(m,list,w=weeks){const ch=list.map(id=>exChange(id,perW(w))).filter(c=>c!==null),avg=ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null;return{ch,avg,st:cstat(avg),name:m==='other'?'Other':MUS[m][0],col:m==='other'?'var(--teal)':mcol(m)}}
-let lastIds=[];
+function grpInfo(m,list,w=weeks){const ch=list.map(id=>exChange(id,perW(w))).filter(c=>c!==null),avg=ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null;const lr=avg===null&&list.some(id=>learning(id,hist(id)));return{ch,avg,lr,st:lr?['learn','Learning']:cstat(avg),name:m==='other'?'Other':MUS[m][0],col:m==='other'?'var(--teal)':mcol(m)}}
+/* muscle bars run from -40% to +40%; anything past that fills its side, and the number beside it still says how much */
+const BARMAX=.4;let lastIds=[];
 function renderMuscles(){
   lastIds=allIds();const by=groupData(lastIds),groups=[...MORDER,'other'].filter(m=>by[m]);
-  $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)})),mx=Math.max(.05,...rows.map(r=>Math.abs(r.g.avg||0)));
+  $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)}));
     return`<div class="mpg">${rows.map(({m,list,g})=>{const v=g.avg,n=list.filter(id=>hist(id).filter(p=>ago(p.date)<perW(w)*7).length).length;
-      return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}<small>${list.length} lift${list.length>1?'s':''}</small></span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.abs(v)/mx*50).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
+      return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}<small>${list.length} lift${list.length>1?'s':''}</small></span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.min(1,Math.abs(v)/BARMAX)*50).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${g.lr?'Learning':n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
   setPer(false);
 }
 function setPer(anim){const k=Math.max(0,PERS.indexOf(weeks)),tr=$('#mTrack'),vp=$('#mvp');
@@ -1558,14 +1568,15 @@ function stepPer(d){const k=PERS.indexOf(weeks),n=Math.max(0,Math.min(PERS.lengt
  vp.addEventListener('touchend',end,{passive:true});vp.addEventListener('touchcancel',end,{passive:true});
  /* mouse / trackpad users: the dots step through the periods too */
  $('#mDots').parentElement.addEventListener('click',()=>{const k=PERS.indexOf(weeks);weeks=PERS[(k+1)%PERS.length];LS.set('gl2.weeks',weeks);setPer(true)});}
-const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`Last: ${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${pct(c)}</span><span class="chev">▶</span></button>`};
+const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`Last: ${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${learning(id,h)?`${h.length}/${LEARN}`:pct(c)}</span><span class="chev">▶</span></button>`};
 function exHTML(id){
-  const e=info(id),h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(h,c),bw=L&&L.bw,noW=L&&bwOnly(L.sets),
+  const e=info(id),h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c),bw=L&&L.bw,noW=L&&bwOnly(L.sets),lr=learning(id,h),
     best=!h.length?null:bw?Math.max(...h.flatMap(p=>p.sets.map(t=>num(t.r)||0))):Math.round(Math.max(...h.map(p=>p.e1)));
   return`<p class="sub" style="margin:0 0 10px"><span class="mtag" style="--mc:${mcol(e.m)}">${esc((MUS[e.m]||['Other'])[0])}</span>${h.length?`<span class="badge ${s[0]}">${s[1]}</span>`:''}</p>
-<div class="mini" style="--c:${mcol(e.m)}"><div><b class="num">${L?noW?esc(L.best.r):esc(fmt(num(L.best.w)))+'×'+esc(L.best.r):'–'}</b><span>last best set${noW?' (reps)':''}</span></div><div><b class="num">${best??'–'}${best&&!bw?' kg':''}</b><span>${bw?'most reps in a set':'best est. max'}</span></div><div><b class="num">${pct(c)}</b><span>${perTxt(weeks)}</span></div></div>
+<div class="mini" style="--c:${mcol(e.m)}"><div><b class="num">${L?noW?esc(L.best.r):esc(fmt(num(L.best.w)))+'×'+esc(L.best.r):'–'}</b><span>last best set${noW?' (reps)':''}</span></div><div><b class="num">${best??'–'}${best&&!bw?' kg':''}</b><span>${bw?'most reps in a set':'best est. max'}</span></div><div><b class="num">${lr?`${h.length}/${LEARN}`:pct(c)}</b><span>${lr?'learning sessions':perTxt(weeks)}</span></div></div>
 <div class="chart" style="--c:${mcol(e.m)}"><svg role="img" aria-label="${noW?'Average reps per set':'Top working weight'} over time"></svg></div>
 <p class="sub">${noW?'Average reps per set each session. The percentage compares the first and latest session in the period.':bw?'Added weight each session. More weight counts as progress once a set reaches '+e.lo+' reps; after that, average reps per set.':`Top working weight each session. A heavier weight counts as progress once a set reaches ${e.lo} reps; at the same weight, it’s your average reps per set. Est. max is only a guide and isn’t used for the percentage.`}</p>
+<label class="mchk lrn"><span>Learning period<small>For lifts that are new to you. Progress is measured from your ${LEARN}th session, not your first.</small></span><input type="checkbox" data-learn="${esc(id)}"${learns(id)?' checked':''}><span class="ck" aria-hidden="true">${CHECK}</span></label>
 <ul class="hl2">${h.slice().reverse().map(p=>`<li><span>${esc(dlabel(p.date))}</span><span class="num">${p.sets.map(t=>noW&&bwOnly(p.sets)?esc(t.r):esc(fmt(num(t.w)))+'×'+esc(t.r)).join(noW&&bwOnly(p.sets)?', ':' ')}${noW&&bwOnly(p.sets)?' reps':''}</span></li>`).join('')||'<li>Not logged yet.</li>'}</ul>`;
 }
 /* a bubble that takes over the screen, growing out of the element that was tapped; only its back button closes it */
@@ -1584,9 +1595,11 @@ function openGroupPop(m,fromEl){
   const list=groupData(lastIds)[m]||[],g=grpInfo(m,list),o=takeover(fromEl);o.box.style.setProperty('--c',g.col);
   const page=(html,dir)=>{o.pg.innerHTML=html;if(dir){o.pg.classList.remove('v-l','v-r');again(o.pg,dir>0?'v-l':'v-r')}o.box.scrollTop=0};
   const showList=dir=>{$('#dT').textContent=g.name;o.onBack=null;page(`<div class="gsum"><span class="vb2"></span><span class="badge ${g.st[0]}">${g.st[1]}</span><span class="chg">${pct(g.avg)}</span><span class="sub">average change, ${perTxt(weeks)}</span></div><div class="glist">${list.map(exRow).join('')}</div><p class="sub">Change between your first and latest session of each lift in the period. Heavier weight counts first, then average reps per set.</p>`,dir)};
-  const showEx=id=>{const h=hist(id);$('#dT').textContent=info(id).name;o.onBack=()=>{showList(-1);return true};page(exHTML(id),1);requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h))};
+  const showEx=(id,still)=>{const h=hist(id);$('#dT').textContent=info(id).name;o.onBack=()=>{showList(-1);return true};page(exHTML(id),still?0:1);requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h))};
   showList();o.open();
   o.pg.addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x)showEx(x.dataset.ex)});
+  o.pg.addEventListener('change',e=>{const id=e.target.dataset.learn;if(!id)return;learn[id]=e.target.checked;LS.set('gl2.learn',learn);markDirty();
+    const y=o.box.scrollTop;Object.assign(g,grpInfo(m,list));showEx(id,true);o.box.scrollTop=y;renderMuscles()});
 }
 $('#mTrack').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)openGroupPop(g.dataset.g,g)});
 
@@ -1747,7 +1760,7 @@ const FILE='/contents/gym-log.json';
 const ghReq=(path,opt={})=>fetch('https://api.github.com/repos/'+gh.repo+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
 function b64(t){const b=new TextEncoder().encode(t);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)}
 function unb64(v){const bin=atob(String(v).replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
-const payload=()=>JSON.stringify({app:'gym-log',v:2,exported:new Date().toISOString(),plan,sessions,custom,deleted:[...tomb]});
+const payload=()=>JSON.stringify({app:'gym-log',v:2,exported:new Date().toISOString(),plan,sessions,custom,learn,deleted:[...tomb]});
 /* deleted session ids, so a merge never brings a deleted session back */
 const tomb=new Set(Array.isArray(LS.get('gl2.deleted'))?LS.get('gl2.deleted'):[]);const saveTomb=()=>LS.set('gl2.deleted',[...tomb]);
 /* before uploading, pull in anything the backup has that this phone doesn't, so one copy of the app can never wipe another's sessions */
@@ -1820,6 +1833,7 @@ function mergeSessions(list){
   sessions=sortS(sessions);saveS();return added;
 }
 function importJSON(o,keepPlan){
+  if(o.learn&&typeof o.learn==='object'&&!Array.isArray(o.learn)){learn=keepPlan?{...o.learn,...learn}:{...learn,...o.learn};LS.set('gl2.learn',learn)}
   const p=keepPlan?null:okPlan(o.plan);if(p)plan=p;if(Array.isArray(o.custom))o.custom.forEach(c=>{if(c&&c.id&&!customOf(c.id))custom.push(c)});saveC();
   const n=mergeSessions(o.sessions||[]);savePlan();if(p)refreshDraft();return n;
 }
