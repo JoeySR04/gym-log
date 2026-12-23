@@ -27,7 +27,7 @@ html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dar
    Text on any day colour is always the same near-black (--onc), so every card reads the same. */
 --bg:light-dark(#ecece7,#000000);--ink:light-dark(#16191b,#ecece6);--mute:light-dark(#5b6064,#9a9fa3);--line:light-dark(#cdcdc6,#2a2c2e);--card:light-dark(#f8f8f4,#111314);
 --band:var(--bg);--bi:var(--ink);--teal:light-dark(#16191b,#ecece6);--iron:#1b1e20;
---legs:#e8483a;--push:#4a82e6;--pull:#f2b705;--green:#1bd13c;--abs:var(--green);--onc:#141414;
+--legs:#fb2a1a;--push:#1a72ff;--pull:#ffd000;--green:#1bd13c;--abs:var(--green);--onc:#141414;
 --good:light-dark(#1d7a3a,#5fd17c);--hot:light-dark(#c42a1c,#ff7a63);
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1106,7 +1106,7 @@ function picker(title,focusM,exclude,cb){
 
 /* ---------- session view ---------- */
 /* plates in a typical gym, per side; colours follow competition plates */
-const PLATES=[[25,'#e8483a',90,15],[20,'#4a82e6',90,14],[15,'#f2b705',90,13],[10,'var(--green)',90,12],[5,'#f4f4ef',90,11],[2.5,'#a3231a',42,7],[1.25,'#b9bdc1',34,6]];
+const PLATES=[[25,'var(--legs)',90,15],[20,'var(--push)',90,14],[15,'var(--pull)',90,13],[10,'var(--green)',90,12],[5,'#f4f4ef',90,11],[2.5,'#a3231a',42,7],[1.25,'#b9bdc1',34,6]];
 const BAR=20;
 const isBar=e=>e.eq==='Barbell',isDb=e=>e.eq==='Dumbbell';
 /* plates on one side. p = the plates the user actually put on, collar outwards; used as long as it still fits the weight.
