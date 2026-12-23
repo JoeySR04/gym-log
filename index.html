@@ -36,6 +36,9 @@ html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dar
 @keyframes ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}to{box-shadow:0 0 0 14px transparent}}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
+@keyframes zoomout{from{opacity:1;transform:none}to{opacity:0;transform:scale(.92)}}
+@keyframes sheetout{from{transform:none}to{transform:translateY(100%)}}
 @keyframes sheetin{from{transform:translateY(100%)}to{transform:none}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;touch-action:manipulation}
@@ -122,8 +125,8 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .modal{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:20px;background:rgb(0 0 0/.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade .25s ease both}
 @keyframes zoom{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .mbox{width:100%;max-width:400px;background:var(--bg);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgb(0 0 0/.35);animation:zoom .3s cubic-bezier(.3,.8,.25,1) both}
-.modal.out{animation:fade .25s ease reverse both}
-.modal.out .mbox{animation:zoom .25s ease reverse both}
+.modal.out{animation:fadeout .25s ease both}
+.modal.out .mbox{animation:zoomout .25s ease both}
 .sv-ic{width:56px;height:56px;border-radius:50%;background:var(--c);color:var(--onc);display:grid;place-items:center;margin:0 auto 10px;animation:pop .5s ease .15s both}
 .sv-ic svg{width:30px;height:30px}.sv-ic path{stroke-dasharray:1;animation:draw .4s ease .3s both}
 .saved{text-align:center}
@@ -140,7 +143,7 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .mchk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--mute);border-top:1px solid var(--line);margin-top:12px;padding-top:12px;cursor:pointer;min-height:56px}
 .mchk input{position:absolute;opacity:0;width:1px;height:1px}
 .mchk .ck{flex:none;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:background-color .2s,border-color .2s,color .2s,transform .12s}
-.mchk:active .ck{transform:scale(.88)}
+.mchk:active .ck,.mchk.press .ck{transform:scale(.82)}
 .mchk input:checked+.ck{background:var(--c);border-color:var(--c);color:var(--onc);animation:pop .35s ease}
 .mchk input:checked+.ck path{stroke-dasharray:1;animation:draw .3s ease both}
 .mchk input:focus-visible+.ck{outline:3px solid var(--teal);outline-offset:2px}
@@ -153,11 +156,11 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 .pht.ok img{opacity:1}
 .pha{display:grid;place-items:center;align-content:center;gap:0;border:2px dashed var(--line);color:var(--teal);font-size:12px;font-weight:700;cursor:pointer}
 .pha input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.pht:active,.pha:active{transform:scale(.9)}
+.pht:active,.pha:active,.pha.press{transform:scale(.9)}
 #dPh{margin:16px 0 0}
 #dPh:has(.pht){}
 .pv{position:fixed;inset:0;z-index:40;background:rgb(0 0 0/.92);display:grid;place-items:center;padding:calc(var(--st) + 64px) 12px calc(var(--sb) + 16px);animation:fade .2s ease both}
-.pv.out{animation:fade .2s ease reverse both}
+.pv.out{animation:fadeout .2s ease both}
 .pv img{max-width:100%;max-height:100%;border-radius:14px;animation:zoom .25s cubic-bezier(.3,.8,.25,1) both}
 .pvb{position:absolute;top:calc(var(--st) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
 .pv .bk{background:rgb(255 255 255/.16);color:#fff}
@@ -180,6 +183,8 @@ body.onhome .top::after,body.onhome .nav::before,body.hasbar .nav::before,.bar:n
 .toast.on{opacity:1}
 .sheetbg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease both}
 .sheet{width:100%;max-width:640px;max-height:88dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:8px 16px calc(20px + var(--sb));animation:sheetin .3s cubic-bezier(.3,.8,.25,1) both;overscroll-behavior:contain}
+.sheetbg.out{pointer-events:none;animation:fadeout .24s ease both}
+.sheetbg.out .sheet{animation:sheetout .24s cubic-bezier(.5,0,.75,0) both}
 .sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
 .sheet .shd{display:flex;align-items:center;gap:10px;position:sticky;top:-8px;background:var(--bg);padding:6px 0 10px;z-index:1}
 .sheet .shd h2{flex:1;margin:0;font-size:28px}
@@ -210,7 +215,7 @@ body.onhome .home{position:fixed;z-index:1;top:var(--hh,64px);bottom:calc(var(--
 @media (max-height:700px){.big{padding:12px 18px}.big b{font-size:clamp(36px,10vw,48px)}.big .bm{display:none}}
 body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .bigs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-.big{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;min-height:0;border:0;border-radius:24px;background:var(--c);color:var(--onc);padding:18px 20px;text-align:left;transition:transform .15s;animation:up .45s ease both;animation-delay:calc(var(--i)*70ms)}
+.big{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;min-height:0;border:0;border-radius:24px;background:var(--c);color:var(--onc);padding:18px 20px;text-align:left;transition:transform .15s;animation:up .45s ease backwards;animation-delay:calc(var(--i)*70ms)}/* backwards, not both: a held end frame would block the press effect */
 .big:active{transform:scale(.97)}
 .big .bi{position:absolute;right:14px;top:50%;width:min(44%,170px);aspect-ratio:1;transform:translateY(-50%);opacity:.22}
 .big .bi svg{width:100%;height:100%}
@@ -386,6 +391,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .plates{transition:opacity .25s}
 .bbsvg{position:relative;overflow:hidden;margin:6px 0 4px;cursor:pointer}
 .bbsvg svg{display:block;width:100%;height:auto}
+.bbsvg{transition:transform .12s}.bbsvg:active,.bbsvg.press{transform:scale(.97)}
 .bbsvg .pl{position:absolute;border-radius:3px;transition:opacity .15s}
 .bbsvg .pl.hide{opacity:0}
 .plates{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:4px}
@@ -433,7 +439,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .nxt:active{opacity:.6}
 /* the list of every exercise in the session */
 .xlist{padding-bottom:8px}
-.xlist:not([hidden]) #xrows>*{animation:up .3s ease both;animation-delay:calc(var(--k,0)*35ms)}
+.xlist:not([hidden]) #xrows>*{animation:up .3s ease backwards;animation-delay:calc(var(--k,0)*35ms)}
 .xr{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 0;transition:transform .15s}
 .xr:active{transform:scale(.97)}
 .xr .no{background:var(--mc);color:var(--onc)}
@@ -919,7 +925,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)?n:NaN};
 const fmt=n=>(n===''||n===null||n===undefined||!Number.isFinite(+n))?'':String(Math.round(n*100)/100);
-const e1=s=>{const w=num(s.w),r=num(s.r);if(!(r>0))return 0;return w>0?w*(1+r/30):r};
+const e1=s=>{const w=num(s.w),r=num(s.r);if(!(r>0))return 0;return w>0?w*(r===1?1:1+r/30):r};
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const pad2=n=>String(n).padStart(2,'0');
 const ymd=t=>t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate());
@@ -992,7 +998,7 @@ function hist(id){
   for(let i=sessions.length-1;i>=0;i--){const s=sessions[i];const e=s.entries.find(x=>x&&x.id===id);
     if(e&&Array.isArray(e.sets)&&e.sets.length){const best=e.sets.reduce((a,b)=>e1(b)>e1(a)?b:a),top=Math.max(...e.sets.map(t=>num(t.w)||0)),reps=e.sets.filter(t=>(num(t.w)||0)===top).reduce((a,t)=>a+(num(t.r)||0),0);out.push({date:s.date,e1:e1(best),best,top,reps,sets:e.sets})}}
   /* bodyweight if it ever was done with no weight; judged over the whole history so every session is on one scale */
-  const bw=out.some(p=>bwOnly(p.sets));out.forEach(p=>{p.bw=bw;p.sc=score(p.sets,inf,bw);p.avg=p.sets.reduce((a,t)=>a+(num(t.r)||0),0)/p.sets.length});
+  const bw=out.some(p=>bwOnly(p.sets));out.forEach(p=>{p.bw=bw;if(bw){const b=bodyOf(id),v=t=>e1({w:b+(num(t.w)||0),r:t.r});p.best=p.sets.reduce((a,t)=>v(t)>v(a)?t:a)}p.sc=score(p.sets,inf,bw);p.avg=p.sets.reduce((a,t)=>a+(num(t.r)||0),0)/p.sets.length});
   return out;
 }
 const better=(a,b)=>a.sc>b.sc+1e-9||(a.bw&&Math.abs(a.sc-b.sc)<1e-9&&a.avg>b.avg+1e-9);
@@ -1010,19 +1016,24 @@ const cstat=c=>c===null?['nodata','Too early']:c>=.0005?['rising','Rising']:c<=-
 const isStalled=h=>h.length>=2&&stall(h)>=3,exStat=(id,h,c)=>learning(id,h)?['learn','Learning']:isStalled(h)?['stalled','Stalled']:cstat(c);
 const setTxt=(p,t)=>p.bw&&!(num(t.w)>0)?`${t.r} reps`:`${fmt(num(t.w))} kg × ${t.r}`;
 
+/* next weight up, and about 10% down. Dumbbells land on a pair that's on the rack; a drop is always at least one step below. */
+const onRack=(w,ok)=>DBS.filter(ok).reduce((a,k)=>a===null||Math.abs(k-w)<Math.abs(a-w)?k:a,null);
+const stepUp=(ex,top)=>(isDb(ex)?onRack(top+ex.inc,k=>k>top):null)??top+ex.inc;
+const stepDown=(ex,top)=>isDb(ex)?onRack(top*.9,k=>k<top)??0:Math.min(Math.round(top*.9/ex.inc),Math.ceil(top/ex.inc-1e-9)-1)*ex.inc;
 function suggest(ex,n){
   const h=hist(ex.id);
   if(!h.length){const bw=ex.eq==='Bodyweight';return{kind:'new',head:'First time.',msg:bw?`Bodyweight: log 0 kg and aim for ${ex.lo}–${ex.hi} reps.`:`Pick a weight you can lift for ${ex.lo}–${ex.hi} reps, stopping 1–2 reps short of failure.`,sets:rep(n,()=>({w:bw?'0':'',r:String(ex.lo)}))}}
   const last=h[h.length-1].sets,top=Math.max(...last.map(s=>num(s.w)||0)),first=last.slice(0,Math.min(n,last.length));
-  if(first.length>=Math.min(n,last.length)&&first.every(s=>(num(s.w)||0)===top&&num(s.r)>=ex.hi)){
+  /* 'every set' needs at least two of them: one good set and going home isn't a reason to add weight */
+  if(last.length>=Math.min(2,ex.sets)&&first.every(s=>(num(s.w)||0)===top&&num(s.r)>=ex.hi)){
     if(top===0)return{kind:'up',head:'Make it harder.',msg:`You hit ${ex.hi} on every set at bodyweight. Slow the reps right down or hold a light dumbbell (log its weight), and aim for ${ex.lo}+ reps.`,sets:rep(n,()=>({w:'0',r:String(ex.lo)}))};
-    const w=top+ex.inc;
+    const w=stepUp(ex,top);
     return{kind:'up',head:'Add weight.',msg:`You hit ${ex.hi} on every set. Today: ${fmt(w)} kg, aim for ${ex.lo}+ reps.`,sets:rep(n,()=>({w:fmt(w),r:String(ex.lo)}))};
   }
   const sets=rep(n,i=>{const s=last[i]||last[last.length-1];return{w:fmt(num(s.w)),r:String(s.r),p:s.p}});
   const st=stall(h);
   if(st>=3&&top===0)return{kind:'stall',head:`Stalled ${st} sessions.`,msg:'Slow the reps down, pause at the hardest point, or swap the variation.',sets};
-  if(st>=3){const w=Math.round(top*.9/ex.inc)*ex.inc;return{kind:'stall',head:`Stalled ${st} sessions.`,msg:`Drop to ${fmt(w)} kg and build back up, or swap the variation.`,sets}}
+  if(st>=3){const w=stepDown(ex,top);return{kind:'stall',head:`Stalled ${st} sessions.`,msg:w>0?`Drop to ${fmt(w)} kg and build back up, or swap the variation.`:'Slow the reps down, or swap the variation.',sets}}
   const tot=first.reduce((a,s)=>a+(num(s.r)||0),0);
   return{kind:'beat',head:'Beat last time.',msg:`Same weight, more than ${tot} total reps. One extra rep on any set counts.`,sets};
 }
@@ -1071,7 +1082,7 @@ let sheetClose=null;
 function openSheet(title,html,onMount){
   const r=$('#sheetRoot');r.innerHTML=`<div class="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="shd"><h2>${esc(title)}</h2><button class="x" data-close aria-label="Close">×</button></div><div class="sbody">${html}</div></div></div>`;
   const bg=r.firstElementChild;document.body.style.overflow='hidden';
-  const close=()=>{r.innerHTML='';document.body.style.overflow='';sheetClose=null};sheetClose=close;
+  const close=()=>{if(sheetClose!==close)return;sheetClose=null;document.body.style.overflow='';if(reduced()){r.innerHTML='';return}bg.classList.add('out');setTimeout(()=>{if(r.firstElementChild===bg)r.innerHTML=''},240)};sheetClose=close;
   bg.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
   if(onMount)onMount(bg.querySelector('.sbody'),close);
 }
@@ -1314,7 +1325,9 @@ function burst(c){
 }
 function flash(row,k){const i=row.querySelector(`[data-k="${k}"]`);i.parentElement.classList.add('need');i.focus();setTimeout(()=>i.parentElement.classList.remove('need'),1400);toast(k==='w'?'Enter the weight first (0 for bodyweight)':'Enter your reps first')}
 
-const sessMins=()=>draft.start&&Date.now()-draft.start<6*36e5?Math.max(1,Math.round((Date.now()-draft.start)/60000)):null;
+/* a session ends when it's saved, or at its last ticked set if it was left open for more than 20 minutes after that */
+const sessEnd=()=>{const l=Math.max(0,...Object.values(draft.ex).flatMap(x=>x.sets.filter(t=>t.d&&t.at).map(t=>t.at))),n=Date.now();return l&&n-l>12e5?l:n};
+const sessMins=()=>{const m=draft.start?sessEnd()-draft.start:-1;return m>=0&&m<6*36e5?Math.max(1,Math.round(m/6e4)):null};
 /* ---------- photos: kept in IndexedDB on the phone, sessions hold their ids ---------- */
 const PH={db:null,
   open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('gl2-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
@@ -1351,7 +1364,7 @@ function confirmFinish(){
   const r=$('#modalRoot');
   r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox" style="--c:${COL[draft.day]||'var(--teal)'}"><h2 id="mT">Finish ${esc(d.short)}?</h2><p class="sub" style="margin:0">${left>0?`${left} exercise${left>1?'s':''} not started.`:'Every exercise done.'}</p><div class="sf"><div><b class="num">${n}</b><span>sets</span></div><div><b class="num">${exs}</b><span>exercises</span></div><div><b class="num">${mins??'–'}</b><span>minutes</span></div></div><label class="mdate">Date<input type="date" id="mDate" value="${esc(draft.date)}" max="${today()}"></label><label class="mchk"><span>Energy drink</span><input type="checkbox" id="mEn"${draft.energy?' checked':''}><span class="ck" aria-hidden="true">${CHECK}</span></label><div class="mph"><span>Photos</span><div class="phs" id="mPh"></div></div><div class="mbtn"><button class="go" data-m="save">Save session</button><button data-m="back">Keep training</button><button class="bin" data-m="bin">Discard session</button></div></div></div>`;
   document.body.style.overflow='hidden';const box=r.firstElementChild;box.querySelector('.go').focus();
-  const close=cb=>{modalClose=null;box.classList.add('out');setTimeout(()=>{r.innerHTML='';document.body.style.overflow='';if(cb)cb()},180)};modalClose=()=>close();
+  const close=cb=>{modalClose=null;box.classList.add('out');setTimeout(()=>{r.innerHTML='';document.body.style.overflow='';if(cb)cb()},240)};modalClose=()=>close();
   box.querySelector('#mEn').addEventListener('change',e=>{draft.energy=e.target.checked;saveDraft()});
   const mph=box.querySelector('#mPh');photoStrip(mph,()=>draft.photos||[],ids=>{draft.photos=ids;saveDraft();renderDraftPhotos()});
   box.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
@@ -1359,19 +1372,24 @@ function confirmFinish(){
     if(m==='back')close();
     if(m==='bin'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to discard all sets';return}close(()=>{(draft.photos||[]).forEach(PH.del);draft=newDraft(nextDay());saveDraft();stale=false;pendingDay=null;animCards=true;renderSession(true);window.scrollTo(0,0);toast('Session discarded')})}});
 }
+/* 'kg moved' counts everything lifted: dumbbells are logged as one of the pair, and one-sided lifts as the reps for one side */
+const liftX=e=>e.id==='gobsq'||e.id==='dbohext'?1:['bss','lunge','stepup'].includes(e.id)?4:isDb(e)||/\b(single|one)[ -](arm|leg)/i.test(e.name)?2:1;
 function finish(){
   const n=doneCount();if(!n){toast('Tick at least one set first');return}
   const d=dayOf(draft.day),entries=[],prs=[];
   draft.order.forEach(id=>{const x=draft.ex[id];const sets=x.sets.filter(s=>s.d).map(s=>{const o={w:num(s.w)||0,r:num(s.r)||0};if(s.at)o.at=s.at;if(s.p)o.p=s.p;return o});if(sets.length)entries.push({id,name:info(id).name,sets})});
-  entries.forEach(en=>{const h=hist(en.id);if(!h.length)return;const mt=Math.max(...h.map(p=>p.top)),mr=Math.max(...h.filter(p=>Math.abs(p.top-mt)<1e-9).map(p=>p.reps)),top=Math.max(...en.sets.map(s=>s.w)),at=en.sets.filter(s=>s.w===top),reps=at.reduce((a,s)=>a+s.r,0),set=at.reduce((a,b)=>b.r>a.r?b:a);if(top>mt+1e-9)prs.push({name:en.name,set,what:'new top weight'});else if(Math.abs(top-mt)<1e-9&&reps>mr)prs.push({name:en.name,set,what:`${reps} reps at this weight, up from ${mr}`})});
+  /* a PR: a new top weight for at least the bottom of the rep range, or more reps in one set than ever at your top weight */
+  entries.forEach(en=>{const h=hist(en.id),{lo}=info(en.id);if(!h.length)return;const mt=Math.max(...h.map(p=>p.top)),mr=Math.max(...h.flatMap(p=>p.sets.filter(t=>Math.abs((num(t.w)||0)-mt)<1e-9).map(t=>num(t.r)||0)));
+    const nw=en.sets.filter(t=>t.w>mt+1e-9&&t.r>=lo).sort((a,b)=>b.w-a.w||b.r-a.r)[0],at=en.sets.filter(t=>Math.abs(t.w-mt)<1e-9).sort((a,b)=>b.r-a.r)[0];
+    if(nw)prs.push({name:en.name,set:nw,what:'new top weight'});else if(at&&at.r>mr)prs.push({name:en.name,set:at,what:`${at.r} reps at this weight, up from ${mr}`})});
   const now=Date.now();
   /* kept for later analysis, not shown anywhere: the order exercises were actually done in (by first ticked set),
      and the time of day (start, end, and each set's tick time in ms; tz = minutes behind UTC, as getTimezoneOffset gives) */
   const first=en=>Math.min(...en.sets.map(s=>s.at||Infinity)),done=entries.slice().sort((p,q)=>first(p)-first(q)).map(en=>en.id);
   const doc={_id:uid('s'),ts:now,date:draft.date,day:draft.day,dayName:d.name,mins:sessMins(),note:draft.note||'',energy:!!draft.energy,photos:(draft.photos||[]).slice(),entries,
-    done,start:draft.start||null,end:now,tz:new Date().getTimezoneOffset()};
+    done,start:draft.start||null,end:sessEnd(),tz:new Date().getTimezoneOffset()};
   sessions=sortS([doc,...sessions]);saveS();
-  summary={...doc,prs,sets:n,vol:entries.reduce((a,en)=>a+en.sets.reduce((b,s)=>b+s.w*s.r,0),0)};
+  summary={...doc,prs,sets:n,vol:entries.reduce((a,en)=>a+liftX(info(en.id))*en.sets.reduce((b,s)=>b+s.w*s.r,0),0)};
   stale=false;pendingDay=null;draft=newDraft(nextDay());saveDraft();animCards=true;renderSession(true);window.scrollTo(0,0);
   showSaved(summary);summary=null;
 }
@@ -1384,7 +1402,8 @@ function showSaved(s){
 
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function morph(update,names){
-  if(!document.startViewTransition||reduced()){update();return}
+  /* older iPhones can't morph one screen into the next: fade the new one up instead */
+  if(!document.startViewTransition||reduced()){update();if(!reduced())$('main').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease'});return}
   names.forEach(([a],i)=>{const x=document.querySelector(a);if(x)x.style.viewTransitionName='vt'+i});
   const t=document.startViewTransition(()=>{names.forEach(([a])=>{const x=document.querySelector(a);if(x)x.style.viewTransitionName=''});update();names.forEach(([,b],i)=>{const y=document.querySelector(b);if(y)y.style.viewTransitionName='vt'+i})});
   t.finished.finally(()=>names.forEach(([,b])=>{const y=document.querySelector(b);if(y)y.style.viewTransitionName=''}));
@@ -1611,7 +1630,7 @@ function drawChart(s,h){
   let y0=Math.min(...h.map(p=>p.top)),y1=Math.max(...h.map(p=>p.top));const pd=Math.max((y1-y0)*.2,y1*.03,1);y0=Math.max(0,y0-pd);y1+=pd;
   const X=v=>m.l+(x1===x0?.5:(v-x0)/(x1-x0))*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
   const pts=h.map(p=>[X(dnum(p.date)),Y(p.top)]),line=pts.map((p,i)=>(i?`H${p[0].toFixed(1)} V`:'M'+p[0].toFixed(1)+' ')+p[1].toFixed(1)).join(' ');
-  let g=[y0,(y0+y1)/2,y1].map(v=>h[0].rp?Math.round(v*10)/10:Math.round(v)).map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl2"/><text x="${m.l-6}" y="${Y(v)+5}" text-anchor="end">${v}</text>`).join('');
+  let g=[y0,(y0+y1)/2,y1].map((v,i)=>i===0?Math.ceil(v):i===2?Math.floor(v):Math.round(v)).filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl2"/><text x="${m.l-6}" y="${Y(v)+5}" text-anchor="end">${v}</text>`).join('');
   g+=`<path d="${line} L${pts[pts.length-1][0].toFixed(1)} ${H-m.b} L${pts[0][0].toFixed(1)} ${H-m.b} Z" class="ar"/><path d="${line}" pathLength="1" class="ln"/>`;
   g+=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?6:4}" class="pt${i===pts.length-1?' lt':''}"/>`).join('');
   const lp=pts[pts.length-1],L=h[h.length-1],up=lp[1]>H/2?-30:0;
@@ -1821,7 +1840,7 @@ $('#ghPull').addEventListener('click',async()=>{try{const rm=await remote();if(!
 $('#ghOff').addEventListener('click',e=>{const b=e.target;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to disconnect';setTimeout(()=>{b.classList.remove('arm');b.textContent='Disconnect'},3500);return}gh={};saveGh();renderData();renderNotice();toast('Automatic backup turned off')});
 addEventListener('online',()=>sync());
 async function backup(){
-  const data={app:'gym-log',v:2,exported:new Date().toISOString(),plan,sessions,custom},txt=JSON.stringify(data),name=`gym-log-backup-${today()}.json`;
+  const txt=payload(),name=`gym-log-backup-${today()}.json`;
   let done=false;
   try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Gym log backup'});done=true}}catch(e){if(e&&e.name==='AbortError')return}
   if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);done=true}
@@ -1850,9 +1869,10 @@ function afterImport(n){toast(n>0?`Imported ${n} session${n>1?'s':''}`:'Nothing 
 $('#bk').addEventListener('click',backup);
 $('#rsF').addEventListener('click',()=>$('#file').click());
 $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const t=await f.text();const n=t.trim().startsWith('{')?importJSON(JSON.parse(t)):importCSV(t);if(n<0)throw 0;afterImport(n)}catch(err){toast('That file isn’t a gym log backup')}});
-$('#paste').addEventListener('click',()=>{const b=$('#pasteBox');if(b.innerHTML){b.innerHTML='';return}b.innerHTML='<label class="sub" for="pt">Paste a backup, or the CSV from the old “Copy log as CSV” button:</label><textarea id="pt" rows="6"></textarea><div class="row"><button class="btn" id="ptGo">Import</button></div>';$('#pt').focus()});
+$('#paste').addEventListener('click',()=>{const b=$('#pasteBox');if(b.innerHTML){b.innerHTML='';return}b.innerHTML='<label class="sub" for="pt">Paste a backup, or the CSV from the old “Copy log as CSV” button:</label><textarea id="pt" rows="6"></textarea><div class="row"><button class="btn" id="ptGo">Import</button></div>';again(b,'view-in');$('#pt').focus()});
 $('#pasteBox').addEventListener('click',e=>{if(e.target.id!=='ptGo')return;const t=$('#pt').value.trim();if(!t)return;try{const n=t.startsWith('{')?importJSON(JSON.parse(t)):importCSV(t);if(n<0)throw 0;$('#pasteBox').innerHTML='';afterImport(n)}catch(err){toast('Couldn’t read that. Paste the whole backup or CSV.')}});
-function csv(){const rows=[['date','day','exercise','set','kg','reps','energy_drink','set_time']];sessions.slice().reverse().forEach(s=>s.entries.forEach(e=>e.sets.forEach((t,i)=>rows.push([s.date,s.day,e.name,i+1,t.w,t.r,s.energy?'yes':'no',t.at?new Date(t.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'']))));return rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n')}
+const hm=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+function csv(){const rows=[['date','day','exercise','set','kg','reps','energy_drink','set_time','exercise_order','session_start','session_end']];sessions.slice().reverse().forEach(s=>s.entries.forEach(e=>e.sets.forEach((t,i)=>rows.push([s.date,s.day,e.name,i+1,t.w,t.r,s.energy?'yes':'no',hm(t.at),(s.done||[]).indexOf(e.id)+1||'',hm(s.start),hm(s.start&&s.end)]))));return rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n')}
 $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.clipboard.writeText(t);toast('Log copied. Paste it to Claude for a review.')}catch(e){$('#pasteBox').innerHTML='<label class="sub" for="cv">Copy this text:</label><textarea id="cv" rows="6" readonly></textarea>';$('#cv').value=t;$('#cv').select()}});
 
 /* pages that fit the screen: a drag stretches them with heavy resistance and they spring back */
@@ -1883,7 +1903,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
    m.t.style.transition='transform .5s cubic-bezier(.2,.9,.25,1)';m.t.style.transform='';setTimeout(()=>{m.t.style.transition=''},520)});}
 /* hold a pressed look for at least ~110 ms, so taps too quick for :active still show */
 {let pb=null,t0=0;const off=()=>{if(!pb)return;const b=pb;pb=null;setTimeout(()=>b.classList.remove('press'),Math.max(0,110-(performance.now()-t0)))};
- document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button:not(:disabled),[role=button]');if(!b)return;pb=b;t0=performance.now();b.classList.add('press')},{passive:true,capture:true});
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button:not(:disabled),[role=button],label.mchk,label.pha,.bbsvg');if(!b)return;pb=b;t0=performance.now();b.classList.add('press')},{passive:true,capture:true});
  document.addEventListener('pointerup',off,{passive:true,capture:true});
  document.addEventListener('pointercancel',()=>{if(pb){pb.classList.remove('press');pb=null}},{passive:true,capture:true});}
 /* while a pop-out is open nothing behind it moves: touches outside it are swallowed, and its own scroll never hands over to the page */
