@@ -1,6 +1,6 @@
 // Keeps the app working with poor gym signal: serves the saved copy, refreshes it in the background.
 // Only the app's own files and its fonts are cached; backups to GitHub always go straight to the network.
-const C='gym-log-v59';
+const C='gym-log-v60';
 const FONTS=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-180.png','icon-192.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
