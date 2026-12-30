@@ -12,17 +12,23 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chakra-petch-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chakra-petch-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chakra-petch-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>{let t=null;try{t=JSON.parse(localStorage.getItem('gl2.theme'))}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
 <style>
 /* one typeface everywhere, kept in the app itself so it works with no signal. --fh = headings and numbers, --fb = everything else */
-@font-face{font-family:Outfit;src:url(fonts/outfit.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url(fonts/chakra-petch-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url(fonts/chakra-petch-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url(fonts/chakra-petch-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url(fonts/chakra-petch-700.woff2) format('woff2');font-weight:700;font-display:swap}
 /* every button reacts when pressed. Zero-specificity fallback: any button with its own press style (declared later) keeps it.
    .press is held for a moment by script so even a quick tap on iPhone visibly registers. */
 :where(button,[role=button]){transition:transform .12s ease,opacity .12s ease}
 :where(button:not(:disabled):active,button.press,[role=button]:active,[role=button].press){transform:scale(.96)}
 html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
-:root{color-scheme:light dark;--fh:Outfit,system-ui,sans-serif;--fb:Outfit,system-ui,sans-serif;
+:root{color-scheme:light dark;--fh:"Chakra Petch",system-ui,sans-serif;--fb:"Chakra Petch",system-ui,sans-serif;
 /* chalk page, iron ink, deep teal as the app's own colour (logo, headers outside a session, chosen tab) and cool day colours (Joey picked option B, 30 Dec 2026).
    Barbell plates keep the real competition colours, set in PLATES.
    Text on any day colour is always the same near-black (--onc), so every card reads the same. */
