@@ -312,6 +312,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .bar .rf{position:absolute;left:0;top:0;height:4px;width:calc(var(--rp,0)*100%);background:var(--onc);opacity:.55;transition:width 1s linear}
 .bar .primary{background:var(--iron);color:#f4f4ef}
 .rest{display:flex;align-items:baseline;gap:4px 8px;flex:1;flex-wrap:wrap;cursor:pointer}
+body.inlist .rest span::after{content:' ▶';font-size:11px;opacity:.8}
 body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .rest b{font-size:36px}
 .bar.ready .rest b{animation:pop .5s ease}
@@ -362,6 +363,12 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .pl0{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw .9s ease both}
 /* ---------- session: one exercise at a time ---------- */
 .strip{display:flex;gap:5px;width:100%;padding:12px 0 10px;margin:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+/* second header: stays under the coloured one however far the session is scrolled */
+.strip{position:sticky;top:var(--hh,64px);z-index:4;width:auto;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw);background:var(--bg)}
+#sess .strip{width:calc(100% + 2*max(16px,4vw))}
+.strip::after{content:'';position:absolute;left:0;right:0;top:100%;height:6px;pointer-events:none;background:linear-gradient(var(--bg),transparent)}
+body.insess .top::after{opacity:0}
+#notice{scroll-margin-top:calc(var(--hh,64px) + 40px)}
 .strip i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background-color .3s,transform .3s}
 .strip i.part{background:color-mix(in srgb,var(--dc) 55%,var(--line))}
 .strip i.done{background:var(--good)}
@@ -467,8 +474,8 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 <section id="v-session" class="wrap">
 <div id="home" class="home" hidden><div id="summary"></div><div class="bigs" id="bigs"></div></div>
 <div id="sess">
-<div id="notice" style="margin-top:12px"></div>
 <button class="strip" id="strip" aria-label="Show every exercise in this session"></button>
+<div id="notice"></div>
 <div class="pager" id="pager"><div class="cards" id="cards"></div></div>
 <div class="xlist" id="xlist" hidden><div id="xrows"></div>
 <button class="addx" id="addToday">+ Add an exercise for today</button>
@@ -538,9 +545,15 @@ body.calfit .figs{flex:none}
 .wu>span{padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
 .wu b{font-size:17px}
 .mxs{margin:6px 0 0;font-weight:600}.mxs b{font-size:22px}
-.mxc{margin-top:16px}
-.mxc .mr{grid-template-columns:minmax(0,1fr) auto;min-height:54px}
-.mxc .mv small{display:block;font:600 13px Barlow,sans-serif}.mxc .mv .up{color:var(--good)}.mxc .mv .down{color:var(--hot)}
+/* max lifts: three equal cards on one line */
+.mx3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mxk{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:3px;min-height:104px;padding:12px 4px 10px;border:0;border-radius:14px;transition:transform .15s;background-color:var(--card);
+  background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,var(--card)),color-mix(in srgb,var(--c) 12%,var(--card)));background-blend-mode:soft-light,normal;box-shadow:inset 0 1px 0 var(--hi),0 2px 0 rgb(0 0 0/.05),0 8px 18px -8px var(--lift)}
+.mxk:active{transform:scale(.96)}
+.mxk>span{font-size:13px;font-weight:600;line-height:1.2}
+.mxk>b{font-size:clamp(28px,8.5vw,40px);line-height:1}.mxk>b i{font:600 14px Barlow,sans-serif;margin-left:2px}
+.mxk small{font-size:12px;font-weight:500;line-height:1.25;color:var(--mute)}
+.mxk .up{color:var(--good);font-weight:700}.mxk .down{color:var(--hot);font-weight:700}
 .mt{display:flex;align-items:center}
 .ib{display:grid;place-items:center;width:40px;height:40px;margin:-10px 0 -10px -6px;border:0;padding:0;background:none;color:var(--mute);transition:transform .15s,color .2s}
 .ib:active{transform:scale(.85)}.ib svg{transition:transform .3s cubic-bezier(.3,.8,.25,1)}.ib[aria-expanded=true] svg{transform:rotate(90deg)}
@@ -553,7 +566,15 @@ body.calfit .figs{flex:none}
 .fig{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px 11px}
 .fig b{display:block;font-size:clamp(28px,8.5vw,40px);line-height:1}
 .fig span{font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.2}
-@media(min-width:600px){.figs{gap:12px}.fig span{font-size:14px}}
+/* calendar cards: the session balance is wider, since it holds three numbers */
+.cf4{grid-template-columns:minmax(0,1.75fr) repeat(3,minmax(0,1fr))}
+.fig.bal{justify-content:space-between;padding-inline:8px}
+.balr{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px;width:100%}
+.fig .balr span{display:grid;gap:4px;font-size:12px}
+.balr b{color:var(--ink)}
+.balr i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.balr i::before{content:'';display:block;height:100%;width:var(--w);border-radius:3px;background:var(--c)}
+@media(min-width:600px){.figs,.mx3{gap:12px}.fig span{font-size:14px}}
 .navseg{touch-action:none;user-select:none;-webkit-user-select:none}
 .grp{border:1.5px solid var(--c);border-radius:14px;margin-bottom:8px;overflow:hidden;background:color-mix(in srgb,var(--c) 6%,var(--card));transition:transform .15s}
 .grp:active{transform:scale(.97)}
@@ -656,13 +677,13 @@ svg .gl2{stroke:var(--line)}
 <div class="mcard" id="mcard"><div class="mhd"><span class="mt"><b id="mPer"></b><button class="ib" data-info="mi1" aria-expanded="false" aria-controls="mi1" aria-label="More info"><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2v8L10 6z"/></svg></button></span><span class="mdots" id="mDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <div class="mi" id="mi1" inert><p>Change between the first and latest session of each lift in the period: heavier weight first, then more reps. Swipe the card for 4 weeks, 12 weeks or all time; tap a muscle for its lifts.</p></div>
 <div class="mvp" id="mvp"><div class="mtrack" id="mTrack"></div></div></div>
-<div class="mcard mxc"><div class="mhd"><span class="mt"><b>Max lifts</b><button class="ib" data-info="mi2" aria-expanded="false" aria-controls="mi2" aria-label="More info"><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2v8L10 6z"/></svg></button></span></div>
-<div class="mi" id="mi2" inert><p>Bold is your tested one-rep max. The estimate comes from your normal sets, so treat it as a guide. Each lift is tested every 3 months.</p></div><div id="mxRows"></div></div>
+<div class="mx3" id="mxRows"></div>
+<div class="figs" id="figs"></div>
 </section>
 <section id="v-calendar" class="wrap" hidden>
 <div class="calh"><h3 id="calT"></h3><button class="x arw" id="calP" aria-label="Previous month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button class="x arw" id="calN" aria-label="Next month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>
 <div class="calw"><div class="cal" id="cal"></div></div>
-<div class="figs" id="figs"></div>
+<div class="figs cf4" id="calFigs"></div>
 </section>
 
 <style>
@@ -1029,6 +1050,8 @@ function hist(id){
   return out;
 }
 const better=(a,b)=>a.sc>b.sc+1e-9||(a.bw&&Math.abs(a.sc-b.sc)<1e-9&&a.avg>b.avg+1e-9);
+/* the best session of the last 4 weeks, judged like all progress (weight first, then reps); on a tie, the latest */
+const best4=h=>h.filter(p=>ago(p.date)<28).reduce((a,p)=>!a||!better(a,p)?p:a,null);
 function stall(h){let ref=null,since=0,prev=null;for(const p of h){if(prev&&p.top<prev.top*.93){ref=p;since=0}else if(!ref||better(p,ref)){ref=p;since=0}else since++;prev=p}return since}
 /* Learning: a lift that's new to you jumps for the first few weeks whatever you do. While a lift is set to learn, its first LEARN sessions are
    the run-in: no percentage until they're done, then change is measured from the last of them. On by default for abs and Bulgarian split
@@ -1104,9 +1127,12 @@ const maxDay=id=>{const w=swapFor(id),has=x=>plan.days.find(d=>d.ex.some(e=>e.id
 function maxOffer(dayId){
   if(sessions.some(ss=>(ss.max||[]).length&&ago(ss.date)<MAXGAP))return null;
   return MAXL.map(l=>({...l,due:maxDue(l.id)})).filter(l=>l.due<=today()&&(maxDay(l.id)||{}).id===dayId&&maxReady(l.id)).sort((a,b)=>a.due.localeCompare(b.due))[0]||null}
-/* best guess at today's max, from normal sets of 10 reps or fewer in the last 12 weeks (else the latest session) */
+/* the latest tested max on a given day, if it was within 12 weeks of it */
+const tested=(id,d=today())=>{const t=maxHist(id).filter(q=>q.date<=d&&dnum(d)-dnum(q.date)<84).pop();return t?t.top:0};
+/* best guess at today's max, from normal sets of 10 reps or fewer in the last 12 weeks (else the latest session).
+   Never below a recent tested max: a weight that's really been lifted beats a formula */
 function estMax(id){
-  const h=hist(id);if(!h.length)return null;const rec=h.filter(x=>ago(x.date)<84);return estOf((rec.length?rec:h.slice(-1)).flatMap(x=>x.sets))}
+  const h=hist(id),t=tested(id);if(!h.length)return t||null;const rec=h.filter(x=>ago(x.date)<84);return Math.max(t,estOf((rec.length?rec:h.slice(-1)).flatMap(x=>x.sets))||0)||null}
 function estOf(all){const low=all.filter(t=>num(t.r)<=10),v=Math.max(...(low.length?low:all).map(t=>e1({w:t.w,r:Math.min(10,num(t.r)||0)})));return v>0?v:null}
 const r25=w=>Math.max(BAR,Math.round(w/2.5)*2.5);
 /* what to plan the attempts around: the estimate, but no more than 5% past the last tested max, and never below it */
@@ -1186,7 +1212,7 @@ function picker(title,focusM,exclude,cb){
 
 /* ---------- session view ---------- */
 /* plates in a typical gym, per side; colours follow competition plates */
-const PLATES=[[25,'var(--legs)',90,15],[20,'var(--push)',90,14],[15,'var(--pull)',90,13],[10,'var(--green)',90,12],[5,'#f4f4ef',90,11],[2.5,'#a3231a',42,7],[1.25,'#b9bdc1',34,6]];
+const PLATES=[[25,'#f43627',90,15],[20,'#2a77f7',90,14],[15,'#ffd000',90,13],[10,'#1bd13c',90,12],[5,'#f4f4ef',90,11],[2.5,'#a3231a',42,7],[1.25,'#b9bdc1',34,6]];
 const BAR=20;
 const isBar=e=>e.eq==='Barbell',isDb=e=>e.eq==='Dumbbell';
 /* plates on one side. p = the plates the user actually put on, collar outwards; used as long as it still fits the weight.
@@ -1250,12 +1276,12 @@ ${ne?`<button class="nxt" data-a="next"><span>Next: <b>${esc(ne.name)}</b>, ${nx
 </article>`}
 function card(id,i){
   if(draft.ex[id].max)return maxCard(id,i);
-  const e=info(id),x=draft.ex[id],s=suggest(e,x.sets.length),h=hist(id),L=h[h.length-1],done=x.sets.filter(t=>t.d).length,sid=esc(id),fj=focJ(x),all=done&&done>=x.sets.length;
+  const e=info(id),x=draft.ex[id],s=suggest(e,x.sets.length),h=hist(id),L=h[h.length-1],B=best4(h),done=x.sets.filter(t=>t.d).length,sid=esc(id),fj=focJ(x),all=done&&done>=x.sets.length;
   const nid=draft.order[i+1],nx=nid&&draft.ex[nid],ne=nid&&info(nid),nw=nx&&nx.sets[0]&&num(nx.sets[0].w);
   return `<article class="card${all?' all':done?' part':''}" data-id="${sid}" style="--i:${i}">
 <p class="kick"><span>Exercise ${i+1} of ${draft.order.length} · ${esc((MUS[e.m]||['Other'])[0])}</span>${all?'<span class="dn">Done</span>':''}</p>
 <h2 class="xn"><span>${esc(e.name)}</span><small>${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`} reps</small></h2>
-<p class="last">${L?`Last time, ${esc(dshort(L.date))}: `+L.sets.map(t=>`<span class="num">${esc(fmt(num(t.w)))}×${esc(t.r)}</span>`).join(''):'No history yet'}</p>
+<p class="last">${L?`${B?'Best in last 4 weeks':'Last time'}, ${esc(dshort((B||L).date))}: `+(B||L).sets.map(t=>`<span class="num">${esc(fmt(num(t.w)))}×${esc(t.r)}</span>`).join(''):'No history yet'}</p>
 ${x.mon?`<p class="from">Your monthly turn at this lift. Back to ${esc(info(x.from).name)} next time.</p>`:x.from?`<p class="from">Swapped in for ${esc(info(x.from).name)} today</p>`:x.extra?'<p class="from">Added for today</p>':''}
 ${s.kind==='beat'?'':`<p class="aim ${s.kind}"><b>${esc(s.head)}</b> ${esc(s.msg)}</p>`}
 ${eqHTML(e,x)}
@@ -1360,7 +1386,7 @@ function plot(P,col){if(!P.length)return'';
     P.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===P.length-1?4:3}" fill="${i===P.length-1?col:'var(--card)'}" stroke="${col}" stroke-width="2"/>`).join('')}
 /* one lift's max over the last year, in kg: tested maxes as the solid line, the estimate from normal sets dashed behind it */
 function maxView(id){
-  const yr=p=>ago(p.date)<365,T=maxHist(id).filter(yr),E=hist(id).filter(yr).map(p=>({date:p.date,top:estOf(p.sets)})).filter(p=>p.top),col=hcol(muscleOf(id)),L=T[T.length-1],est=estMax(id);
+  const yr=p=>ago(p.date)<365,T=maxHist(id).filter(yr),E=hist(id).filter(yr).map(p=>({date:p.date,top:Math.max(estOf(p.sets)||0,tested(id,p.date))})).filter(p=>p.top),col=hcol(muscleOf(id)),L=T[T.length-1],est=estMax(id);
   const html=`<h3>${maxOf(id).name} max<small>${L?`${esc(fmt(L.top))} kg tested`:est?`about ${Math.round(est)} kg`:''}</small></h3><div class="pc-ch">${T.length||E.length?`<svg role="img" aria-label="${maxOf(id).name} max in kilograms over the last year"></svg>`:`<p class="none">Not logged yet. ${cap(maxWhen(id))}.</p>`}</div>
 <div class="lg mxl" style="--lc:${col}"><span><i></i>Tested max</span><span><i class="dash"></i>Estimate from normal sets</span></div>`;
   const draw=(W,H)=>{
@@ -1412,10 +1438,11 @@ function flipRows(c,old){if(!c||reduced())return;let any=false;
 function trackH(c,ms=380){const pg=$('#pager'),t0=performance.now();pg.style.transition='none';
   const f=()=>{pg.style.height=c.offsetHeight+'px';if(performance.now()-t0<ms)requestAnimationFrame(f);else pg.style.transition=''};requestAnimationFrame(f)}
 function goEx(i,anim=true){const n=draft.order.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));const ch=i!==curI();draft.cur=i;saveDraft();renderStrip();fitPager(anim);centreDb($('#cards').children[i],false);
-  if(ch){const tp=$('#strip').getBoundingClientRect().top;if(tp<0)scrollTo({top:Math.max(0,scrollY+tp-($('.top').offsetHeight||0)-4),behavior:reduced()?'auto':'smooth'})}}
+  if(ch){const tp=$('#pager').getBoundingClientRect().top-$('#strip').getBoundingClientRect().bottom;if(tp<0)scrollTo({top:Math.max(0,scrollY+tp),behavior:reduced()?'auto':'smooth'})}}
+const markList=()=>document.body.classList.toggle('inlist',smode==='list'&&document.body.classList.contains('insess'));
 function setMode(m,fromRow){
   if(m===smode)return;const c=curI();
-  const upd=()=>{smode=m;$('#pager').hidden=m!=='one';$('#xlist').hidden=m!=='list';if(m==='list')renderXList();renderStrip();if(m==='one'){fitPager(false);centreDb($('#cards').children[curI()],false)}window.scrollTo(0,0)};
+  const upd=()=>{smode=m;markList();$('#pager').hidden=m!=='one';$('#xlist').hidden=m!=='list';if(m==='list')renderXList();renderStrip();if(m==='one'){fitPager(false);centreDb($('#cards').children[curI()],false)}window.scrollTo(0,0)};
   if(m==='list')morph(upd,[['#pager',`.xr[data-k="${c}"]`]]);else morph(upd,[[`.xr[data-k="${c}"]`,'#pager']]);
 }
 function renderSession(dayAnim){
@@ -1439,7 +1466,7 @@ new ResizeObserver(()=>{if(!$('#pager').hidden)fitPager(true)}).observe($('#card
 function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=calFit();document.body.classList.toggle('calfit',cf);document.documentElement.classList.toggle('lock',home||cf);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if((home||cf)&&scrollY)scrollTo(0,0)})}
 const calFit=()=>view==='calendar';
 addEventListener('resize',()=>sizeHome());addEventListener('pageshow',()=>sizeHome());addEventListener('load',()=>sizeHome());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sizeHome());addEventListener('orientationchange',()=>setTimeout(sizeHome,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>sizeHome());
-function updBar(){const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
+function updBar(){markList();const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
   if(!draft)return;{const t=draft.start&&draft.date===today()?Math.floor((Date.now()-draft.start)/1000):0;$('#elT').textContent=t>=3600?Math.floor(t/3600)+':'+pad2(Math.floor(t%3600/60))+':'+pad2(t%60):mmss(t)}const st=$('#stime');
   st.textContent=draft.start&&draft.date===today()?`Started ${new Date(draft.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, ${Math.round((Date.now()-draft.start)/60000)} min in.`:'';
@@ -1551,7 +1578,9 @@ function pickDay(id){
 function backHome(){morph(()=>{draft.picked=false;saveDraft();renderSession();window.scrollTo(0,0)},[['.top',`.big[data-pick="${draft.day}"]`]])}
 function toSession(){if(view!=='session'){view='session';VIEWS.forEach(k=>{$('#v-'+k).hidden=k!=='session'});setSeg($('#tabs'),'[data-v="session"]')}pickDay(draft.day)}
 $('#homeBtn').addEventListener('click',backHome);
-$('#restArea').addEventListener('click',()=>{if(!document.body.classList.contains('insess'))toSession()});
+/* the rest bar is a shortcut to the exercise screen: the lift in progress, else the next one not finished, else the last one done */
+function openCurrent(){const id=inProg()||draft.order.find(k=>nDone(draft.ex[k])<draft.ex[k].sets.length)||draft.lastEx,i=draft.order.indexOf(id);if(i<0)return;draft.cur=i;saveDraft();renderXList();setMode('one')}
+$('#restArea').addEventListener('click',()=>{if(!document.body.classList.contains('insess'))toSession();else if(smode==='list')openCurrent()});
 $('#restArea').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#restArea').click()}});
 $('#v-session').addEventListener('click',ev=>{
   const pk=ev.target.closest('[data-pick]');if(pk){pickDay(pk.dataset.pick);return}
@@ -1702,13 +1731,13 @@ $('#note').addEventListener('input',e=>{draft.note=e.target.value;saveDraft()});
 $('#finish').addEventListener('click',confirmFinish);
 
 /* ---------- progress view ---------- */
-function renderCalendar(){
+function renderFigs(){
   const d7=sessions.filter(s=>ago(s.date)<7).length,d28=sessions.filter(s=>ago(s.date)<28).length;
   const ms=sessions.slice(0,10).map(s=>s.mins).filter(m=>m>0),avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
   const stl=allIds().filter(id=>{const h=hist(id);return isStalled(h)&&!learning(id,h)}).length;
   $('#figs').innerHTML=[[d7,`session${d7===1?'':'s'} in the last week`],[String(Math.round(d28/4*10)/10),'avg/week last month'],[avg??'–','min avg session'],[stl,`stalled lift${stl===1?'':'s'}`]].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('');
-  renderCal();setTimeout(sizeHome);
 }
+function renderCalendar(){renderCal();setTimeout(sizeHome)}
 const allIds=()=>[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sessions.flatMap(s=>s.entries.map(e=>e.id))])];
 /* periods for the muscle table: 4 weeks, 12 weeks, all time (0) */
 const PERS=[4,12,0],perW=w=>w||1e5,perTxt=w=>w?`last ${w} weeks`:'all time',perHead=w=>w?`Last ${w} weeks`:'All time';
@@ -1722,16 +1751,17 @@ function renderMuscles(){
   $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)})),mx=BARMAX[w]||Math.max(.05,...rows.map(r=>Math.abs(r.g.avg||0)));
     return`<div class="mpg">${rows.map(({m,list,g})=>{const v=g.avg,n=list.filter(id=>hist(id).filter(p=>ago(p.date)<perW(w)*7).length).length;
       return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}<small>${list.length} lift${list.length>1?'s':''}</small></span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.min(1,Math.abs(v)/mx)*50).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${g.lr?'Learning':n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
-  renderMax();setPer(false);
+  renderMax();renderFigs();setPer(false);
 }
 /* true one-rep maxes: tested weight on the right, the estimate and the next test date under the name */
 const maxWhen=id=>{const d=maxDue(id);return d>today()?`${maxHist(id).length?'next':'first'} test from ${dshort(d)}`:maxReady(id)?`test due${maxDay(id)?` on ${maxDay(id).short} day`:''}`:`test due after ${2-hist(id).length} more normal session${hist(id).length===1?'':'s'}`};
 const maxChg=h=>h.length<2?null:h[h.length-1].top-h[h.length-2].top,kgChg=c=>(c>0?'+':c<0?'−':'')+fmt(Math.abs(c))+' kg',cap=t=>t[0].toUpperCase()+t.slice(1);
-function renderMax(){$('#mxRows').innerHTML=MAXL.map(l=>{const h=maxHist(l.id),L=h[h.length-1],c=maxChg(h),est=estMax(l.id);
-  return`<button class="mr" data-mx="${l.id}" style="--c:${mcol(muscleOf(l.id))}"><span class="mn">${l.name}<small>${est?`Estimate ${Math.round(est)} kg · ${maxWhen(l.id)}`:cap(maxWhen(l.id))}</small></span>${L?`<span class="mv">${esc(fmt(L.top))} kg${c===null?'':`<small class="${c>0?'up':c<0?'down':''}">${c?kgChg(c):'no change'}</small>`}</span>`:'<span class="mv na">Not tested</span>'}</button>`}).join('')}
+const MXS={squat:'Squat',bbbench:'Bench',deadlift:'Deadlift'};
+function renderMax(){$('#mxRows').innerHTML=MAXL.map(l=>{const h=maxHist(l.id),L=h[h.length-1],c=maxChg(h),est=estMax(l.id),d=maxDue(l.id);
+  return`<button class="mxk" data-mx="${l.id}" style="--c:${mcol(muscleOf(l.id))}"><span>${MXS[l.id]} max</span><b class="num">${L?`${esc(fmt(L.top))}<i>kg</i>`:'–'}</b>${L?c===null?`<small>Tested ${esc(dshort(L.date))}</small>`:`<small class="${c>0?'up':c<0?'down':''}">${c?kgChg(c):'No change'}</small>`:`<small>${est?`Estimate ${Math.round(est)} kg`:'Not tested'}</small>`}${L&&est>L.top+.5?`<small>Now about ${Math.round(est)} kg</small>`:`<small>${d>today()?`${L?'Next':'First'} test ${esc(dshort(d))}`:maxReady(l.id)?'Test due':'Needs practice'}</small>`}</button>`}).join('')}
 function openMax(id,from){const l=maxOf(id),h=maxHist(id),L=h[h.length-1],c=maxChg(h),est=estMax(id),o=takeover(from),col=mcol(muscleOf(id)),w=maxWhen(id);o.box.style.setProperty('--c',col);$('#dT').textContent=l.name+' max';
-  o.pg.innerHTML=`<div class="mini" style="--c:${col}"><div><b class="num">${L?esc(fmt(L.top))+' kg':'–'}</b><span>tested max</span></div><div><b class="num">${est?Math.round(est)+' kg':'–'}</b><span>estimate</span></div><div><b class="num">${c===null?'–':kgChg(c)}</b><span>since last test</span></div></div>
-<div class="chart" style="--c:${col}"><svg role="img" aria-label="Tested max over time"></svg></div><p class="sub">${cap(w)}. The app offers it when you open that session, and it stays due until you’ve done it.</p>
+  o.pg.innerHTML=`<div class="mini" style="--c:${col}"><div><b class="num">${L?esc(fmt(L.top))+' kg':'–'}</b><span>tested max</span></div><div><b class="num">${L&&!(est>L.top+.5)?esc(dshort(maxDue(id))):est?Math.round(est)+' kg':'–'}</b><span>${L&&!(est>L.top+.5)?'next test':'estimate'}</span></div><div><b class="num">${c===null?'–':kgChg(c)}</b><span>since last test</span></div></div>
+<div class="chart" style="--c:${col}"><svg role="img" aria-label="Tested max over time"></svg></div><p class="sub">${cap(w)}. The app offers it when you open that session, and it stays due until you’ve done it. Estimates come from your normal sets, so a tested max always replaces a lower one.</p>
 <ul class="hl2">${h.slice().reverse().map(t=>`<li><span>${esc(dlabel(t.date))}</span><span class="num">${triesTxt(t.tries)}</span></li>`).join('')||'<li>Not tested yet.</li>'}</ul>`;
   o.open();requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h.map(t=>({date:t.date,top:t.top,mx:true,sets:[{w:t.top,r:1}]}))))}
 $('#v-muscles').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;const p=$('#'+b.dataset.info),on=!p.classList.contains('open');p.classList.toggle('open',on);p.inert=!on;b.setAttribute('aria-expanded',on)});
@@ -1755,9 +1785,9 @@ function stepPer(d){const k=PERS.indexOf(weeks),n=Math.max(0,Math.min(PERS.lengt
 const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`Last: ${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${learning(id,h)?`${h.length}/${LEARN}`:pct(c)}</span><span class="chev">▶</span></button>`};
 function exHTML(id){
   const e=info(id),h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c),bw=L&&L.bw,noW=L&&bwOnly(L.sets),lr=learning(id,h),
-    best=!h.length?null:bw?Math.max(...h.flatMap(p=>p.sets.map(t=>num(t.r)||0))):Math.round(Math.max(...h.map(p=>p.e1)));
+    best=!h.length?null:bw?Math.max(...h.flatMap(p=>p.sets.map(t=>num(t.r)||0))):Math.round(Math.max(...h.map(p=>p.e1))),tm=Math.max(0,...maxHist(id).map(t=>t.top)),real=tm>0&&tm>=(best||0);
   return`<p class="sub" style="margin:0 0 10px"><span class="mtag" style="--mc:${mcol(e.m)}">${esc((MUS[e.m]||['Other'])[0])}</span>${h.length?`<span class="badge ${s[0]}">${s[1]}</span>`:''}</p>
-<div class="mini" style="--c:${mcol(e.m)}"><div><b class="num">${L?noW?esc(L.best.r):esc(fmt(num(L.best.w)))+'×'+esc(L.best.r):'–'}</b><span>last best set${noW?' (reps)':''}</span></div><div><b class="num">${best??'–'}${best&&!bw?' kg':''}</b><span>${bw?'most reps in a set':'best est. max'}</span></div><div><b class="num">${lr?`${h.length}/${LEARN}`:pct(c)}</b><span>${lr?'learning sessions':perTxt(weeks)}</span></div></div>
+<div class="mini" style="--c:${mcol(e.m)}"><div><b class="num">${L?noW?esc(L.best.r):esc(fmt(num(L.best.w)))+'×'+esc(L.best.r):'–'}</b><span>last best set${noW?' (reps)':''}</span></div><div><b class="num">${real?esc(fmt(tm)):best??'–'}${real||best&&!bw?' kg':''}</b><span>${real?'best tested max':bw?'most reps in a set':'best est. max'}</span></div><div><b class="num">${lr?`${h.length}/${LEARN}`:pct(c)}</b><span>${lr?'learning sessions':perTxt(weeks)}</span></div></div>
 <div class="chart" style="--c:${mcol(e.m)}"><svg role="img" aria-label="${noW?'Average reps per set':'Top working weight'} over time"></svg></div>
 <p class="sub">${noW?'Average reps per set each session. The percentage compares the first and latest session in the period.':bw?'Added weight each session. More weight counts as progress once a set reaches '+e.lo+' reps; after that, average reps per set.':`Top working weight each session. A heavier weight counts as progress once a set reaches ${e.lo} reps; at the same weight, it’s your average reps per set. Est. max is only a guide and isn’t used for the percentage.`}</p>
 <label class="mchk lrn"><span>Learning period<small>For lifts that are new to you. Progress is measured from your ${LEARN}th session, not your first.</small></span><input type="checkbox" data-learn="${esc(id)}"${learns(id)?' checked':''}><span class="ck" aria-hidden="true">${CHECK}</span></label>
@@ -1811,13 +1841,23 @@ function renderCal(dir){
   const byD=sessByDay();
   let h=['M','T','W','T','F','S','S'].map(d=>`<span class="wd">${d}</span>`).join('');
   for(let i=0;i<off;i++)h+='<span class="cd out"></span>';
-  let cnt=0,mins=0;
   for(let d=1;d<=days;d++){const k=y+'-'+pad2(m+1)+'-'+pad2(d),ss=byD[k]||[],t=k===today(),sel=selDay===k?' sel':'';
-    if(ss.length){cnt+=ss.length;ss.forEach(s=>mins+=s.mins||0);const s=ss[0],n=ss.reduce((a,x)=>a+nSets(x),0),mn=ss.reduce((a,x)=>a+(x.mins||0),0),lab=ss.map(x=>dayOf(x.day).id===x.day?dayOf(x.day).short:(x.dayName||x.day)).join('+');
+    if(ss.length){const s=ss[0],n=ss.reduce((a,x)=>a+nSets(x),0),mn=ss.reduce((a,x)=>a+(x.mins||0),0),lab=ss.map(x=>dayOf(x.day).id===x.day?dayOf(x.day).short:(x.dayName||x.day)).join('+');
       h+=`<button class="cd has${ss.length>1?' multi':''}${t?' today':''}${sel}" data-d="${k}" style="--c:${COL[s.day]||'var(--teal)'};--c2:${COL[(ss[1]||s).day]||'var(--teal)'}" aria-label="${esc(dlabel(k))}: ${esc(lab)}, ${n} sets"><span class="r1"><span class="dn">${d}</span><b>${esc(lab)}</b></span><span class="ex">${n} sets</span>${mn?`<span class="ex">${mn} min</span>`:''}</button>`}
     else h+=`<button class="cd${t?' today':''}${sel}" data-e="${k}" aria-label="${esc(dlabel(k))}: no session"><span class="dn">${d}</span></button>`}
   const c=$('#cal');c.innerHTML=h;c.classList.remove('in-l','in-r');if(dir)again(c,dir>0?'in-l':'in-r');
+  renderCalFigs();
 }
+/* the four cards under the calendar, for the month on screen */
+function renderCalFigs(){
+  const [y,m]=calM,pre=y+'-'+pad2(m+1)+'-',ms=sessions.filter(s=>s.date.startsWith(pre)),n=ms.length,days=new Set(ms.map(s=>s.date));
+  const cnt=plan.days.map(d=>({d,n:ms.filter(s=>s.day===d.id).length})),mx=Math.max(1,...cnt.map(c=>c.n)),mins=ms.reduce((a,s)=>a+(s.mins||0),0),hrs=Math.round(mins/6)/10;
+  /* longest run of days off inside the month, not counting days before the first session ever or days still to come (today counts once it's over) */
+  const first=sessions.length?sessions[sessions.length-1].date:null;let run=0,off=0;
+  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=pre+pad2(i);if(!first||k<first||k>today())continue;if(days.has(k))run=0;else if(k<today())off=Math.max(off,++run)}
+  const en=ms.filter(s=>s.energy).length;
+  $('#calFigs').innerHTML=`<div class="fig bal"><div class="balr" style="--n:${cnt.length}">${cnt.map(c=>`<span style="--c:${COL[c.d.id]||'var(--teal)'};--w:${Math.round(c.n/mx*100)}%"><b class="num">${c.n}</b><i></i>${esc(c.d.short)}</span>`).join('')}</div></div>`+
+    [[n?hrs:'–',`hour${hrs===1?'':'s'} trained`],[n?off:'–','most days off in a row'],[n?en:'–',`energy drink${en===1?'':'s'}`]].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('')}
 const nSets=s=>s.entries.reduce((a,e)=>a+e.sets.length,0)+(s.max||[]).reduce((a,m)=>a+m.tries.length,0);
 function sessByDay(){const byD={};sessions.forEach(s=>{(byD[s.date]=byD[s.date]||[]).push(s)});return byD}
 function setSel(k){selDay=k;$('#cal').querySelectorAll('.cd.sel').forEach(x=>x.classList.remove('sel'));if(k){const c=$('#cal').querySelector(`[data-d="${k}"],[data-e="${k}"]`);if(c)c.classList.add('sel')}}
