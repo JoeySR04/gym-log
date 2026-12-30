@@ -12,17 +12,17 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <script>{let t=null;try{t=JSON.parse(localStorage.getItem('gl2.theme'))}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
 <style>
+/* one typeface everywhere, kept in the app itself so it works with no signal. --fh = headings and numbers, --fb = everything else */
+@font-face{font-family:Outfit;src:url(fonts/outfit.woff2) format('woff2');font-weight:400 800;font-display:swap}
 /* every button reacts when pressed. Zero-specificity fallback: any button with its own press style (declared later) keeps it.
    .press is held for a moment by script so even a quick tap on iPhone visibly registers. */
 :where(button,[role=button]){transition:transform .12s ease,opacity .12s ease}
 :where(button:not(:disabled):active,button.press,[role=button]:active,[role=button].press){transform:scale(.96)}
 html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--fh:Outfit,system-ui,sans-serif;--fb:Outfit,system-ui,sans-serif;
 /* chalk page, iron ink, deep teal as the app's own colour (logo, headers outside a session, chosen tab) and cool day colours (Joey picked option B, 30 Dec 2026).
    Barbell plates keep the real competition colours, set in PLATES.
    Text on any day colour is always the same near-black (--onc), so every card reads the same. */
@@ -44,10 +44,10 @@ html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dar
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;touch-action:manipulation}
 button,input,a,label{touch-action:manipulation}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:40px;transition:padding-bottom .3s}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip;padding-bottom:40px;transition:padding-bottom .3s}
 body.hasbar{padding-bottom:calc(var(--navv,0px) + var(--bh,0px) + 24px)}
 body{padding-bottom:calc(var(--navv,0px) + var(--bh,0px) + 16px)!important}
-h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+h1,h2,h3,.num{font-family:var(--fh);font-weight:700;line-height:1.05;letter-spacing:-.01em}
 .num{font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
@@ -215,7 +215,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .big:active{transform:scale(.97)}
 .big .bi{position:absolute;right:14px;top:50%;width:min(44%,170px);aspect-ratio:1;transform:translateY(-50%);opacity:.22}
 .big .bi svg{width:100%;height:100%}
-.big b{font:700 clamp(44px,12vw,60px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin-bottom:2px}
+.big b{font:700 clamp(44px,12vw,60px)/1 var(--fh);letter-spacing:-.01em;margin-bottom:2px}
 .big small{font-size:15px;font-weight:600;line-height:1.25;opacity:.85}
 .big em{position:absolute;top:16px;left:20px;width:max-content;max-width:calc(100% - 40px);font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--onc);color:var(--c)}
 .big .bm{font-size:13.5px;line-height:1.25;opacity:.8}
@@ -228,7 +228,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .day{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:2px solid var(--line);background:none;border-radius:14px;padding:10px;min-height:100px;transition:border-color .3s,transform .15s}
 .day.on{border-color:transparent}
 .day:active{transform:scale(.96)}
-.day b{font:700 24px/1 "Barlow Condensed",sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.day b{font:700 24px/1 var(--fh);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);transition:background-color .35s,color .35s}
 .ico svg{width:24px;height:24px}
 .day.on .ico{background:var(--c);color:var(--bg);animation:pop .45s ease}
@@ -264,7 +264,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .pp.sq{border-radius:2px}
 @keyframes fly{0%{transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.3);opacity:0}}
 .card header{display:flex;align-items:center;gap:10px}
-.no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--onc);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif}
+.no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--onc);display:grid;place-items:center;font:700 17px var(--fh)}
 .card.in{animation:up .35s ease both}
 .card.fin .no{animation:pop .5s ease,ring .7s ease-out}
 .card h3{font-size:22px;margin:0}
@@ -287,7 +287,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .step{display:flex;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;transition:background-color .25s,border-color .25s}
 .step button{flex:none;width:34px;border:0;background:none;font-size:22px;line-height:1;color:var(--mute)}
 .step button:active{background:var(--line)}
-.step input{flex:1;width:100%;border:0;border-radius:0;text-align:center;font:600 20px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;background:none;padding:0}
+.step input{flex:1;width:100%;border:0;border-radius:0;text-align:center;font:600 20px var(--fh);font-variant-numeric:tabular-nums;background:none;padding:0}
 .step input.bump{animation:pop .25s ease}
 .step.need{box-shadow:inset 0 0 0 2px var(--hot)}
 .tick{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--mute);display:grid;place-items:center;padding:0;transition:background-color .2s,border-color .2s,color .2s,transform .12s}
@@ -303,7 +303,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .sum{background:var(--band);color:var(--bi);border-radius:16px;padding:16px;margin-top:14px;animation:up .4s ease both}
 .sum h2{font-size:32px;margin:0 0 12px}
 .sf{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:10px}
-.sf b{display:block;font:700 36px/1 "Barlow Condensed",sans-serif}
+.sf b{display:block;font:700 36px/1 var(--fh)}
 .sf span{font-size:13px;opacity:.85}
 .sum ul{margin:12px 0 0;padding-left:18px}
 .sum .btn{margin-top:12px;background:var(--bg);color:var(--ink);border:0}
@@ -323,13 +323,13 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 /* ---------- home: the next day gets the big card, the other two share a row, then a 4-week chart ---------- */
 .bigs{gap:10px}
 .big.hero{flex:1.395 1 0;padding:14px 18px}
-.big.hero .bm{display:block}
+.big.hero .bm{display:block}.big.hero .ld{margin-top:-4px}
 .smalls{flex:.72 1 0;display:flex;gap:10px;min-height:0}
 .big.sm{flex:1 1 0;padding:14px 16px;gap:2px}
 .big.sm b{font-size:clamp(34px,9.5vw,44px)}
 .big.sm .bi{width:auto;height:72%;right:8px;top:10px;transform:none}
-.big.sm .bm{opacity:.85}
-.big.hero .go{align-self:stretch;margin-top:10px;display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--onc);color:var(--c);font:700 18px Barlow,sans-serif}
+.big.sm .bm{display:block;opacity:.85}
+.big.hero .go{align-self:stretch;margin-top:10px;display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--onc);color:var(--c);font:700 18px var(--fb)}
 @container (max-height:250px){.big.hero .go{min-height:42px;margin-top:4px;font-size:16px}}
 @container (max-height:205px){.big.hero .bm{display:none}}
 @container (max-height:170px){.big.hero small{display:none}}
@@ -337,8 +337,8 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 @container (max-height:90px){.big.sm .bm{display:none}.big.sm b{font-size:30px}}
 .big em{top:16px}
 .pcard{flex:1.155 1 0;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px 10px;animation:up .45s ease both;animation-delay:210ms;container-type:size}
-.pcard h3{margin:0;font:700 20px/1.1 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:8px}
-.pcard h3 small{font:500 13px Barlow,sans-serif;color:var(--mute);align-self:center;white-space:nowrap}
+.pcard h3{margin:0;font:700 20px/1.1 var(--fh);display:flex;justify-content:space-between;gap:8px}
+.pcard h3 small{font:500 13px var(--fb);color:var(--mute);align-self:center;white-space:nowrap}
 .pcard .pc-ch{flex:1;min-height:0;position:relative;margin:4px 0;display:flex}
 .pcard svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pcard svg text{font-size:11px;stroke:var(--card)}
@@ -383,7 +383,7 @@ body.insess .top::after{opacity:0}
 .pager .card.part,.pager .card.all{background:none}
 .kick{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
 .kick .dn{padding:1px 8px;border-radius:999px;background:var(--good);color:#fff;font-size:12px}
-.xn{font:700 clamp(30px,8.6vw,40px)/1.02 "Barlow Condensed",sans-serif;margin:2px 0 4px;letter-spacing:-.01em}
+.xn{font:700 clamp(30px,8.6vw,40px)/1.02 var(--fh);margin:2px 0 4px;letter-spacing:-.01em}
 .xn{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .xn small{flex:none;font-size:19px;font-weight:600;letter-spacing:0;color:var(--mute);white-space:nowrap}
 .card .last{margin:0 0 10px}
@@ -393,7 +393,7 @@ body.insess .top::after{opacity:0}
 .card .aim.new{border:0}
 .eqw{border:1.5px solid var(--ink);border-radius:14px;padding:12px;margin:0 0 12px;background:var(--card)}
 .bbh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
-.bbh .tot{font:700 40px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--ink);border:0;background:none;padding:2px 4px;min-height:44px;transition:transform .12s}
+.bbh .tot{font:700 40px/1 var(--fh);color:var(--ink);border:0;background:none;padding:2px 4px;min-height:44px;transition:transform .12s}
 .bbh .tot:active{transform:scale(.94)}
 .bbh span{font-size:13px;color:var(--mute);line-height:1.3}
 .bbh .r{text-align:right}
@@ -410,7 +410,7 @@ body.insess .top::after{opacity:0}
 .plates{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:4px}
 .plb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;border:0;padding:0;height:72px;background:none;transition:transform .12s}
 .plb:active{transform:scale(.86)}
-.plb small{font:700 13px "Barlow Condensed",sans-serif;color:var(--mute);line-height:1}
+.plb small{font:700 13px var(--fh);color:var(--mute);line-height:1}
 .plb .pf{display:block;border-radius:50%}
 .plb svg{display:block;width:100%;height:100%}
 .flyp{position:fixed;z-index:16;border-radius:5px;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.25)}
@@ -429,7 +429,7 @@ body.insess .top::after{opacity:0}
 .dbrow::before,.dbrow::after{content:'';flex:0 0 calc(50% - 34px)}
 .dbi{flex:none;width:64px;scroll-snap-align:center;display:grid;justify-items:center;gap:2px;border:2px solid transparent;border-radius:12px;background:none;padding:6px 0;color:var(--mute);transition:color .2s,border-color .2s,transform .2s}
 .dbi svg{width:56px;height:34px}
-.dbi span{font:700 16px "Barlow Condensed",sans-serif}
+.dbi span{font:700 16px var(--fh)}
 .dbi.on{color:var(--ink);border-color:var(--ink);transform:scale(1.08)}
 .dbrow+p{margin:4px 0 0;text-align:center;font-size:12.5px;color:var(--mute)}
 .sets .set{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 50px;padding:4px 0}
@@ -441,7 +441,7 @@ body.insess .top::after{opacity:0}
 .sets .set.cmp.done .tick{height:36px}
 .sets .set.foc{border:1.5px solid var(--ink);border-radius:12px;padding:8px 8px 8px 6px;margin:4px -8px 4px -6px;background:var(--card)}
 .sv{display:flex;align-items:baseline;justify-content:center;gap:4px;border:0;background:none;padding:0;min-height:44px;align-items:center;color:var(--mute);font-size:13px}
-.sv b{font:700 24px "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block}
+.sv b{font:700 24px var(--fh);color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block}
 .set.done .sv b{color:var(--ink)}
 .sets .step{height:50px}
 .sets .step input{font-size:24px}
@@ -457,7 +457,7 @@ body.insess .top::after{opacity:0}
 .xr:active{transform:scale(.97)}
 .xr .no{background:var(--mc);color:var(--onc)}
 .xr .no svg{width:18px;height:18px}
-.xr .xt{flex:1;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.xr .xt{flex:1;font:700 22px/1.1 var(--fh)}
 .xr.cur .xt{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .xr .chev{color:var(--mute)}
 /* the exercise in progress: outlined in its muscle colour */
@@ -467,7 +467,7 @@ body.insess .top::after{opacity:0}
 .xr.done{background:color-mix(in srgb,var(--mc) 22%,transparent);border-radius:14px;border-bottom-color:transparent;padding:6px 10px;margin:2px 0}
 .xr.done .xt{opacity:.85}
 .xr.done .chev{display:none}
-.xr .dn{display:none;font:700 12px/1 Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:var(--mc);color:var(--onc);padding:5px 8px;border-radius:999px}
+.xr .dn{display:none;font:700 12px/1 var(--fb);letter-spacing:.04em;text-transform:uppercase;background:var(--mc);color:var(--onc);padding:5px 8px;border-radius:999px}
 .xr.done .dn{display:inline-block}
 ::view-transition-group(xp){animation-duration:.42s}
 </style>
@@ -503,7 +503,7 @@ body.calfit .cd{min-height:0}
 /* day boxes: the text scales with the box (container units) so it uses the space; date always on its own line */
 body.calfit .cd{container-type:size;padding:4px 5px;gap:0;justify-content:flex-start}
 body.calfit .cd .r1{display:flex;flex-direction:column;align-items:flex-start;gap:0;white-space:nowrap}
-body.calfit .cd .dn,body.calfit .cd b,body.calfit .cd .ex{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:0;white-space:nowrap}
+body.calfit .cd .dn,body.calfit .cd b,body.calfit .cd .ex{font-family:var(--fh);line-height:1.08;letter-spacing:0;white-space:nowrap}
 body.calfit .cd .dn{font-size:min(26cqh,40cqw);font-weight:700}
 body.calfit .cd b{font-size:min(23cqh,36cqw);font-weight:700}
 body.calfit .cd .ex{font-size:min(20cqh,31cqw);font-weight:600;opacity:.92}
@@ -511,11 +511,24 @@ body.calfit .cd .ex{font-size:min(20cqh,31cqw);font-weight:600;opacity:.92}
 @container (max-height:34px){body.calfit .cd .ex{display:none}body.calfit .cd .dn{font-size:min(46cqh,40cqw)}body.calfit .cd b{font-size:min(40cqh,36cqw)}}
 body.calfit .figs{flex:none}
 #v-calendar .calh{margin:0}
+/* progression fills exactly the space between header and bottom bar: the muscle rows share whatever height is left.
+   If they'd get too thin to read or tap (a very small screen), the page grows and scrolls instead. */
+#v-muscles:not([hidden]){gap:12px;height:calc(100dvh - var(--hh,64px) - var(--navv,0px) - var(--bh,0px) - 16px);min-height:min-content}
+#v-muscles .mcard{flex:1 0 auto;display:flex;flex-direction:column;padding:0}
+#v-muscles .mhd,#v-muscles .mi,#v-muscles .mx3,#v-muscles .figs{flex:none}
+#v-muscles .mvp{flex:1 0 auto;display:grid}
+#v-muscles .mtrack{align-items:stretch}
+#v-muscles .mpg{display:grid;grid-auto-rows:minmax(28px,1fr)}
+#v-muscles .mr{container-type:size;min-height:0;padding-block:0}
+@container (max-height:35px){.mr .mn{display:flex;align-items:baseline;gap:6px}.mr .mn small{font-size:12px}.mr .mn small{white-space:nowrap}}
+@media (max-height:700px){#v-muscles .mr{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) 4em}}
+@media (max-width:350px){#v-muscles .mr .mn small{display:none}}
+#v-muscles .mxk{min-height:0;padding:9px 4px 8px}#v-muscles .fig{padding:8px 4px 9px;gap:3px}
 /* muscles: one card holding the strength table; swipe it for 4 wk / 12 wk / all time */
 .mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 0 12px;overflow:hidden}
 .mhd{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 16px}
-.mhd b{font:600 14px/1.2 Barlow,sans-serif;color:var(--mute)}
-.mhd b span{font:500 16px Barlow,sans-serif;color:var(--mute);margin-left:4px}
+.mhd b{font:600 14px/1.2 var(--fb);color:var(--mute)}
+.mhd b span{font:500 16px var(--fb);color:var(--mute);margin-left:4px}
 .mdots{display:flex;gap:6px}.mdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background-color .3s,transform .3s}
 .mdots i.on{background:var(--ink);transform:scale(1.15)}
 .mvp{overflow:hidden;touch-action:pan-y;transition:height .3s cubic-bezier(.3,.8,.25,1)}
@@ -533,8 +546,8 @@ body.calfit .figs{flex:none}
 .mr .mb i.pos{left:50%;width:var(--w);transform-origin:left}
 .mr .mb i.neg{right:50%;width:var(--w);transform-origin:right}
 @keyframes grow{from{transform:scaleX(0)}to{transform:none}}
-.mr .mv{font:700 19px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.mr .mv.up{color:var(--good)}.mr .mv.down{color:var(--hot)}.mr .mv.na{font:500 13px Barlow,sans-serif;color:var(--mute)}
+.mr .mv{font:700 19px var(--fh);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mr .mv.up{color:var(--good)}.mr .mv.down{color:var(--hot)}.mr .mv.na{font:500 13px var(--fb);color:var(--mute)}
 /* max tests: the card's attempt rows, warm-up weights, and the Max lifts table on Progress */
 .sets.mx .set.foc{grid-template-columns:18px minmax(0,1fr) 72px 64px}
 .sets.mx .set.cmp{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 64px}
@@ -552,7 +565,7 @@ body.calfit .figs{flex:none}
   background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,var(--card)),color-mix(in srgb,var(--c) 12%,var(--card)));background-blend-mode:soft-light,normal;box-shadow:inset 0 1px 0 var(--hi),0 2px 0 rgb(0 0 0/.05),0 8px 18px -8px var(--lift)}
 .mxk:active{transform:scale(.96)}
 .mxk>span{font-size:13px;font-weight:600;line-height:1.2}
-.mxk>b{font-size:clamp(28px,8.5vw,40px);line-height:1}.mxk>b i{font:600 14px Barlow,sans-serif;margin-left:2px}
+.mxk>b{font-size:clamp(28px,8.5vw,40px);line-height:1}.mxk>b i{font:600 14px var(--fb);margin-left:2px}
 .mxk small{font-size:12px;font-weight:500;line-height:1.25;color:var(--mute)}
 .mxk .up{color:var(--good);font-weight:700}.mxk .down{color:var(--hot);font-weight:700}
 .mt{display:flex;align-items:center}
@@ -567,14 +580,10 @@ body.calfit .figs{flex:none}
 .fig{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px 11px}
 .fig b{display:block;font-size:clamp(28px,8.5vw,40px);line-height:1}
 .fig span{font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.2}
-/* calendar cards: the session balance is wider, since it holds three numbers */
-.cf4{grid-template-columns:minmax(0,1.75fr) repeat(3,minmax(0,1fr))}
-.fig.bal{justify-content:space-between;padding-inline:8px}
-.balr{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px;width:100%}
-.fig .balr span{display:grid;gap:4px;font-size:12px}
-.balr b{color:var(--ink)}
-.balr i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
-.balr i::before{content:'';display:block;height:100%;width:var(--w);border-radius:3px;background:var(--c)}
+/* calendar: one bar as wide as the calendar, filled in the ratio of the month's sessions; then three equal cards */
+.cf3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.split{flex:none;display:flex;height:18px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--line) 60%,var(--bg));box-shadow:inset 0 1px 3px var(--well)}
+.split i{flex:0 0 var(--w);--s:var(--c);background-color:var(--c);background-image:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--s) 80%,#fff),var(--s) 45%,color-mix(in srgb,var(--s) 82%,#000));background-blend-mode:soft-light,normal;transition:flex-basis .45s cubic-bezier(.3,.8,.25,1)}
 @media(min-width:600px){.figs,.mx3{gap:12px}.fig span{font-size:14px}}
 .navseg{touch-action:none;user-select:none;-webkit-user-select:none}
 .grp{border:1.5px solid var(--c);border-radius:14px;margin-bottom:8px;overflow:hidden;background:color-mix(in srgb,var(--c) 6%,var(--card));transition:transform .15s}
@@ -587,7 +596,7 @@ body.calfit .figs{flex:none}
 .grp .vb{position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--c);pointer-events:none}
 .grp .gn{flex:1;font-weight:700;font-size:17px}
 .grp .gn small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
-.chg{font:700 20px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
+.chg{font:700 20px var(--fh);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
 .chev{color:var(--mute);transition:transform .3s;font-size:14px}
 .grp.open .chev{transform:rotate(90deg)}
 .gl{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.3,.8,.25,1)}
@@ -653,14 +662,14 @@ button.cd:active{transform:scale(.9)}
 .dbox .dd li:last-child{border-bottom:0}
 .dbox .dd li .num{text-align:right}
 .dd{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);animation:up .3s ease both}
-.dd h4{margin:0 0 6px;font:700 22px "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
+.dd h4{margin:0 0 6px;font:700 22px var(--fh);display:flex;align-items:center;gap:8px}
 .dd ul{margin:4px 0 8px;padding-left:18px}
 .dd li .num{font-size:17px;word-spacing:4px}
 .del.arm{border-color:var(--hot);color:var(--hot)}
 .chart{position:relative;height:240px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
-svg .big{font:700 22px "Barlow Condensed",sans-serif;fill:var(--ink)}
+svg text{font:14px var(--fb);fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+svg .big{font:700 22px var(--fh);fill:var(--ink)}
 svg .gl2{stroke:var(--line)}
 .ln{fill:none;stroke:color-mix(in srgb,var(--c) 82%,#000);stroke-width:3;stroke-linejoin:round;stroke-dasharray:1;animation:draw .9s ease both}
 .ar{fill:color-mix(in srgb,var(--c) 14%,transparent);animation:fade .6s ease .35s both}
@@ -684,7 +693,8 @@ svg .gl2{stroke:var(--line)}
 <section id="v-calendar" class="wrap" hidden>
 <div class="calh"><h3 id="calT"></h3><button class="x arw" id="calP" aria-label="Previous month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button class="x arw" id="calN" aria-label="Next month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>
 <div class="calw"><div class="cal" id="cal"></div></div>
-<div class="figs cf4" id="calFigs"></div>
+<div class="split" id="calSplit" role="img"></div>
+<div class="figs cf3" id="calFigs"></div>
 </section>
 
 <style>
@@ -701,7 +711,7 @@ svg .gl2{stroke:var(--line)}
 .pc .pn{flex:1}
 .pc .pn b{display:block;font-weight:600;font-size:16px;line-height:1.15}
 .pc .pn small{display:block;color:var(--mute);font-weight:500;font-size:12.5px}
-.pc .amt{flex:none;font:700 19px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .amt{flex:none;font:700 19px var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pc .no{width:28px;height:28px;font-size:16px}
 .mtag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--mc) 16%,transparent);color:var(--mc);margin-right:6px}
 .pc .gl{display:grid}
@@ -763,7 +773,7 @@ svg .gl2{stroke:var(--line)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
 .chips button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;transition:background-color .2s,color .2s}
 .chips button.on{background:var(--mc,var(--teal));border-color:var(--mc,var(--teal));color:var(--mon,var(--onc))}
-.pk h4{margin:14px 0 4px;font:700 18px "Barlow Condensed",sans-serif;color:var(--mc)}
+.pk h4{margin:14px 0 4px;font:700 18px var(--fh);color:var(--mc)}
 .pi{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:4px 2px}
 .pi span{flex:1}
 .pi small{display:block;color:var(--mute);font-size:13px}
@@ -1233,7 +1243,7 @@ function barSVG(w,p){
   return`<div class="bbsvg" data-a="unplate" role="img" aria-label="${esc(fmt(w))} kg on the bar. Tap either end to take off the outer plates, or the middle to hide the plate buttons."><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="6" y="${cy-7}" width="${cl-6}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cr}" y="${cy-7}" width="${W-6-cr}" height="14" rx="2.5" fill="#6b7277"/><rect x="${cl+8}" y="${cy-3}" width="${cr-cl-16}" height="6" fill="#6b7277"/><rect x="${cl}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/><rect x="${cr-8}" y="${cy-11}" width="8" height="22" rx="2" fill="#565d62"/></svg>${h}</div>`;
 }
 /* a plate seen face-on, for the buttons: coloured disc, raised rim, centre hole, weight printed on it */
-const plateFace=(p,txt)=>{const r=p[0]>=5?21:p[0]>=2.5?15:12;return`<span class="pf" style="--s:${p[1]};width:${2*r}px;height:${2*r}px"><svg viewBox="-27 -27 54 54" aria-hidden="true"><circle r="20.5" fill="none" stroke="rgb(0 0 0/.18)" stroke-width="2"/><circle r="6.5" fill="#5f666b"/><circle r="3.6" fill="var(--card)"/>${p[0]<5?'':`<text y="-9.5" text-anchor="middle" dominant-baseline="middle" style="font:700 ${p[0]>=10?11:12}px 'Barlow Condensed',sans-serif;fill:${txt};stroke:none">${fmt(p[0])}</text>`}</svg></span>`};
+const plateFace=(p,txt)=>{const r=p[0]>=5?21:p[0]>=2.5?15:12;return`<span class="pf" style="--s:${p[1]};width:${2*r}px;height:${2*r}px"><svg viewBox="-27 -27 54 54" aria-hidden="true"><circle r="20.5" fill="none" stroke="rgb(0 0 0/.18)" stroke-width="2"/><circle r="6.5" fill="#5f666b"/><circle r="3.6" fill="var(--card)"/>${p[0]<5?'':`<text y="-9.5" text-anchor="middle" dominant-baseline="middle" style="font:700 ${p[0]>=10?11:12}px var(--fh);fill:${txt};stroke:none">${fmt(p[0])}</text>`}</svg></span>`};
 const DBS=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42.5,45,47.5,50];
 const dbSVG=k=>{const h=Math.min(30,12+Math.sqrt(k)*3.2),hw=Math.min(16,6+Math.sqrt(k)*1.6);return`<svg viewBox="0 0 60 36" aria-hidden="true"><rect x="12" y="16" width="36" height="4" fill="currentColor" opacity=".55"/><rect x="${16-hw}" y="${18-h/2}" width="${hw}" height="${h}" rx="3" fill="currentColor"/><rect x="44" y="${18-h/2}" width="${hw}" height="${h}" rx="3" fill="currentColor"/></svg>`};
 const kbSVG=k=>{const r=Math.min(14,7+Math.sqrt(k)*.55);return`<svg viewBox="0 0 60 36" aria-hidden="true"><path d="M${30-r*.62} ${33-r*1.7}a${r*.62} ${r*.75} 0 0 1 ${r*1.24} 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="${34.5-r}" r="${r}" fill="currentColor"/></svg>`};
@@ -1342,7 +1352,7 @@ function renderHome(){
   /* rotate so the day that's up next (or in progress) is always the big card */
   const ds=[...plan.days.slice(k),...plan.days.slice(0,k)],d=ds[0],last=sessions.find(s=>s.day===d.id),a=adjust({...d,ex:dayEx(d)}),going=n0&&d.id===draft.day,mo=!n0&&maxOffer(d.id);
   const tag=going?`In progress · ${n0} set${n0>1?'s':''}`:d.id===nd?mo?`Next up · ${esc(mo.name)} max due`:'Next in your rotation':'';
-  $('#bigs').innerHTML=`<button class="big hero" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:0">${tag?`<em>${tag}</em>`:''}<span class="bi">${ICON[d.id]||ICON.def}</span><b>${esc(d.short)}</b><small>${esc(d.name)}</small><span class="bm">${d.ex.length} exercises · about ${a.mins} min${last?` · last done ${esc(dshort(last.date))}`:''}</span><span class="go">${going?'Back to':'Start'} ${esc(d.short)}</span></button>
+  $('#bigs').innerHTML=`<button class="big hero" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:0">${tag?`<em>${tag}</em>`:''}<span class="bi">${ICON[d.id]||ICON.def}</span><b>${esc(d.short)}</b><small>${esc(d.name)}</small><span class="bm">${d.ex.length} exercises · about ${a.mins} min</span><span class="bm ld">${last?`Last done ${esc(dshort(last.date))}`:'Not done yet'}</span><span class="go">${going?'Back to':'Start'} ${esc(d.short)}</span></button>
 <div class="smalls">${ds.slice(1).map((x,i)=>{const l=sessions.find(s=>s.day===x.id);return`<button class="big sm" data-pick="${esc(x.id)}" style="--c:${COL[x.id]||'var(--teal)'};--i:${i+1}"><span class="bi">${ICON[x.id]||ICON.def}</span><b>${esc(x.short)}</b><span class="bm">${l?`Last done ${esc(dshort(l.date))}`:'Not done yet'}</span></button>`}).join('')}</div>
 <div class="pcard" id="pcard"></div>`;
   homeChart();
@@ -1466,8 +1476,10 @@ function renderSession(dayAnim){
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return null;c.outerHTML=card(id,i);requestAnimationFrame(()=>fitPager(true));const nc=$('#cards').children[i];centreDb(nc,false);return nc}
 new ResizeObserver(()=>{if(!$('#pager').hidden)fitPager(true)}).observe($('#cards'));
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=calFit();document.body.classList.toggle('calfit',cf);document.documentElement.classList.toggle('lock',home||cf);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if((home||cf)&&scrollY)scrollTo(0,0)})}
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=calFit();document.body.classList.toggle('calfit',cf);document.documentElement.classList.toggle('lock',home||cf||progFit());requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');const pf=progFit();document.documentElement.classList.toggle('lock',home||cf||pf);if((home||cf||pf)&&scrollY)scrollTo(0,0)})}
 const calFit=()=>view==='calendar';
+/* Progression is held still like the calendar, unless the screen is so small that its rows need to scroll */
+const progFit=()=>{if(view!=='muscles')return false;const s=$('#v-muscles');return s.offsetTop+s.offsetHeight+$('#nav').offsetHeight+($('#bar').classList.contains('show')?$('#bar').offsetHeight:0)<=innerHeight+1};
 addEventListener('resize',()=>sizeHome());addEventListener('pageshow',()=>sizeHome());addEventListener('load',()=>sizeHome());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sizeHome());addEventListener('orientationchange',()=>setTimeout(sizeHome,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>sizeHome());
 function updBar(){markList();const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
@@ -1754,7 +1766,7 @@ function renderMuscles(){
   $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)})),mx=BARMAX[w]||Math.max(.05,...rows.map(r=>Math.abs(r.g.avg||0)));
     return`<div class="mpg">${rows.map(({m,list,g})=>{const v=g.avg,n=list.filter(id=>hist(id).filter(p=>ago(p.date)<perW(w)*7).length).length;
       return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}<small>${list.length} lift${list.length>1?'s':''}</small></span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.min(1,Math.abs(v)/mx)*50).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${g.lr?'Learning':n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
-  renderMax();renderFigs();setPer(false);
+  renderMax();renderFigs();setPer(false);setTimeout(sizeHome);
 }
 /* true one-rep maxes: tested weight on the right, the estimate and the next test date under the name */
 const maxWhen=id=>{const d=maxDue(id);return d>today()?`${maxHist(id).length?'next':'first'} test from ${dshort(d)}`:maxReady(id)?`test due${maxDay(id)?` on ${maxDay(id).short} day`:''}`:`test due after ${2-hist(id).length} more normal session${hist(id).length===1?'':'s'}`};
@@ -1767,11 +1779,11 @@ function openMax(id,from){const l=maxOf(id),h=maxHist(id),L=h[h.length-1],c=maxC
 <div class="chart" style="--c:${col}"><svg role="img" aria-label="Tested max over time"></svg></div><p class="sub">${cap(w)}. The app offers it when you open that session, and it stays due until you’ve done it. Estimates come from your normal sets, so a tested max always replaces a lower one.</p>
 <ul class="hl2">${h.slice().reverse().map(t=>`<li><span>${esc(dlabel(t.date))}</span><span class="num">${triesTxt(t.tries)}</span></li>`).join('')||'<li>Not tested yet.</li>'}</ul>`;
   o.open();requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h.map(t=>({date:t.date,top:t.top,mx:true,sets:[{w:t.top,r:1}]}))))}
-$('#v-muscles').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;const p=$('#'+b.dataset.info),on=!p.classList.contains('open');p.classList.toggle('open',on);p.inert=!on;b.setAttribute('aria-expanded',on)});
+$('#v-muscles').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;const p=$('#'+b.dataset.info),on=!p.classList.contains('open');p.classList.toggle('open',on);p.inert=!on;setTimeout(sizeHome,320);b.setAttribute('aria-expanded',on)});
 $('#mxRows').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(b)openMax(b.dataset.mx,b)});
-function setPer(anim){const k=Math.max(0,PERS.indexOf(weeks)),tr=$('#mTrack'),vp=$('#mvp');
+function setPer(anim){const k=Math.max(0,PERS.indexOf(weeks)),tr=$('#mTrack');
   if(!anim)tr.style.transition='none';tr.style.transform=`translateX(${-k*100}%)`;$('#mPer').textContent=weeks?`Last ${weeks} weeks`:'All time';
-  [...$('#mDots').children].forEach((d,i)=>d.classList.toggle('on',i===k));const pg=tr.children[k];if(pg)vp.style.height=pg.offsetHeight+'px';
+  [...$('#mDots').children].forEach((d,i)=>d.classList.toggle('on',i===k));
   if(!anim)requestAnimationFrame(()=>{tr.style.transition=''})}
 function stepPer(d){const k=PERS.indexOf(weeks),n=Math.max(0,Math.min(PERS.length-1,k+d));weeks=PERS[n];LS.set('gl2.weeks',weeks);setPer(true)}
 /* swipe the card to change period; the next table follows the finger */
@@ -1851,16 +1863,19 @@ function renderCal(dir){
   const c=$('#cal');c.innerHTML=h;c.classList.remove('in-l','in-r');if(dir)again(c,dir>0?'in-l':'in-r');
   renderCalFigs();
 }
-/* the four cards under the calendar, for the month on screen */
+/* the session split bar and the three cards under the calendar, for the month on screen */
 function renderCalFigs(){
   const [y,m]=calM,pre=y+'-'+pad2(m+1)+'-',ms=sessions.filter(s=>s.date.startsWith(pre)),n=ms.length,days=new Set(ms.map(s=>s.date));
-  const cnt=plan.days.map(d=>({d,n:ms.filter(s=>s.day===d.id).length})),mx=Math.max(1,...cnt.map(c=>c.n)),mins=ms.reduce((a,s)=>a+(s.mins||0),0),hrs=Math.round(mins/6)/10;
+  const cnt=plan.days.map(d=>({d,n:ms.filter(s=>s.day===d.id).length})),tot=cnt.reduce((a,c)=>a+c.n,0),mins=ms.reduce((a,s)=>a+(s.mins||0),0),hrs=Math.round(mins/6)/10;
   /* longest run of days off inside the month, not counting days before the first session ever or days still to come (today counts once it's over) */
   const first=sessions.length?sessions[sessions.length-1].date:null;let run=0,off=0;
   for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=pre+pad2(i);if(!first||k<first||k>today())continue;if(days.has(k))run=0;else if(k<today())off=Math.max(off,++run)}
   const en=ms.filter(s=>s.energy).length;
-  $('#calFigs').innerHTML=`<div class="fig bal"><div class="balr" style="--n:${cnt.length}">${cnt.map(c=>`<span style="--c:${COL[c.d.id]||'var(--teal)'};--w:${Math.round(c.n/mx*100)}%"><b class="num">${c.n}</b><i></i>${esc(c.d.short)}</span>`).join('')}</div></div>`+
-    [[n?hrs:'–',`hour${hrs===1?'':'s'} trained`],[n?off:'–','most days off in a row'],[n?en:'–',`energy drink${en===1?'':'s'}`]].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('')}
+  const sp=$('#calSplit');if(sp.children.length!==cnt.length)sp.innerHTML=cnt.map(()=>'<i style="--w:0%"></i>').join('');
+  void sp.offsetWidth;cnt.forEach((c,i)=>{const el=sp.children[i];el.style.setProperty('--c',COL[c.d.id]||'var(--mute)');el.style.setProperty('--w',(tot?c.n/tot*100:0)+'%')});
+  sp.setAttribute('aria-label','Session split: '+cnt.map(c=>`${c.n} ${c.d.short}`).join(', '));
+  const when=today().startsWith(pre)?'this month':'in '+new Date(y,m,1).toLocaleDateString('en-GB',{month:'long'});
+  $('#calFigs').innerHTML=[[n?hrs:'–',`hour${hrs===1?'':'s'} trained ${when}`],[n?off:'–','most days off in a row'],[n?Math.round(en/n*100)+'%':'–','of sessions with an energy drink']].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('')}
 const nSets=s=>s.entries.reduce((a,e)=>a+e.sets.length,0)+(s.max||[]).reduce((a,m)=>a+m.tries.length,0);
 function sessByDay(){const byD={};sessions.forEach(s=>{(byD[s.date]=byD[s.date]||[]).push(s)});return byD}
 function setSel(k){selDay=k;$('#cal').querySelectorAll('.cd.sel').forEach(x=>x.classList.remove('sel'));if(k){const c=$('#cal').querySelector(`[data-d="${k}"],[data-e="${k}"]`);if(c)c.classList.add('sel')}}
@@ -2094,7 +2109,7 @@ $('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.
 {let el=null,y0=0,x0=0,dir=0;const M=$('main');
  /* every page: if it all fits on screen, a vertical drag stretches it and it springs back to the same place; pages taller than the screen scroll normally */
  const fits=()=>document.documentElement.scrollHeight<=innerHeight+1;
- const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):document.body.classList.contains('calfit')?$('#v-calendar'):fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
+ const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):document.body.classList.contains('calfit')?$('#v-calendar'):view==='muscles'&&progFit()?$('#v-muscles'):fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
  const band=d=>{const H=innerHeight,c=.55;return Math.sign(d)*(1-1/(Math.abs(d)*c/H+1))*H};
  M.addEventListener('touchstart',e=>{el=null;dir=0;if(e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild)return;const t=target();if(!t)return;el=t;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
  M.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
