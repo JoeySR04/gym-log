@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gym log">
-<meta name="theme-color" content="#ecece7">
+<meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -23,11 +23,12 @@
 :where(button:not(:disabled):active,button.press,[role=button]:active,[role=button].press){transform:scale(.96)}
 html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
 :root{color-scheme:light dark;
-/* plate-loaded palette: chalk page, iron ink, competition-plate day colours (25 kg red, 20 kg blue, 15 kg yellow).
+/* chalk page, iron ink, deep teal as the app's own colour (logo, headers outside a session, chosen tab) and cool day colours (Joey picked option B, 30 Dec 2026).
+   Barbell plates keep the real competition colours, set in PLATES.
    Text on any day colour is always the same near-black (--onc), so every card reads the same. */
 --bg:light-dark(#ecece7,#000000);--ink:light-dark(#16191b,#ecece6);--mute:light-dark(#5b6064,#9a9fa3);--line:light-dark(#cdcdc6,#2a2c2e);--card:light-dark(#f8f8f4,#111314);
 --band:var(--bg);--bi:var(--ink);--teal:light-dark(#16191b,#ecece6);--iron:#1b1e20;
---legs:#f43627;--push:#2a77f7;--pull:#ffd000;--green:#1bd13c;--abs:var(--green);--onc:#141414;
+--main:#0f766e;--maint:light-dark(#0f766e,#3fd0c0);--legs:#8f8bff;--push:#38b6f5;--pull:#7ddc6a;--abs:#f08ac0;--onc:#141414;
 --good:light-dark(#1d7a3a,#5fd17c);--hot:light-dark(#c42a1c,#ff7a63);
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -826,6 +827,8 @@ body{background:var(--grain),linear-gradient(180deg,var(--bg),color-mix(in srgb,
    the page's own icon on the far right. ::before carries the colour up past the screen edge for when the page is pulled down. */
 .top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 8px 18px -8px rgb(0 0 0/.4)}
 .top::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:60vh;background:var(--c);pointer-events:none}
+body:not(.insess) .top{color:#fff}
+.nav .navseg button.on{color:var(--maint)}
 .tic{display:grid;place-items:center;flex:none;margin-left:auto}
 .tic svg{width:28px;height:28px}
 .tic:empty,body.insess .tic{display:none}
@@ -1329,7 +1332,7 @@ function renderEst(){
 }
 const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
-  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=COL[hd]&&getComputedStyle(document.documentElement).getPropertyValue(COL[hd].slice(4,-1)).trim();if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',COL[hd]||'var(--teal)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
+  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).getPropertyValue(ins&&COL[hd]?COL[hd].slice(4,-1):'--main').trim();if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
   /* outside a session: the tab's icon on the far right */
   if(!ins){const t=$('#tIc'),sv=$('#tabs button[data-v="'+view+'"] svg');t.innerHTML=sv?sv.outerHTML:''}tickRest()}
 /* main lifts of a day: the ones with the longest rest (compounds), abs left out, at most three */
