@@ -20,7 +20,7 @@
 /* the page itself: a faint grain and a slight fall-off towards the bottom */
 body{background:var(--grain),linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 93%,#000)) fixed;background-blend-mode:soft-light,normal}
 /* coloured surfaces: light top-left to deep bottom-right, grain, a lit top edge and a shaded bottom edge */
-.big,.top,.bar,.mbtn .go,.cd.has,.no,.sv-ic,.set.done .tick,.kick .dn,.xr .dn,.day.on .ico,.mchk input:checked+.ck{
+.big,.bar,.mbtn .go,.cd.has,.no,.sv-ic,.set.done .tick,.kick .dn,.xr .dn,.day.on .ico,.mchk input:checked+.ck{
   --s:var(--c);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-blend-mode:soft-light,normal}
 .bar{--s:var(--dc,var(--iron))}
 .xr .no,.xr .dn{--s:var(--mc)}
@@ -64,12 +64,20 @@ body{background:var(--grain),linear-gradient(180deg,var(--bg),color-mix(in srgb,
 .bar>.rest{padding:10px 0 10px 16px;gap:4px 8px}
 .bar>button,.bar>.primary{margin:0 10px 0 12px}
 .bar .rf{left:24px;top:6px;width:calc(var(--rp,0)*(100% - 48px));border-radius:0 0 3px 3px}
-/* header (Joey, 23 Dec 2026): the same on every page as in a session. Next session's colour, title and session icon on the left,
-   the page's own icon on the far right. ::before carries the colour up past the screen edge for when the page is pulled down. */
-.top{box-shadow:inset 0 -1px 0 rgb(0 0 0/.15),0 8px 18px -8px rgb(0 0 0/.4)}
-.top::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:60vh;background:var(--c);pointer-events:none}
-body:not(.insess) .top{color:#fff}
+/* header (Joey, 30 Dec 2026): no bar. The title sits straight on the page like the cards do, the session icon beside it, the page's own
+   icon on a small card at the far right. In a session the icon takes the session's colour. */
+.top{background:var(--bg)}
+.topin{min-height:58px}
+.top h1{font-size:38px}
+@media(max-width:380px){.top h1{font-size:33px}}@media(max-width:350px){.top h1{font-size:29px}}
+.hi{color:light-dark(color-mix(in srgb,var(--c) 85%,#000),var(--c));opacity:1}
+body:not(.insess) .hi{color:var(--maint)}
+body.insess .hb{background:var(--card);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 rgb(0 0 0/.06),0 8px 18px -8px var(--lift)}
+body.insess .hb:active,body.insess .hb.press{background:var(--line)}
+/* the iPhone clock is always white on a home-screen app, so in light mode a soft teal fade sits behind it (only as tall as the clock area,
+   so it's not there in a browser). ::before carries the colour on up for when the page is pulled down. */
+.top::before{content:'';position:absolute;left:0;right:0;bottom:calc(100% - var(--st));height:60vh;pointer-events:none;background:linear-gradient(0deg,light-dark(transparent,var(--bg)),light-dark(var(--main),var(--bg)) min(16px,calc(var(--st)*.28)))}
 .nav .navseg button.on{color:var(--maint)}
-.tic{display:grid;place-items:center;flex:none;margin-left:auto}
-.tic svg{width:28px;height:28px}
+.tic{display:grid;place-items:center;flex:none;margin-left:auto;width:46px;height:46px;border-radius:15px;color:var(--maint);background:var(--grain),linear-gradient(180deg,color-mix(in srgb,var(--card) 88%,#fff),var(--card) 60%);background-blend-mode:soft-light,normal;box-shadow:inset 0 1px 0 var(--hi),0 2px 0 rgb(0 0 0/.05),0 8px 18px -8px var(--lift)}
+.tic svg{width:26px;height:26px}
 .tic:empty,body.insess .tic{display:none}

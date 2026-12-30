@@ -49,7 +49,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:va
 .h3{font-size:26px;margin:26px 0 10px}
 
 /* header */
-.top{position:sticky;top:0;z-index:5;background:var(--c);color:var(--onc);padding-top:var(--st)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--ink);padding-top:var(--st)}
 .topin{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:60px;padding-block:8px}
 @media (display-mode:standalone){.top{padding-top:calc(var(--st) + 6px)}}
 .hi{display:block;width:34px;height:34px;opacity:.4;flex:none}

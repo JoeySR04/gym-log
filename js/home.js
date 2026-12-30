@@ -1,7 +1,7 @@
 /* The header, the Home screen cards and their charts. */
 const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
-  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).getPropertyValue(ins&&COL[hd]?COL[hd].slice(4,-1):'--main').trim();if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
+  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).backgroundColor;if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
   /* outside a session: the tab's icon on the far right */
   if(!ins){const t=$('#tIc'),sv=$('#tabs button[data-v="'+view+'"] svg');t.innerHTML=sv?sv.outerHTML:''}tickRest()}
 /* main lifts of a day: the ones with the longest rest (compounds), abs left out, at most three */
