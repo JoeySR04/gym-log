@@ -12,9 +12,9 @@ function renderHome(){
   renderSummary();const nd=nextDay(),n0=doneCount(),top=n0?draft.day:nd,k=Math.max(0,plan.days.findIndex(d=>d.id===top));
   /* rotate so the day that's up next (or in progress) is always the big card */
   const ds=[...plan.days.slice(k),...plan.days.slice(0,k)],d=ds[0],last=sessions.find(s=>s.day===d.id),a=adjust({...d,ex:dayEx(d)}),going=n0&&d.id===draft.day,mo=!n0&&maxOffer(d.id);
-  const tag=going?`In progress · ${n0} set${n0>1?'s':''}`:d.id===nd?mo?`Next up · ${esc(mo.name)} max due`:'Next in your rotation':'';
-  $('#bigs').innerHTML=`<button class="big hero" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:0">${tag?`<em>${tag}</em>`:''}<span class="bi">${ICON[d.id]||ICON.def}</span><b>${esc(d.short)}</b><small>${esc(d.name)}</small><span class="bm">${d.ex.length} exercises · about ${a.mins} min</span><span class="bm ld">${last?`Last done ${esc(dshort(last.date))}`:'Not done yet'}</span><span class="go">${going?'Back to':'Start'} ${esc(d.short)}</span></button>
-<div class="smalls">${ds.slice(1).map((x,i)=>{const l=sessions.find(s=>s.day===x.id);return`<button class="big sm" data-pick="${esc(x.id)}" style="--c:${COL[x.id]||'var(--teal)'};--i:${i+1}"><span class="bi">${ICON[x.id]||ICON.def}</span><b>${esc(x.short)}</b><span class="bm">${l?`Last done ${esc(dshort(l.date))}`:'Not done yet'}</span></button>`}).join('')}</div>
+  const tag=going?`In progress · ${n0} set${n0>1?'s':''}`:d.id===nd?mo?`Next up · ${esc(mo.name)} max due`:'Next workout':'';
+  $('#bigs').innerHTML=`<button class="big hero" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:0"><span class="ht"><span>${tag?`<em>${tag}</em>`:''}<b>${esc(d.short)}</b><small>${esc(d.name)}</small></span><span class="bi">${ICON[d.id]||ICON.def}</span></span><span class="hs"><span><b class="num">${d.ex.length}</b>exercises</span><span><b class="num">${a.mins}<i>min</i></b>estimated</span><span><b class="num">${last?esc(dshort(last.date)):'–'}</b>${last?'last done':'not done yet'}</span></span><span class="go">${going?'Back to':'Start'} ${esc(d.short)}</span></button>
+<div class="smalls">${ds.slice(1).map((x,i)=>{const l=sessions.find(s=>s.day===x.id);return`<button class="hr" data-pick="${esc(x.id)}" style="--c:${COL[x.id]||'var(--teal)'}"><span class="bi">${ICON[x.id]||ICON.def}</span><b>${esc(x.short)}</b><span class="ld">${l?`Last done ${esc(dshort(l.date))}`:'Not done yet'}</span><i class="chev" aria-hidden="true"></i></button>`}).join('')}</div>
 <div class="pcard" id="pcard"></div>`;
   homeChart();
 }
@@ -43,7 +43,8 @@ function homeChart(){
   const draw=()=>views.forEach((v,i)=>{const sv=pgs[i].querySelector('svg');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H||(sv._w===W&&sv._h===H))return;sv._w=W;sv._h=H;sv.innerHTML=v.draw(W,H)});
   draw();if(homeRO)homeRO.disconnect();homeRO=new ResizeObserver(draw);homeRO.observe(vp);
 }
-const hcol=m=>`color-mix(in srgb,${mcol(m)} 85%,#000)`;
+/* the darker shade of a colour, readable as a thin line or small text on white */
+const hcol=m=>mcol(m).replace(')','-l)');
 function liftView(){
   const ids=HOMELIFTS,D=28,t1=dnum(today()),t0=t1-D+1,LC=ids.map(id=>hcol(info(id).m));
   const ser=ids.map((id,i)=>{const h=hist(id).filter(p=>ago(p.date)<D),b=h.length&&h[0].top;return{id,i,pts:b>0?h.map(p=>[dnum(p.date),(p.top-b)/b]):[]}});

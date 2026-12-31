@@ -1,38 +1,52 @@
-/* The app's one finish (Joey, 31 Dec 2026): flat and quiet. Loaded last so it sits on top of the rest.
+/* The app's one finish (Joey, 31 Dec 2026): styled as if Apple had made it. Loaded last so it sits on top of the rest.
    The rules the other files follow, so new things match:
-   - Chakra Petch (--fh) for titles and numbers only; everything else is the phone's own font (--fb)
-   - text sizes: 12, 14, 16, 20, 28, 34, 48 only (calendar days may shrink to fit)
-   - corners: 20 on cards, 12 on anything inside or smaller, full round on pills
-   - no gradients, grain, glows or edges (weight plates excepted). One shadow, on what floats: the footer and the rest bar
-   - one filled colour card per screen; elsewhere the day and muscle colours are for icons, bars and calendar days
-   - figures that belong together share one card, left-aligned */
-:root{--float:0 6px 20px -8px rgb(0 0 0/.4)}
+   - the phone's own font everywhere; text sizes 11 (footer only), 12, 14, 16, 17, 20, 28, 34, 48 only (calendar days may shrink to fit)
+   - white cards on grey (dark: grey on black), corners 26; buttons and switches are full capsules; 12 on anything else inside
+   - no gradients, grain or edges (weight plates excepted). What floats (footer, bottom bar, round header buttons) is glass with one soft shadow
+   - blue (--teal) for anything tappable; one filled button per screen, in the day's colour
+   - legs red, push blue, pull yellow, abs green: as tints, bars, icons and small text (--ct), not whole cards */
+:root{--float:0 8px 28px rgb(0 0 0/.12)}
 /* the one exception (Joey, 31 Dec 2026): barbell plates keep their texture, on the bar and on the buttons. Light-to-deep colour,
    powder-coat grain, a lit top edge and a shaded bottom one */
 .bbsvg .pl,.plb .pf{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-color:var(--s);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-blend-mode:soft-light,normal}
 .bbsvg .pl{box-shadow:inset 0 0 0 1px rgb(0 0 0/.3),inset 0 2px 0 rgb(255 255 255/.3),inset 0 -3px 0 rgb(0 0 0/.18)}
 .plb .pf{box-shadow:inset 0 0 0 1px rgb(0 0 0/.28),inset 0 2px 0 rgb(255 255 255/.35),inset 0 -2.5px 0 rgb(0 0 0/.18),0 1px 2px rgb(0 0 0/.3)}
 
-/* ===== Floating dock (Joey picked option 3, Dec 2026): the footer and the rest bar are rounded bars that float above the bottom edge.
-   The fixed strips stay full width (so measured heights still work) but are see-through; the dock is drawn inside them. */
-.nav,.bar{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 80%,transparent))!important;border-top:0!important}
+/* ===== Glass: the footer and the bottom bar float above the bottom edge. The fixed strips stay full width (so measured heights still work)
+   but are see-through; the glass is drawn inside them. */
+.seg.navseg,.bar::after,body.insess .hb,body.insess .el{background:var(--glass)!important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px var(--edge),var(--float)}
+.nav,.bar{background:none!important;border-top:0!important}
 .nav::before,.bar::before{display:none}
-.nav{padding:0 12px max(10px,calc(var(--sb) - 12px))!important}
-.seg.navseg{max-width:560px;padding:4px 3px;border-radius:20px;background:var(--card)!important;box-shadow:var(--float)}
-.nav .navseg button.on{color:var(--maint)}
-/* rest bar: same dock shape, in the day colour, sitting just above the footer dock (or the screen edge in a session) */
-.bar{padding:6px 12px calc(10px + var(--sbb,var(--sb)))!important;gap:0}
-.bar::after{content:'';position:absolute;z-index:-1;left:12px;right:12px;top:6px;bottom:calc(10px + var(--sbb,var(--sb)));border-radius:20px;background:var(--dc,var(--iron));box-shadow:var(--float)}
-.bar>.rest{padding:10px 0 10px 16px;gap:4px 8px}
-.bar>button,.bar>.primary{margin:0 10px 0 12px}
-.bar .rf{left:24px;top:6px;width:calc(var(--rp,0)*(100% - 48px));border-radius:0 0 3px 3px}
-/* header (Joey, 30 Dec 2026): no bar, the title sits straight on the page and scrolls away with it (31 Dec). In a session its icon stands beside it in the session's colour. */
+.nav{padding:4px 14px max(10px,calc(var(--sb) - 12px))!important}
+.seg.navseg{max-width:560px;padding:4px;border-radius:31px}
+.seg.navseg .ind{top:4px;bottom:4px;border-radius:27px;background:light-dark(rgb(0 0 0/.07),rgb(0 0 0/.45));box-shadow:none}
+.navseg button{min-height:52px!important;gap:1px!important}
+.nav .navseg button{color:var(--ink);font-weight:600;font-size:11px}
+.nav .navseg button.on{color:var(--maint);font-weight:600}
+/* bottom bar: rest time and Finish on one line, and inside an exercise the big button under it. Before the first set there's only the button. */
+.bar{flex-direction:column;align-items:stretch;gap:8px;padding:6px 14px calc(10px + var(--sbb,var(--sb)))!important}
+.bar::after{content:'';position:absolute;z-index:-1;left:14px;right:14px;top:6px;bottom:calc(10px + var(--sbb,var(--sb)));border-radius:31px}
+.bar.solo::after,.bar.solo .barr{display:none}
+.barr{position:relative;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 20px}
+.barr:has(+.goset:not([hidden])){padding-bottom:0}
+.goset{min-height:52px;margin:0 6px 6px;border:0;border-radius:26px;background:var(--c);color:var(--onc);font-weight:600;font-size:17px;transition:transform .12s,background-color .3s}
+.bar.fin .primary{visibility:hidden}
+.solo .goset{margin:0;box-shadow:var(--float)}
+.goset:active,.goset.press{transform:scale(.97)}
+.bar .rf{position:absolute;left:24px;top:0;height:3px;width:calc(var(--rp,0)*(100% - 48px));border-radius:0 0 3px 3px;background:var(--ct);transition:width 1s linear}
+/* header: no bar, the title sits straight on the page and scrolls away with it. In a session: round button, small centred title, time in a capsule. */
 .topin{min-height:52px}
 @media(max-width:350px){.top h1{font-size:28px}}
-.hi{color:light-dark(color-mix(in srgb,var(--c) 85%,#000),var(--c));opacity:1}
+.hi{color:var(--ct);opacity:1}
 body:not(.insess) .hi{display:none}
-body.insess .hb{background:var(--card)}
-body.insess .hb:active,body.insess .hb.press{background:var(--line)}
-/* the iPhone clock is always white on a home-screen app, so in light mode a soft teal fade sits behind it. It stays put while the page and its
+body.insess .topin{gap:6px}
+body.insess .top h1{font-size:17px;font-weight:600;margin-left:auto}
+body.insess .hi{width:26px;height:26px}
+body.insess .hb{margin:0 26px 0 0}
+body.insess .hb:active,body.insess .hb.press{background:var(--line)!important}
+body.insess .el{height:44px;min-width:70px;padding:0 14px;border-radius:22px;align-items:center;justify-content:center}
+.el small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.el b{font-size:16px;font-weight:600;color:var(--ct)}
+/* the iPhone clock is always white on a home-screen app, so in light mode a dark grey fade sits behind it. It stays put while the page and its
    title scroll up underneath, is only as tall as the clock area (so it's not there in a browser), and carries on up for when the page is pulled down. */
 body::before{content:'';position:fixed;left:0;right:0;top:calc(var(--st) - 60vh);height:60vh;z-index:6;pointer-events:none;background:linear-gradient(0deg,transparent,light-dark(var(--main),var(--bg)) min(16px,calc(var(--st)*.28)))}

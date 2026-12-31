@@ -10,7 +10,7 @@ function renderPlan(){
 function planTabs(){
   const seg=$('#planSeg');
   if([...seg.querySelectorAll('button')].map(b=>b.dataset.pd).join()!==plan.days.map(d=>d.id).join()){seg.querySelectorAll('button').forEach(b=>b.remove());seg.insertAdjacentHTML('beforeend',plan.days.map(d=>`<button data-pd="${esc(d.id)}">${esc(d.short)}</button>`).join(''))}
-  seg.style.setProperty('--c',COL[planDay]||'var(--teal)');seg.style.setProperty('--son','var(--onc)');setSeg(seg,`[data-pd="${CSS.escape(planDay)}"]`);
+  seg.style.setProperty('--c',COL[planDay]||'var(--teal)');setSeg(seg,`[data-pd="${CSS.escape(planDay)}"]`);
 }
 function planRows(d){
   const F=[['sets','Sets'],['lo','Reps min'],['hi','Reps max'],['inc','+ kg'],['rest','Rest (s)']];

@@ -17,7 +17,7 @@ function reorder(){
 /* same, with the cards already on the page moved to match; the card on screen stays on screen */
 function reorderCards(){if(!reorder())return;const cs=$('#cards');cs.innerHTML=draft.order.map((id,i)=>card(id,i)).join('');[...cs.children].forEach(c=>centreDb(c,false));fitPager(false)}
 const curI=()=>Math.min(Math.max(0,draft.cur|0),Math.max(0,draft.order.length-1));
-function renderStrip(){const c=curI();$('#strip').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length;return`<i class="${n&&n>=x.sets.length?'done':n?'part':''}${i===c&&smode==='one'?' cur':''}" data-s="${i}"></i>`}).join('')}
+function renderStrip(){const c=curI();$('#strip').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length;return`<i class="${n&&n>=x.sets.length?'done':n?'part':''}${i===c&&smode==='one'?' cur':''}" data-s="${i}"></i>`}).join('');syncGo()}
 function renderXList(){const c=curI(),ip=inProg();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}${id===ip?' now':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}${x.max?' max test':''}</span><span class="dn">Done</span><i class="chev" aria-hidden="true"></i></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
 function fitPager(anim){
   const cs=$('#cards'),pg=$('#pager'),c=curI(),p=cs.children[c];
@@ -65,7 +65,15 @@ function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySel
 function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=view==='calendar';document.documentElement.classList.toggle('lock',home||cf||progFit());requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');const pf=progFit();document.documentElement.classList.toggle('lock',home||cf||pf);if((home||cf||pf)&&scrollY)scrollTo(0,0)})}
 /* Progression is held still like the calendar, unless the screen is so small that its rows need to scroll */
 const progFit=()=>{if(view!=='muscles')return false;const s=$('#v-muscles');return s.getBoundingClientRect().top+scrollY+s.offsetHeight+$('#nav').offsetHeight+($('#bar').classList.contains('show')?$('#bar').offsetHeight:0)<=innerHeight+1};
-function updBar(){markList();const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
+/* the big button under an exercise: completes the set in hand, then leads on to the next exercise, then to finishing */
+function goState(){
+  if(view!=='session'||smode!=='one'||!document.body.classList.contains('insess'))return null;const id=draft.order[curI()],x=draft.ex[id];if(!x)return null;
+  const j=x.sets.findIndex(t=>!t.d);if(j>=0)return x.max?null:{t:`Complete set ${j+1}`,go:()=>{
+    if(focJ(x)!==j){delete x.f;rerenderCard(id)}const b=$('#cards').children[curI()].querySelector('.foc [data-a=tick]');if(b)b.click()}};
+  const k=draft.order.findIndex(q=>draft.ex[q].sets.some(t=>!t.d));return k>=0?{t:'Next exercise',go:()=>goEx(k)}:{t:'Finish session',go:confirmFinish}}
+function syncGo(){const g=goState(),b=$('#goSet'),n=doneCount();b.hidden=!g;if(g)b.textContent=g.t;const bar=$('#bar');bar.style.setProperty('--c',COL[draft.day]||'var(--teal)');bar.classList.toggle('solo',!n);bar.classList.toggle('fin',!!g&&g.go===confirmFinish);bar.classList.toggle('show',n>0||!!g);document.body.classList.toggle('hasbar',n>0||!!g)}
+$('#goSet').addEventListener('click',()=>{const g=goState();if(g)g.go()});
+function updBar(){markList();const n=doneCount();syncGo();sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
   if(!draft)return;{const t=draft.start&&draft.date===today()?Math.floor((Date.now()-draft.start)/1000):0;$('#elT').textContent=t>=3600?Math.floor(t/3600)+':'+pad2(Math.floor(t%3600/60))+':'+pad2(t%60):mmss(t)}const st=$('#stime');
   st.textContent=draft.start&&draft.date===today()?`Started ${new Date(draft.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, ${Math.round((Date.now()-draft.start)/60000)} min in.`:'';
