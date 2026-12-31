@@ -17,8 +17,10 @@ function reorder(){
 /* same, with the cards already on the page moved to match; the card on screen stays on screen */
 function reorderCards(){if(!reorder())return;const cs=$('#cards');cs.innerHTML=draft.order.map((id,i)=>card(id,i)).join('');[...cs.children].forEach(c=>centreDb(c,false));fitPager(false)}
 const curI=()=>Math.min(Math.max(0,draft.cur|0),Math.max(0,draft.order.length-1));
-function renderStrip(){const c=curI();$('#strip').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length;return`<i class="${n&&n>=x.sets.length?'done':n?'part':''}${i===c&&smode==='one'?' cur':''}" data-s="${i}"></i>`}).join('');syncGo()}
-function renderXList(){const c=curI(),ip=inProg();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}${id===ip?' now':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}${x.max?' max test':''}</span><span class="dn">Done</span><i class="chev" aria-hidden="true"></i></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
+/* the line under the title: which exercise this is, or how many are finished. Tapping it swaps between the exercise and the list */
+function renderStrip(){const c=curI(),n=draft.order.length,f=draft.order.filter(id=>nDone(draft.ex[id])&&!isPart(id)).length;$('#strip').innerHTML=n?`${smode==='one'?`${c+1} of ${n}`:`${f} of ${n} done`}<i class="chev" aria-hidden="true"></i>`:'';syncGo()}
+const xSub=(id,x,n,all)=>{const e=info(id),w=num((x.sets.find(t=>!t.d)||x.sets[0]||{}).w);return x.max?'Single attempts':all?`${n} set${n>1?'s':''} done`:n?`${n} of ${x.sets.length} sets done`:`${x.sets.length} × ${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`}${w>0?`, ${esc(fmt(w))} kg`:''}`};
+function renderXList(){const c=curI(),ip=inProg();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}${id===ip?' now':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}${x.max?' max test':''}<small>${xSub(id,x,n,all)}</small></span><i class="chev" aria-hidden="true"></i></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
 function fitPager(anim){
   const cs=$('#cards'),pg=$('#pager'),c=curI(),p=cs.children[c];
   if(!anim){cs.classList.add('drag');pg.style.transition='none'}
@@ -62,22 +64,30 @@ function renderSession(dayAnim){
   updBar();requestAnimationFrame(()=>fitPager(false));
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return null;c.outerHTML=card(id,i);requestAnimationFrame(()=>fitPager(true));const nc=$('#cards').children[i];centreDb(nc,false);return nc}
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=view==='calendar';document.documentElement.classList.toggle('lock',home||cf||progFit());requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');const pf=progFit();document.documentElement.classList.toggle('lock',home||cf||pf);if((home||cf||pf)&&scrollY)scrollTo(0,0)})}
-/* Progression is held still like the calendar, unless the screen is so small that its rows need to scroll */
-const progFit=()=>{if(view!=='muscles')return false;const s=$('#v-muscles');return s.getBoundingClientRect().top+scrollY+s.offsetHeight+$('#nav').offsetHeight+($('#bar').classList.contains('show')?$('#bar').offsetHeight:0)<=innerHeight+1};
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');document.documentElement.classList.toggle('lock',home);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if(home&&scrollY)scrollTo(0,0)})}
 /* the big button under an exercise: completes the set in hand, then leads on to the next exercise, then to finishing */
 function goState(){
   if(view!=='session'||smode!=='one'||!document.body.classList.contains('insess'))return null;const id=draft.order[curI()],x=draft.ex[id];if(!x)return null;
-  const j=x.sets.findIndex(t=>!t.d);if(j>=0)return x.max?null:{t:`Complete set ${j+1}`,go:()=>{
+  const fj=focJ(x),j=x.sets[fj]&&!x.sets[fj].d?fj:x.sets.findIndex(t=>!t.d);if(j>=0)return x.max?null:{t:`Complete set ${j+1}`,go:()=>{
     if(focJ(x)!==j){delete x.f;rerenderCard(id)}const b=$('#cards').children[curI()].querySelector('.foc [data-a=tick]');if(b)b.click()}};
   const k=draft.order.findIndex(q=>draft.ex[q].sets.some(t=>!t.d));return k>=0?{t:'Next exercise',go:()=>goEx(k)}:{t:'Finish session',go:confirmFinish}}
-function syncGo(){const g=goState(),b=$('#goSet'),n=doneCount();b.hidden=!g;if(g)b.textContent=g.t;const bar=$('#bar');bar.style.setProperty('--c',COL[draft.day]||'var(--teal)');bar.classList.toggle('solo',!n);bar.classList.toggle('fin',!!g&&g.go===confirmFinish);bar.classList.toggle('show',n>0||!!g);document.body.classList.toggle('hasbar',n>0||!!g)}
+function syncGo(){const g=goState(),n=doneCount(),bar=$('#bar');if(g)$('#goT').textContent=g.t;
+  bar.classList.toggle('one',!!g);bar.style.setProperty('--c',COL[draft.day]||'var(--teal)');bar.classList.toggle('show',n>0||!!g);document.body.classList.toggle('hasbar',n>0||!!g)}
 $('#goSet').addEventListener('click',()=>{const g=goState();if(g)g.go()});
+/* everything else you can do to the exercise, and the longer notes about it, live behind the "..." button */
+$('#moreB').addEventListener('click',()=>{
+  const id=draft.order[curI()],c=$('#cards').children[curI()],e=info(id),x=draft.ex[id],n=doneCount(),h=hist(id),B=best4(h),L=B||h[h.length-1],s=suggest(e,x.sets.length);if(!c)return;
+  const row=(k,t)=>`<button class="mrow" data-go="${k}">${t}</button>`,acts=[...c.querySelectorAll('.cf [data-a]')].map(b=>row(b.dataset.a,({add:'Add a set',del:'Remove a set',swap:'Swap exercise',skip:'Skip today'})[b.dataset.a]||b.textContent));
+  openSheet(e.name,`<div class="rows">${acts.join('')}</div><div class="rows">${row('list','See every exercise')}${row('finish',n?`Finish session (${n} set${n>1?'s':''})`:'Finish session')}</div>
+<div class="abt"><h4>Today</h4><p><b>${esc(s.head)}</b> ${esc(s.msg)}</p>${L?`<h4>${B?'Best in the last 4 weeks':'Last time'}, ${esc(dlabel(L.date))}</h4><p>${setsTxt(L.sets)}</p>`:''}${e.tip?`<h4>Technique</h4><p>${esc(e.tip)}</p>`:''}</div>`,(b,close)=>b.addEventListener('click',ev=>{
+    const r=ev.target.closest('[data-go]');if(!r)return;const k=r.dataset.go;close();
+    if(k==='list')setMode('list');else if(k==='finish')confirmFinish();else{const q=c.isConnected&&c.querySelector(`.cf [data-a="${k}"]`);if(q)q.click()}}))});
 function updBar(){markList();const n=doneCount();syncGo();sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
   if(!draft)return;{const t=draft.start&&draft.date===today()?Math.floor((Date.now()-draft.start)/1000):0;$('#elT').textContent=t>=3600?Math.floor(t/3600)+':'+pad2(Math.floor(t%3600/60))+':'+pad2(t%60):mmss(t)}const st=$('#stime');
   st.textContent=draft.start&&draft.date===today()?`Started ${new Date(draft.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, ${Math.round((Date.now()-draft.start)/60000)} min in.`:'';
   const el=draft.lastTick?Math.floor((Date.now()-draft.lastTick)/1000):-1;
+  $('#goR').textContent=el<0||el>1200?'':el>=((draft.lastEx&&info(draft.lastEx).rest)||120)?`Rested, ${mmss(el)}`:`Rest ${mmss(el)} of ${mmss((draft.lastEx&&info(draft.lastEx).rest)||120)}`;
   if(el<0||el>1200){$('#bar').style.setProperty('--rp',0);$('#rest').textContent='0:00';$('#restT').textContent='Tick a set to start rest';$('#bar').classList.remove('ready');return}
   const tgt=(draft.lastEx&&info(draft.lastEx).rest)||120;
   $('#rest').textContent=mmss(el);$('#restT').textContent=el>=tgt?'Rested. Next set.':`of ${mmss(tgt)} rest`;$('#bar').classList.toggle('ready',el>=tgt);$('#bar').style.setProperty('--rp',Math.min(1,el/tgt));

@@ -8,7 +8,7 @@ function renderCal(dir){
   for(let i=0;i<off;i++)h+='<span class="cd out"></span>';
   for(let d=1;d<=days;d++){const k=y+'-'+pad2(m+1)+'-'+pad2(d),ss=byD[k]||[],t=k===today(),sel=selDay===k?' sel':'';
     if(ss.length){const s=ss[0],n=ss.reduce((a,x)=>a+nSets(x),0),mn=ss.reduce((a,x)=>a+(x.mins||0),0),lab=ss.map(x=>dayOf(x.day).id===x.day?dayOf(x.day).short:(x.dayName||x.day)).join('+');
-      h+=`<button class="cd has${ss.length>1?' multi':''}${t?' today':''}${sel}" data-d="${k}" style="--c:${COL[s.day]||'var(--teal)'};--c2:${COL[(ss[1]||s).day]||'var(--teal)'}" aria-label="${esc(dlabel(k))}: ${esc(lab)}, ${n} sets"><span class="r1"><span class="dn">${d}</span><b>${esc(lab)}</b></span><span class="ex">${n} sets</span>${mn?`<span class="ex">${mn} min</span>`:''}</button>`}
+      h+=`<button class="cd has${ss.length>1?' multi':''}${t?' today':''}${sel}" data-d="${k}" style="--c:${COL[s.day]||'var(--teal)'};--c2:${COL[(ss[1]||s).day]||'var(--teal)'}" aria-label="${esc(dlabel(k))}: ${esc(lab)}, ${n} sets${mn?`, ${mn} min`:''}"><span class="dn">${d}</span></button>`}
     else h+=`<button class="cd${t?' today':''}${sel}" data-e="${k}" aria-label="${esc(dlabel(k))}: no session"><span class="dn">${d}</span></button>`}
   const c=$('#cal');slide(()=>c,dir,()=>{c.innerHTML=h},{clip:()=>c.parentElement.getBoundingClientRect()});
   renderCalFigs();
@@ -24,8 +24,10 @@ function renderCalFigs(){
   const sp=$('#calSplit');if(sp.children.length!==cnt.length)sp.innerHTML=cnt.map(()=>'<i style="--w:0%"></i>').join('');
   void sp.offsetWidth;cnt.forEach((c,i)=>{const el=sp.children[i];el.style.setProperty('--c',COL[c.d.id]||'var(--mute)');el.style.setProperty('--w',(tot?c.n/tot*100:0)+'%')});
   sp.setAttribute('aria-label','Session split, all time: '+cnt.map(c=>`${c.n} ${c.d.short}`).join(', '));
-  const when=today().startsWith(pre)?'this month':'in '+new Date(y,m,1).toLocaleDateString('en-GB',{month:'long'});
-  $('#calFigs').innerHTML=[[n?hrs:'–',`hour${hrs===1?'':'s'} trained ${when}`],[n?off:'–','most days off in a row'],[n?Math.round(en/n*100)+'%':'–','of sessions with an energy drink']].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('')}
+  $('#calFigs').innerHTML=[[n?hrs:'–',n?'hr':'','Trained this month'],[n?off:'–',n?`day${off===1?'':'s'}`:'','Longest break'],[n?Math.round(en/n*100):'–',n?'%':'','With energy drink']].map(([v,u,l])=>`<div class="fig"><b class="num">${v}<i>${u}</i></b><span>${l}</span></div>`).join('');
+  /* every session in the month, newest first, with its sets and minutes */
+  $('#woH').innerHTML=`Workouts<span>${n||''}</span>`;
+  $('#woL').innerHTML=ms.map(s=>{const d=plan.days.find(x=>x.id===s.day),a=ago(s.date);return`<button class="hr" data-d="${s.date}" style="--c:${COL[s.day]||'var(--teal)'}"><span class="bi">${ICON[s.day]||ICON.def}</span><span class="wt"><b>${esc(d?d.short:(s.dayName||s.day))}</b><small>${nSets(s)} sets${s.mins?`, ${esc(s.mins)} min`:''}</small></span><span class="ld">${a===0?'Today':a===1?'Yesterday':esc(dshort(s.date))}</span><i class="chev" aria-hidden="true"></i></button>`}).join('')||'<p class="sub">No workouts this month.</p>'}
 const nSets=s=>s.entries.reduce((a,e)=>a+e.sets.length,0)+(s.max||[]).reduce((a,m)=>a+m.tries.length,0);
 function sessByDay(){const byD={};sessions.forEach(s=>{(byD[s.date]=byD[s.date]||[]).push(s)});return byD}
 function setSel(k){selDay=k;$('#cal').querySelectorAll('.cd.sel').forEach(x=>x.classList.remove('sel'));if(k){const c=$('#cal').querySelector(`[data-d="${k}"],[data-e="${k}"]`);if(c)c.classList.add('sel')}}
@@ -71,8 +73,8 @@ function calStep(d){calM=d<0?(calM[1]?[calM[0],calM[1]-1]:[calM[0]-1,11]):(calM[
 $('#calP').addEventListener('click',e=>{again(e.currentTarget,'tap');setTimeout(()=>$('#calP').classList.remove('tap'),160);calStep(-1)});
 $('#calN').addEventListener('click',e=>{again(e.currentTarget,'tap');setTimeout(()=>$('#calN').classList.remove('tap'),160);calStep(1)});
 $('#v-calendar').addEventListener('click',e=>{
-  const c=e.target.closest('#cal .cd[data-d],#cal .cd[data-e]');
-  if(c){again(c,'tap');const k=c.dataset.d||c.dataset.e;
+  const c=e.target.closest('#cal .cd[data-d],#cal .cd[data-e],#woL [data-d]');
+  if(c){if(c.matches('.cd'))again(c,'tap');const k=c.dataset.d||c.dataset.e;
     if(c.dataset.d){setSel(k);openDay(k)}else setSel(selDay===k?null:k);return}
   if(selDay&&!e.target.closest('.calh'))setSel(null);
 });

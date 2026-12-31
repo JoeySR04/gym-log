@@ -12,10 +12,10 @@
 .pc>button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:7px 16px;min-height:54px}
 .pc>button:active,.pc>button.press{transform:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .pc .pn{flex:1}
-.pc .pn b{display:block;font-weight:600;font-size:16px;line-height:1.15}
+.pc .pn b{display:block;font-weight:500;font-size:17px;line-height:1.15}
 .pc .pn small{display:block;color:var(--mute);font-weight:500;font-size:12px}
-.pc .amt{flex:none;font:600 17px var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pc .no{width:28px;height:28px;font-size:16px}
+.pc .amt{flex:none;font:400 17px var(--fh);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .no{width:28px;height:28px;font-size:14px;background:color-mix(in srgb,var(--c) var(--tint),transparent);color:var(--ct)}
 .mtag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--mc) 16%,transparent);color:var(--mc);margin-right:6px}
 .pc .gl{display:grid}
 .pc.open .gl{grid-template-rows:1fr}

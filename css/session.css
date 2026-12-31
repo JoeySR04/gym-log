@@ -106,7 +106,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .rest span{font-size:14px;color:var(--mute)}
 /* ---------- home: the next workout, the other two as rows, then a 4-week chart. Heights share the screen; on small ones details drop out ---------- */
 .bigs{gap:12px}
-.big.hero{flex:1.25 1 0;min-height:0;container-type:size;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:0;border-radius:26px;background:var(--card);padding:16px;text-align:left;overflow:hidden;transition:transform .15s}
+.big.hero{flex:0 1 226px;min-height:0;container-type:size;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:0;border-radius:26px;background:var(--card);padding:16px;text-align:left;overflow:hidden;transition:transform .15s}
 .big:active{transform:scale(.97)}
 .bi{flex:none;display:grid;place-items:center;border-radius:50%;color:var(--ct);background:color-mix(in srgb,var(--c) 18%,transparent)}
 .ht{display:flex;justify-content:space-between;gap:12px}
@@ -115,11 +115,11 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .ht em{font-style:normal;font-size:14px;font-weight:600;color:var(--ct)}
 .ht b{font-size:28px;font-weight:700;line-height:1.2}
 .ht small{font-size:14px;line-height:1.3;color:var(--mute)}
-.hs{display:flex;gap:28px}
+.hs{display:flex;gap:32px}
 .hs>span{font-size:12px;line-height:1.3;color:var(--mute)}
 .hs b{display:block;font-size:20px;color:var(--ink);line-height:1.2}
 .hs i{font:600 12px var(--fb);color:var(--mute);margin-left:2px}
-.big.hero .go{display:grid;place-items:center;flex:none;height:50px;border-radius:25px;background:var(--c);color:var(--onc);font-weight:600;font-size:17px}
+.big.hero .go{display:grid;place-items:center;flex:none;height:50px;border-radius:25px;background:var(--teal);color:#fff;font-weight:600;font-size:17px}
 @container (max-height:196px){.big.hero .go{height:42px}.ht .bi{width:48px;height:48px}.ht .bi svg{width:32px;height:32px}}
 @container (max-height:172px){.big.hero .hs{display:none}}
 @container (max-height:118px){.big.hero small{display:none}}
@@ -132,8 +132,9 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .hr .bi{width:40px;height:40px}.hr .bi svg{width:26px;height:26px}
 .hr b{font-size:17px;font-weight:500}
 .hr .ld{margin-left:auto;font-size:14px;color:var(--mute)}
-@media(max-height:700px){.bigs{gap:10px}.hr{height:48px}.hr .bi{width:34px;height:34px}.hr .bi svg{width:22px;height:22px}.hr+.hr::before{left:62px}.big.hero{padding:14px}}
-.pcard{flex:1.1 1 0;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:26px;padding:12px 14px 10px;container-type:size}
+@media(max-height:600px){.big.hero{flex-basis:160px!important}}
+@media(max-height:700px){.big.hero{flex-basis:204px}.bigs{gap:10px}.hr{height:48px}.hr .bi{width:34px;height:34px}.hr .bi svg{width:22px;height:22px}.hr+.hr::before{left:62px}.big.hero{padding:14px}}
+.pcard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:26px;padding:12px 14px 10px;container-type:size}
 .pcard h3{margin:0;font:700 20px/1.1 var(--fh);display:flex;justify-content:space-between;gap:8px}
 .pcard h3 small{font:500 14px var(--fb);color:var(--mute);align-self:center;white-space:nowrap}
 .pcard .pc-ch{flex:1;min-height:0;position:relative;margin:4px 0;display:flex}
@@ -161,17 +162,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .est{fill:none;stroke-width:2;stroke-dasharray:4 4;stroke-linejoin:round;opacity:.75;animation:fade .6s ease both}
 .pl0{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw .9s ease both}
 /* ---------- session: one exercise at a time ---------- */
-.strip{display:flex;gap:5px;width:100%;padding:12px 0 10px;margin:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
-/* the progress bars run edge to edge and scroll away with the title, so nothing sits on top of the exercise */
-.strip{position:relative;width:auto;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw)}
-#sess .strip{width:calc(100% + 2*max(16px,4vw))}
 #notice{scroll-margin-top:calc(var(--st) + 40px)}
-.strip i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background-color .3s,transform .3s}
-.strip i.part{background:color-mix(in srgb,var(--dc) 55%,var(--line))}
-.strip i.done{background:var(--dc)}
-.strip i.cur{background:var(--ink);transform:scaleY(1.5)}
-.strip:active i{transform:scaleY(1.9)}
-.strip i.pop{animation:pop .45s ease}
 .pager{overflow:hidden;overflow:clip;/* clip: nothing (a focus, a tap) can nudge the row of cards sideways */margin-inline:calc(-1*max(16px,4vw));touch-action:pan-y;transition:height .32s cubic-bezier(.3,.8,.25,1)}
 .pager .cards{display:flex;align-items:flex-start;gap:0;will-change:transform;transition:transform .34s cubic-bezier(.3,.8,.25,1)}
 .pager .cards.drag{transition:none}
@@ -183,12 +174,16 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .xn{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .xn small{flex:none;font-size:16px;font-weight:600;letter-spacing:0;color:var(--mute);white-space:nowrap}
 .card .last{margin:0 0 10px}
-/* what to do today: a plain line, no box */
+/* what to do today, at the end of the line under the name */
+.adv{font-weight:600;white-space:nowrap;color:var(--teal)}.adv.up{color:var(--good)}.adv.stall{color:var(--hot)}
+.xn+.last{font-size:16px;line-height:1.4}
+.card .cf[hidden]{display:none}
 .card .aim{margin:0 0 12px;padding:0;border:0;background:none}
 .card .aim.stall b{color:var(--hot)}
 .eqw{border-radius:26px;padding:12px;margin:0 0 12px;background:var(--card)}
 .bbh{display:grid;justify-items:center;gap:0}
 .bbh .tot{font:700 40px/1 var(--fh);color:var(--ink);border:0;background:none;padding:2px 4px;min-height:44px;transition:transform .12s}
+.tot i{font:600 20px var(--fb);color:var(--mute);margin-left:3px}
 .bbh .tot:active{transform:scale(.94)}
 .bbh span{font-size:14px;color:var(--mute);line-height:1.3;min-height:1.3em}
 .plwrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.25,1)}
@@ -225,24 +220,34 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .dbi{flex:none;width:64px;scroll-snap-align:center;display:grid;justify-items:center;gap:2px;border:2px solid transparent;border-radius:12px;background:none;padding:6px 0;color:var(--mute);transition:color .2s,border-color .2s,transform .2s}
 .dbi svg{width:56px;height:34px}
 .dbi span{font:700 16px var(--fh)}
-.dbi.on{color:var(--ink);border-color:var(--ink);transform:scale(1.08)}
-/* all the sets share one card */
+.dbi.on{color:var(--ink);background:var(--fill);transform:scale(1.08)}
+/* all the sets share one card: finished ones ticked, the one in hand with its − and +, the rest waiting in grey */
 .sets{background:var(--card);border-radius:26px;overflow:hidden}
-.sets .set{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 50px;padding:4px 12px 4px 14px;border-bottom:1px solid var(--line)}
-.sets .set:last-child{border-bottom:0}
-.sets .set.cmp{min-height:56px}
-/* a ticked set shrinks a little */
-.sets .set.cmp.done{min-height:44px;padding-block:1px;transition:min-height .25s}
-.sets .set.cmp.done .sv{min-height:36px}
-.sets .set.cmp.done .sv b{font-size:20px}
-.sets .set.cmp.done .tick{height:36px}
-.sets .set.foc{padding-block:10px}
-.sv{display:flex;align-items:baseline;justify-content:center;gap:4px;border:0;background:none;padding:0;min-height:44px;align-items:center;color:var(--mute);font-size:14px}
-.sv b{font:700 20px var(--fh);color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block}
-.set.done .sv b{color:var(--ink)}
-.sets .step{height:50px}
+.sets .set{position:relative;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr);gap:8px;padding:0 16px}
+.sets .set+.set::before{content:'';position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
+.sets .n{font-size:16px;font-weight:400;color:var(--mute);white-space:nowrap}
+.sets .set.done .n,.sets .set.foc .n{color:var(--ink)}
+.sets .set.foc .n{font-weight:600;align-self:start;line-height:46px}
+.sets .set.cmp{grid-template-columns:minmax(0,1fr);min-height:50px}
+.sets .set.cmp.done{grid-template-columns:minmax(0,1fr) 30px}
+.sets .set.foc{padding-block:12px 8px}
+.sets .set.foc.done{grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr) 30px}
+.sets:not(.mx) .set:not(.done) .tick{display:none}
+.sv{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:none;padding:0;min-height:50px;text-align:left;color:var(--mute);font-size:16px}
+.sv b{font:400 16px var(--fh);font-variant-numeric:tabular-nums;display:inline-block}
+.wr2{font-size:16px;font-weight:400}
+.set.done .sv,.set.done .sv b{color:var(--ink)}
+.sw{display:grid;gap:2px;justify-items:stretch}.sw small{font-size:12px;text-align:center;color:var(--mute)}
+.sets .step{height:46px}
 .sets .step input{font-size:20px}
-.sets .tick{height:50px}
+.sets .tick{height:46px}
+.sets.mx .sv{justify-content:center;gap:4px}.sets.mx .n{line-height:1.5!important;align-self:center!important}
+/* the menu behind "..." */
+.sbody .rows{margin-bottom:12px}
+.mrow{display:block;width:calc(100% - 16px);min-height:50px;margin-left:16px;padding:0 16px 0 0;border:0;background:none;text-align:left;font-size:17px;color:var(--teal)}
+.mrow+.mrow{border-top:1px solid var(--line)}
+.mrow:active,.mrow.press{transform:none!important;opacity:.5}
+.abt{padding:4px 16px 0}.abt h4{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--mute)}.abt p{margin:0;font-size:16px;line-height:1.4}
 /* what you can do to the exercise: a row of equal buttons */
 .card .cf{display:flex;flex-wrap:nowrap;gap:8px;margin:12px 0 0}
 .card .cf:empty{display:none}
@@ -251,31 +256,24 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .nxt b{color:var(--ink);font-weight:600}
 .nxt:active{opacity:.6}
 /* the list of every exercise in the session */
-.xlist{padding:4px 0 8px}
+.xlist{padding:12px 0 8px}
 #xrows{background:var(--card);border-radius:26px;overflow:hidden}
 #xrows>.sub{margin:0;padding:16px}
 .xr{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 14px;transition:background-color .2s}
 .xr:last-child{border-bottom:0}
 .xr:active,.xr.press{transform:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.xr .no{background:var(--mc);color:var(--onc)}
+.xr .no{background:color-mix(in srgb,var(--mc) var(--tint),transparent);color:var(--ct);font-size:16px}
 .xr .no svg{width:18px;height:18px}
-.xr .xt{flex:1;font:700 20px/1.1 var(--fh)}
-.xr.cur .xt{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-/* the exercise in progress: outlined in its muscle colour */
-.xr.now{box-shadow:inset 0 0 0 2.5px var(--mc);border-radius:26px}
-.xr.now .xt{text-decoration:none}
-/* a finished exercise: the row fills with its muscle colour and says Done */
-.xr.done{background:color-mix(in srgb,var(--mc) 14%,transparent)}
-.xr.done .xt{opacity:.85}
-.xr.done .chev{display:none}
-.xr .dn{display:none;font:700 12px/1 var(--fb);background:var(--mc);color:var(--onc);padding:5px 8px;border-radius:999px}
-.xr.done .dn{display:inline-block}
+.xr .xt{flex:1;font-size:17px;font-weight:500;line-height:1.25}
+.xr .xt small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.xr.now .xt small{color:var(--ct)}
+.xr.done .no{background:light-dark(#34c759,#30d158);color:#fff}
 /* picker */
 .ps{min-height:46px;width:100%;padding:0 12px;margin-bottom:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
 .chips button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;transition:background-color .2s,color .2s}
-.chips button.on{background:var(--mc,var(--teal));border-color:var(--mc,var(--teal));color:var(--mon,var(--onc))}
-.pk h4{margin:14px 0 4px;font:700 20px var(--fh);color:var(--mc)}
+.chips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pk h4{margin:14px 0 4px;font:700 20px var(--fh)}
 .pi{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:4px 2px}
 .pi span{flex:1}
 .pi small{display:block;color:var(--mute);font-size:14px}
@@ -284,4 +282,4 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .cust{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 .cust input,.cust select{min-height:44px;padding:0 10px;width:100%}
 /* the smallest phones: thinner − and + so a weight like 67.5 still fits */
-@media(max-width:360px){.sets .set{gap:4px;padding-inline:10px 8px;grid-template-columns:16px minmax(0,1.15fr) minmax(0,1fr) 44px}.sets .step button{width:26px}.sets .step input{font-size:16px}}
+@media(max-width:360px){.sets .set.foc{gap:6px;padding-inline:12px;grid-template-columns:40px minmax(0,1.15fr) minmax(0,1fr)}.sets .step button{width:26px}.sets .step input{font-size:16px}}
