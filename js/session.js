@@ -88,7 +88,7 @@ function tickRest(){
   st.textContent=draft.start&&draft.date===today()?`Started ${new Date(draft.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, ${Math.round((Date.now()-draft.start)/60000)} min in.`:'';
   const el=draft.lastTick?Math.floor((Date.now()-draft.lastTick)/1000):-1;
   $('#goR').textContent=el<0||el>1200?'':el>=((draft.lastEx&&info(draft.lastEx).rest)||120)?`Rested, ${mmss(el)}`:`Rest ${mmss(el)} of ${mmss((draft.lastEx&&info(draft.lastEx).rest)||120)}`;
-  if(el<0||el>1200){$('#bar').style.setProperty('--rp',0);$('#rest').textContent='0:00';$('#restT').textContent='Tick a set to start rest';$('#bar').classList.remove('ready');return}
+  if(el<0||el>1200){$('#bar').style.setProperty('--rp',0);$('#rest').textContent='0:00';$('#restT').textContent='rest';$('#bar').classList.remove('ready');return}
   const tgt=(draft.lastEx&&info(draft.lastEx).rest)||120;
   $('#rest').textContent=mmss(el);$('#restT').textContent=el>=tgt?'Rested. Next set.':`of ${mmss(tgt)} rest`;$('#bar').classList.toggle('ready',el>=tgt);$('#bar').style.setProperty('--rp',Math.min(1,el/tgt));
 }

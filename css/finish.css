@@ -34,7 +34,9 @@
 .goset b{font-weight:600;font-size:17px;line-height:1.25}.goset small{font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}.goset small:empty{display:none}
 .goset:active,.goset.press{transform:scale(.97)}
 .mo{flex:none;width:56px;height:56px;border:0;border-radius:50%;padding:0;display:grid;place-items:center}
-.bar .rf{position:absolute;left:24px;top:0;height:3px;width:calc(var(--rp,0)*(100% - 48px));border-radius:0 0 3px 3px;background:var(--ct);transition:width 1s linear}
+/* how far through the rest you are: a thin track under the time, inside the bar */
+.rf{grid-column:1/-1;height:4px;border-radius:2px;overflow:hidden;background:var(--line)}
+.rf::after{content:'';display:block;height:100%;width:calc(var(--rp,0)*100%);border-radius:2px;background:light-dark(#34c759,#30d158);transition:width 1s linear}
 /* header: no bar, the title sits straight on the page and scrolls away with it. In a session: back, a small centred title with where you are
    under it (tap for the list), time in a capsule. */
 .topin{min-height:52px}
