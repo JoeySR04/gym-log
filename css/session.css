@@ -98,9 +98,9 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .sum .btn{margin-top:12px;background:var(--bg);color:var(--ink);border:0}
 .bar{position:fixed;left:0;right:0;bottom:var(--navv,0px);z-index:6;transform:translateY(calc(100% + var(--navv,0px) + 10px));transition:transform .4s cubic-bezier(.3,.8,.25,1),bottom .4s cubic-bezier(.3,.8,.25,1),background .4s;background:var(--band);color:var(--bi);padding:10px max(16px,4vw) calc(10px + var(--sbb,var(--sb)));display:flex;align-items:center;gap:12px}
 .bar.show{transform:none}
-.rest{display:flex;align-items:baseline;gap:4px 8px;flex:1;flex-wrap:wrap;cursor:pointer}
-body.inlist .rest span::after{content:'';display:inline-block;width:7px;height:7px;margin-left:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-1px) rotate(45deg);opacity:.8}
-body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
+.rest{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:2px 8px;flex:1;cursor:pointer}
+.rest span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';display:inline-block;width:7px;height:7px;margin-left:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-1px) rotate(45deg);opacity:.8}
 .rest b{font-size:28px}
 .bar.ready .rest b{animation:pop .5s ease}
 .rest span{font-size:14px;color:var(--mute)}
@@ -244,7 +244,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .sets.mx .sv{justify-content:center;gap:4px}.sets.mx .n{line-height:1.5!important;align-self:center!important}
 /* the menu behind "..." */
 .sbody .rows{margin-bottom:12px}
-.mrow{display:block;width:calc(100% - 16px);min-height:50px;margin-left:16px;padding:0 16px 0 0;border:0;background:none;text-align:left;font-size:17px;color:var(--teal)}
+.mrow{display:block;width:calc(100% - 32px);min-height:50px;margin:0 16px;padding:0;border:0;background:none;text-align:left;font-size:17px;color:var(--teal)}
 .mrow+.mrow{border-top:1px solid var(--line)}
 .mrow:active,.mrow.press{transform:none!important;opacity:.5}
 .abt{padding:4px 16px 0}.abt h4{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--mute)}.abt p{margin:0;font-size:16px;line-height:1.4}
@@ -259,8 +259,8 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .xlist{padding:12px 0 8px}
 #xrows{background:var(--card);border-radius:26px;overflow:hidden}
 #xrows>.sub{margin:0;padding:16px}
-.xr{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 14px;transition:background-color .2s}
-.xr:last-child{border-bottom:0}
+.xr{width:100%;display:flex;align-items:center;gap:12px;position:relative;min-height:60px;border:0;background:none;text-align:left;padding:6px 16px;transition:background-color .2s}
+.xr+.xr::before{content:'';position:absolute;top:0;left:60px;right:16px;height:1px;background:var(--line)}
 .xr:active,.xr.press{transform:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .xr .no{background:color-mix(in srgb,var(--mc) var(--tint),transparent);color:var(--ct);font-size:16px}
 .xr .no svg{width:18px;height:18px}
