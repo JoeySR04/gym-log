@@ -9,7 +9,7 @@ A phone app for logging gym sessions. Plain HTML, CSS and JavaScript: no build s
 | `css/session.css` | Home cards and the workout screen |
 | `css/progress-calendar.css` | The Progression and Calendar screens |
 | `css/plan-settings.css` | The Plan and Settings screens |
-| `css/finish.css` | The surface finish: grain, light-to-deep colour and shadows. Loaded last so it sits on top of the rest |
+| `css/finish.css` | The design rules (text sizes, corners, flat colour) and the floating footer. Loaded last so it sits on top of the rest |
 | `js/exercises.js` | The exercise library and your original plan |
 | `js/state.js` | Small helper functions, plus everything loaded from the phone when the app opens |
 | `js/training.js` | The training rules: progress, session length, monthly swaps, max tests and setting up a session |

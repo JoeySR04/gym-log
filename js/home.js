@@ -2,8 +2,7 @@
 const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
   requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).backgroundColor;if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
-  /* outside a session: the tab's icon on the far right */
-  if(!ins){const t=$('#tIc'),sv=$('#tabs button[data-v="'+view+'"] svg');t.innerHTML=sv?sv.outerHTML:''}tickRest()}
+  tickRest()}
 /* main lifts of a day: the ones with the longest rest (compounds), abs left out, at most three */
 function primaries(dayId){const d=dayOf(dayId);return d.ex.map((e,i)=>({e,i})).filter(o=>info(o.e.id).m!=='abs').sort((p,q)=>q.e.rest-p.e.rest||p.i-q.i).slice(0,3).sort((p,q)=>p.i-q.i).map(o=>o.e.id)}
 function renderHome(){
@@ -48,9 +47,13 @@ function liftView(){
   const html=`<h3>Lift Progression<small>last 4 weeks</small></h3><div class="pc-ch">${ser.some(x=>x.pts.length)?'<svg role="img" aria-label="Change in top weight over the last four weeks"></svg>':'<p class="none">None of these lifts logged in the last 4 weeks yet. They’ll chart here.</p>'}</div>
 <div class="lg">${ser.map(x=>`<span style="--lc:${LC[x.i]}"><i></i>${esc(SHORT[x.id]||info(x.id).name)}</span>`).join('')}</div>`;
   const draw=(W,H)=>{
-    const vals=ser.flatMap(x=>x.pts.map(p=>p[1]));let y0=Math.min(-.04,...vals),y1=Math.max(.04,...vals);const pd=(y1-y0)*.15;y0-=pd;y1+=pd;
-    const m={l:6,r:6,t:6,b:6},X=v=>m.l+(v-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
-    return`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>`+ser.map(x=>plot(x.pts.map(p=>[X(p[0]),Y(p[1])]),LC[x.i])).join('')};
+    /* scale: round percentage steps up the side (0% = where each lift started), first and last day along the bottom */
+    const vals=ser.flatMap(x=>x.pts.map(p=>p[1])),lo=Math.min(0,...vals),hi=Math.max(.05,...vals),rows=H>110?4:3;
+    const st=[.05,.1,.2,.25,.5,1,2,5].find(q=>Math.ceil(hi/q-1e-9)-Math.floor(lo/q+1e-9)<=rows)||10,a=Math.floor(lo/st+1e-9),b=Math.ceil(hi/st-1e-9),y0=a*st,y1=b*st;
+    const dates=H>76,m={l:46,r:8,t:8,b:dates?20:8},X=v=>m.l+(v-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+    let g='';for(let k=a;k<=b;k++)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(k*st)}" y2="${Y(k*st)}" class="gl2${k?'':' zero'}"/><text x="${m.l-7}" y="${Y(k*st)+4}" text-anchor="end">${k>0?'+':k<0?'−':''}${Math.round(Math.abs(k)*st*100)}%</text>`;
+    if(dates)g+=`<text x="${m.l}" y="${H-3}">4 weeks ago</text><text x="${W-m.r}" y="${H-3}" text-anchor="end">Today</text>`;
+    return g+ser.map(x=>plot(x.pts.map(p=>[X(p[0]),Y(p[1])]),LC[x.i])).join('')};
   return{html,draw}}
 /* a line with a dot per session, the latest one filled */
 function plot(P,col){if(!P.length)return'';

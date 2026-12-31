@@ -1,30 +1,31 @@
 /* The Plan and Settings screens. */
 /* plan */
 #planSeg{margin:16px 0 14px}
-/* one card of rows, each faintly in its muscle colour: same look as the Progress table */
-#plist{background:var(--card);border-radius:18px;overflow:hidden}
-.pc{border-top:1px solid var(--line);transition:background-color .3s;background:light-dark(color-mix(in srgb,var(--mc) 13%,transparent),color-mix(in srgb,var(--mc) 17%,transparent))}
+/* one card of rows, same look as the Progression table */
+#plist{background:var(--card);border-radius:20px;overflow:hidden}
+.pc{border-top:1px solid var(--line);transition:background-color .3s}
 .pc:first-child{border-top:0}
-.pc.open{background:light-dark(color-mix(in srgb,var(--mc) 24%,transparent),color-mix(in srgb,var(--mc) 28%,transparent))}
+.pc.open{background:color-mix(in srgb,var(--mc) 12%,transparent)}
 #plist>.sub{margin:0;padding:16px}
+.pc.open .chev{transform:rotate(90deg)}
 .pc.new{animation:up .3s ease both}
 .pc>button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:7px 16px;min-height:54px}
 .pc .pn{flex:1}
 .pc .pn b{display:block;font-weight:600;font-size:16px;line-height:1.15}
-.pc .pn small{display:block;color:var(--mute);font-weight:500;font-size:12.5px}
-.pc .amt{flex:none;font:700 19px var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .pn small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.pc .amt{flex:none;font:700 20px var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pc .no{width:28px;height:28px;font-size:16px}
 .mtag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--mc) 16%,transparent);color:var(--mc);margin-right:6px}
 .pc .gl{display:grid}
 .pc.open .gl{grid-template-rows:1fr}
 .pbody{padding:2px 16px 14px}
 .pnum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.pnum label{font-size:12.5px;color:var(--mute);display:grid;gap:2px;line-height:1.2}
+.pnum label{font-size:12px;color:var(--mute);display:grid;gap:2px;line-height:1.2}
 .pnum input{min-height:44px;width:100%;text-align:center;padding:0 2px}
-.ptip{display:grid;gap:2px;margin-top:8px;font-size:13px;color:var(--mute)}
+.ptip{display:grid;gap:2px;margin-top:8px;font-size:14px;color:var(--mute)}
 .ptip input{min-height:42px;padding:0 10px;width:100%}
 .pact{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.pact button{min-height:42px;min-width:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font-weight:600}
+.pact button{min-height:42px;min-width:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-weight:600}
 .pact .rm{margin-left:auto;color:var(--hot)}
 .data{padding-top:12px}
 .data .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
