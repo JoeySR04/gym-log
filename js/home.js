@@ -1,7 +1,7 @@
 /* The header, the Home screen cards and their charts. */
 const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
-  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).backgroundColor;if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');setTitle($('#title'),ins?dayOf(draft.day).short:(TITLES[view]||'Gym log'));$('#hIcon').innerHTML=ICON[hd]||'';
+  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).backgroundColor;if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');setTitle($('#title'),ins?dayOf(draft.day).short:(TITLES[view]||'Gym log'));
   tickRest()}
 /* main lifts of a day: the ones with the longest rest (compounds), abs left out, at most three */
 function primaries(dayId){const d=dayOf(dayId);return d.ex.map((e,i)=>({e,i})).filter(o=>info(o.e.id).m!=='abs').sort((p,q)=>q.e.rest-p.e.rest||p.i-q.i).slice(0,3).sort((p,q)=>p.i-q.i).map(o=>o.e.id)}
@@ -12,9 +12,9 @@ function renderHome(){
   renderSummary();const nd=nextDay(),n0=doneCount(),top=n0?draft.day:nd,k=Math.max(0,plan.days.findIndex(d=>d.id===top));
   /* rotate so the day that's up next (or in progress) is always the big card */
   const ds=[...plan.days.slice(k),...plan.days.slice(0,k)],d=ds[0],last=sessions.find(s=>s.day===d.id),a=adjust({...d,ex:dayEx(d)}),going=n0&&d.id===draft.day,mo=!n0&&maxOffer(d.id);
-  const tag=going?`In progress · ${n0} set${n0>1?'s':''}`:d.id===nd?mo?`Next up · ${esc(mo.name)} max due`:'Next in your rotation':'';
-  $('#bigs').innerHTML=`<button class="big hero" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:0">${tag?`<em>${tag}</em>`:''}<span class="bi">${ICON[d.id]||ICON.def}</span><b>${esc(d.short)}</b><small>${esc(d.name)}</small><span class="bm">${d.ex.length} exercises · about ${a.mins} min</span><span class="bm ld">${last?`Last done ${esc(dshort(last.date))}`:'Not done yet'}</span><span class="go">${going?'Back to':'Start'} ${esc(d.short)}</span></button>
-<div class="smalls">${ds.slice(1).map((x,i)=>{const l=sessions.find(s=>s.day===x.id);return`<button class="big sm" data-pick="${esc(x.id)}" style="--c:${COL[x.id]||'var(--teal)'};--i:${i+1}"><span class="bi">${ICON[x.id]||ICON.def}</span><b>${esc(x.short)}</b><span class="bm">${l?`Last done ${esc(dshort(l.date))}`:'Not done yet'}</span></button>`}).join('')}</div>
+  const tag=going?`In progress · ${n0} set${n0>1?'s':''}`:d.id===nd?mo?`Next up · ${esc(mo.name)} max due`:'Next workout':'';
+  $('#bigs').innerHTML=`<button class="big hero" data-pick="${esc(d.id)}" style="--c:${COL[d.id]||'var(--teal)'};--i:0"><span class="ht"><span>${tag?`<em>${tag}</em>`:''}<b>${esc(d.short)}</b><small>${esc(d.name)}</small></span><span class="bi">${ICON[d.id]||ICON.def}</span></span><span class="hs"><span><b class="num">${d.ex.length}</b>exercises</span><span><b class="num">${a.mins}<i>min</i></b>estimated</span><span><b class="num">${last?esc(dshort(last.date)):'–'}</b>${last?'last done':'not done yet'}</span></span><span class="go">${going?'Back to':'Start'} ${esc(d.short)}</span></button>
+<div class="smalls">${ds.slice(1).map((x,i)=>{const l=sessions.find(s=>s.day===x.id);return`<button class="hr" data-pick="${esc(x.id)}" style="--c:${COL[x.id]||'var(--teal)'}"><span class="bi">${ICON[x.id]||ICON.def}</span><b>${esc(x.short)}</b><span class="ld">${l?`Last done ${esc(dshort(l.date))}`:'Not done yet'}</span><i class="chev" aria-hidden="true"></i></button>`}).join('')}</div>
 <div class="pcard" id="pcard"></div>`;
   homeChart();
 }
@@ -43,7 +43,8 @@ function homeChart(){
   const draw=()=>views.forEach((v,i)=>{const sv=pgs[i].querySelector('svg');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H||(sv._w===W&&sv._h===H))return;sv._w=W;sv._h=H;sv.innerHTML=v.draw(W,H)});
   draw();if(homeRO)homeRO.disconnect();homeRO=new ResizeObserver(draw);homeRO.observe(vp);
 }
-const hcol=m=>`color-mix(in srgb,${mcol(m)} 85%,#000)`;
+/* the darker shade of a colour, readable as a thin line or small text on white */
+const hcol=m=>mcol(m).replace(')','-l)');
 function liftView(){
   const ids=HOMELIFTS,D=28,t1=dnum(today()),t0=t1-D+1,LC=ids.map(id=>hcol(info(id).m));
   const ser=ids.map((id,i)=>{const h=hist(id).filter(p=>ago(p.date)<D),b=h.length&&h[0].top;return{id,i,pts:b>0?h.map(p=>[dnum(p.date),(p.top-b)/b]):[]}});
@@ -53,8 +54,8 @@ function liftView(){
     /* scale: round percentage steps up the side (0% = where each lift started), first and last day along the bottom */
     const vals=ser.flatMap(x=>x.pts.map(p=>p[1])),lo=Math.min(0,...vals),hi=Math.max(.05,...vals),rows=H>110?4:3;
     const st=[.05,.1,.2,.25,.5,1,2,5].find(q=>Math.ceil(hi/q-1e-9)-Math.floor(lo/q+1e-9)<=rows)||10,a=Math.floor(lo/st+1e-9),b=Math.ceil(hi/st-1e-9),y0=a*st,y1=b*st;
-    const dates=H>76,m={l:46,r:8,t:8,b:dates?20:8},X=v=>m.l+(v-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
-    let g='';for(let k=a;k<=b;k++)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(k*st)}" y2="${Y(k*st)}" class="gl2${k?'':' zero'}"/><text x="${m.l-7}" y="${Y(k*st)+4}" text-anchor="end">${k>0?'+':k<0?'−':''}${Math.round(Math.abs(k)*st*100)}%</text>`;
+    const dates=H>76,m={l:6,r:46,t:8,b:dates?24:8},X=v=>m.l+(v-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+    let g='';for(let k=a;k<=b;k++)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(k*st)}" y2="${Y(k*st)}" class="gl2${k?'':' zero'}"/><text x="${W-m.r+10}" y="${Y(k*st)+4}">${k>0?'+':k<0?'−':''}${Math.round(Math.abs(k)*st*100)}%</text>`;
     if(dates)g+=`<text x="${m.l}" y="${H-3}">4 weeks ago</text><text x="${W-m.r}" y="${H-3}" text-anchor="end">Today</text>`;
     return g+ser.map(x=>plot(x.pts.map(p=>[X(p[0]),Y(p[1])]),LC[x.i])).join('')};
   return{html,draw}}
@@ -71,8 +72,8 @@ function maxView(id){
     const all=[...T,...E],vs=all.map(p=>p.top),xs=all.map(p=>dnum(p.date)),x0=Math.min(...xs),x1=Math.max(dnum(today()),x0+1);
     let lo=Math.min(...vs),hi=Math.max(...vs);const rows=H>110?4:3,mid=(lo+hi)/2;if(hi-lo<8){lo=mid-4;hi=mid+4}
     const st=[2.5,5,10,20,25,50,100].find(q=>Math.ceil(hi/q)-Math.floor(lo/q)<=rows)||200,y0=Math.floor(lo/st)*st,y1=Math.ceil(hi/st)*st;
-    const dates=H>76,m={l:46,r:8,t:8,b:dates?20:8},X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b),pt=a=>a.map(p=>[X(dnum(p.date)),Y(p.top)]);
-    let g='';for(let v=y0;v<=y1+.01;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl2"/><text x="${m.l-7}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}${v+st>y1+.01?' kg':''}</text>`;
+    const dates=H>76,m={l:6,r:46,t:8,b:dates?24:8},X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b),pt=a=>a.map(p=>[X(dnum(p.date)),Y(p.top)]);
+    let g='';for(let v=y0;v<=y1+.01;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl2"/><text x="${W-m.r+10}" y="${Y(v)+4}">${fmt(v)}${v+st>y1+.01?' kg':''}</text>`;
     if(dates)g+=`<text x="${m.l}" y="${H-3}">${esc(dshort(all.reduce((a,b)=>a.date<b.date?a:b).date))}</text><text x="${W-m.r}" y="${H-3}" text-anchor="end">Today</text>`;
     const e=pt(E);if(e.length>1)g+=`<path d="${e.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" class="est" stroke="${col}"/>`;
     g+=e.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--card)" stroke="${col}" stroke-width="1.6"/>`).join('');

@@ -3,7 +3,7 @@
 {let el=null,y0=0,x0=0,dir=0;const M=$('main');
  /* every page: if it all fits on screen, a vertical drag stretches it and it springs back to the same place; pages taller than the screen scroll normally */
  const fits=()=>document.documentElement.scrollHeight<=innerHeight+1;
- const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):view==='calendar'?$('#v-calendar'):view==='muscles'&&progFit()?$('#v-muscles'):fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
+ const target=()=>document.body.classList.contains('onhome')&&view==='session'?$('#home'):fits()?(view==='session'?$('#sess'):$('#v-'+view)):null;
  const band=d=>{const H=innerHeight,c=.55;return Math.sign(d)*(1-1/(Math.abs(d)*c/H+1))*H};
  M.addEventListener('touchstart',e=>{el=null;dir=0;if(e.touches.length!==1||$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild)return;const t=target();if(!t)return;el=t;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
  M.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
@@ -14,11 +14,11 @@
  /* the same stretch for a mouse wheel / trackpad, and for dragging with a mouse */
  const busy=()=>$('#modalRoot').firstElementChild||$('#sheetRoot').firstElementChild;
  let wa=0,wt=null,wel=null;
- M.addEventListener('wheel',e=>{if(busy()||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const t=view==='calendar'?$('#v-calendar'):target();if(!t)return;e.preventDefault();wel=t;wa=Math.max(-innerHeight,Math.min(innerHeight,wa-e.deltaY));
+ M.addEventListener('wheel',e=>{if(busy()||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const t=target();if(!t)return;e.preventDefault();wel=t;wa=Math.max(-innerHeight,Math.min(innerHeight,wa-e.deltaY));
    t.style.transition='none';t.style.transform=`translateY(${band(wa).toFixed(1)}px)`;clearTimeout(wt);
    wt=setTimeout(()=>{wa=0;wel.style.transition='transform .5s cubic-bezier(.2,.9,.25,1)';wel.style.transform='';const w=wel;setTimeout(()=>{w.style.transition=''},520)},140)},{passive:false});
  let md=null;
- M.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||busy())return;const t=view==='calendar'?$('#v-calendar'):target();if(!t)return;md={t,y:e.clientY,x:e.clientX,on:false}});
+ M.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||busy())return;const t=target();if(!t)return;md={t,y:e.clientY,x:e.clientX,on:false}});
  addEventListener('pointermove',e=>{if(!md)return;const dy=e.clientY-md.y;if(!md.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(e.clientX-md.x))return;md.on=true}
    md.t.style.transition='none';md.t.style.transform=`translateY(${band(dy).toFixed(1)}px)`});
  addEventListener('pointerup',()=>{if(!md)return;const m=md;md=null;if(!m.on)return;

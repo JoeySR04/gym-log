@@ -32,9 +32,10 @@ function redraft(maxId){slide(paneNow,1,()=>{const o=draft;draft=newDraft(o.day,
 const cardOf=id=>$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);
 function setW(id,j,w,p){const x=draft.ex[id],t=x.sets[j];x.auto=false;t.w=fmt(Math.max(0,w));if(p&&p.length)t.p=p;else delete t.p;saveDraft()}
 /* only the bar widget and the weight box change, so nothing else on the page jumps; new plates slide on from the bar ends */
+const rowW=(c,j,w)=>{const b=c.querySelector(`.set[data-j="${j}"] .wr2 b`);if(b)b.textContent=w};
 function updPlates(id,slide){const c=cardOf(id),x=draft.ex[id],e=info(id);if(!c)return;const j=focJ(x),w=c.querySelector('.bbw');
   if(w){const t=document.createElement('div');t.innerHTML=eqHTML(e,x);w.replaceWith(t.firstElementChild)}
-  const inp=c.querySelector('.foc [data-k="w"]');if(inp){inp.value=x.sets[j].w;again(inp,'bump')}
+  const inp=c.querySelector('.foc [data-k="w"]');if(inp){inp.value=x.sets[j].w;again(inp,'bump')}else rowW(c,j,x.sets[j].w)
   if(slide&&!reduced())c.querySelectorAll('.bbsvg .pl[data-last]').forEach(pl=>pl.animate([{transform:`translateX(${pl.dataset.side==='l'?-70:70}px)`,opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.8,.25,1)'}))}
 $('#cards').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;let c=b.closest('.card');const id=c.dataset.id,x=draft.ex[id];if(!x)return;
@@ -86,7 +87,7 @@ $('#cards').addEventListener('click',ev=>{
       const oh=rowHs(c);reorderCards();const nc=rerenderCard(id),nr=nc.querySelector(`.set[data-j="${j}"]`);if(t.d&&nr)again(nr,'pop');flipRows(nc,oh);
       const all=x.sets.every(s=>s.d);
       saveDraft();updBar();renderStrip();
-      if(all&&!was){const i=draft.order.indexOf(id),sg=$('#strip').children[i];if(sg)again(sg,'pop');burst(nc.querySelector('.sets'));try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
+      if(all&&!was){burst(nc.querySelector('.sets'));try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
         /* exercise finished: after the celebration, go back to the list */
         setTimeout(()=>{if(smode==='one'&&document.body.classList.contains('insess')&&draft.order[curI()]===id&&draft.ex[id]&&draft.ex[id].sets.every(s=>s.d))setMode('list')},1100)}
       if(stale||pendingDay)renderNotice();return}
@@ -107,7 +108,7 @@ let rackSave=null;
 function rackPick(r,item){if(!item||r._k===item)return;r._k=item;[...r.children].forEach(b=>b.classList.toggle('on',b===item));
   const id=r.dataset.id,x=draft.ex[id],c=cardOf(id);if(!x||!c)return;const j=focJ(x),k=+item.dataset.k;if(num(x.sets[j].w)===k)return;
   x.auto=false;x.sets[j].w=fmt(k);clearTimeout(rackSave);rackSave=setTimeout(saveDraft,250);
-  const inp=c.querySelector('.foc [data-k="w"]');if(inp)inp.value=x.sets[j].w;const bb=c.querySelector('.dbb');if(bb){bb.querySelector('b').textContent=fmt(k)+' kg';bb.querySelector('svg').outerHTML=RICON[r.dataset.kind](k)}
+  const inp=c.querySelector('.foc [data-k="w"]');if(inp)inp.value=x.sets[j].w;else rowW(c,j,x.sets[j].w);const bb=c.querySelector('.dbb');if(bb){bb.querySelector('b').textContent=fmt(k)+' kg';bb.querySelector('svg').outerHTML=RICON[r.dataset.kind](k)}
   try{navigator.vibrate&&navigator.vibrate(5)}catch(_){}}
 $('#cards').addEventListener('scroll',ev=>{const r=ev.target;if(!r.classList||!r.classList.contains('dbrow'))return;
   const mid=r.scrollLeft+r.clientWidth/2,items=[...r.children],near=items.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-mid)<Math.abs(a.offsetLeft+a.offsetWidth/2-mid)?b:a,items[0]);
@@ -143,7 +144,7 @@ const GLIDE=167;/* ms: how far a flick coasts (same reach as before) */
    if(b===k&&Math.abs(dx)>=14&&Math.abs(dx)>=far*.6)b=(dx<0?k.nextElementSibling:k.previousElementSibling)||k;
    rackTo(r,b)};
  cs.addEventListener('pointerup',up);cs.addEventListener('pointercancel',up);}
-/* strip of bars: tap for the list of every exercise; tap a row to open it full screen */
+/* the line under the title: tap for the list of every exercise; tap a row to open it full screen */
 $('#strip').addEventListener('click',()=>setMode(smode==='one'?'list':'one'));
 $('#xrows').addEventListener('click',e=>{const r=e.target.closest('.xr');if(!r)return;draft.cur=+r.dataset.k;saveDraft();setMode('one')});
 /* swipe left/right between exercises; the next one follows the finger */

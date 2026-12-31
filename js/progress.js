@@ -4,7 +4,7 @@ function renderFigs(){
   const d7=sessions.filter(s=>ago(s.date)<7).length,d28=sessions.filter(s=>ago(s.date)<28).length;
   const ms=sessions.slice(0,10).map(s=>s.mins).filter(m=>m>0),avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
   const stl=allIds().filter(id=>{const h=hist(id);return isStalled(h)&&!learning(id,h)}).length;
-  $('#figs').innerHTML=[[d7,`session${d7===1?'':'s'} in the last week`],[String(Math.round(d28/4*10)/10),'avg/week last month'],[avg??'–','min avg session'],[stl,`stalled lift${stl===1?'':'s'}`]].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  $('#figs').innerHTML=[['Workouts in the last week',d7],['Weekly average',String(Math.round(d28/4*10)/10)],['Average session',avg?`${avg} min`:'–'],['Stalled lifts',stl]].map(([l,v])=>`<div class="kv"><span>${l}</span><b class="num">${v}</b></div>`).join('');
 }
 function renderCalendar(){renderCal();setTimeout(sizeHome)}
 const allIds=()=>[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sessions.flatMap(s=>s.entries.map(e=>e.id))])];
@@ -12,22 +12,24 @@ const allIds=()=>[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sess
 const PERS=[4,12,0],perW=w=>w||1e5,perTxt=w=>w?`last ${w} weeks`:'all time',perHead=w=>w?`Last ${w} weeks`:'All time';
 function groupData(ids){const by={};ids.forEach(id=>{const m=muscleOf(id);(by[m]=by[m]||[]).push(id)});return by}
 function grpInfo(m,list,w=weeks){const ch=list.map(id=>exChange(id,perW(w))).filter(c=>c!==null),avg=ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null;const lr=avg===null&&list.some(id=>learning(id,hist(id)));return{ch,avg,lr,st:lr?['learn','Learning']:cstat(avg),name:m==='other'?'Other':MUS[m][0],col:m==='other'?'var(--teal)':mcol(m)}}
-/* muscle bars run from -20% to +20% over 4 weeks and -40% to +40% over 12; anything past that fills its side, and the number beside it still
-   says how much. All time has no fixed range: the biggest change fills its side and the rest are drawn against it. */
+/* the biggest change fills its bar and the rest are drawn against it, but a full bar is never less than 20% over 4 weeks or 40% over 12,
+   so small changes look small. A drop is a grey bar with a red number. */
 const BARMAX={4:.2,12:.4};let lastIds=[];
+/* the average change over all muscles, for each period */
+const avgs={};
 function renderMuscles(){
   lastIds=allIds();const by=groupData(lastIds),groups=[...MORDER,'other'].filter(m=>by[m]);
-  $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)})),mx=BARMAX[w]||Math.max(.05,...rows.map(r=>Math.abs(r.g.avg||0)));
+  $('#mTrack').innerHTML=PERS.map(w=>{const rows=groups.map(m=>({m,list:by[m],g:grpInfo(m,by[m],w)})),mx=Math.max(BARMAX[w]||.05,...rows.map(r=>Math.abs(r.g.avg||0))),av=rows.map(r=>r.g.avg).filter(v=>v!==null);avgs[w]=av.length?av.reduce((a,b)=>a+b,0)/av.length:null;
     return`<div class="mpg">${rows.map(({m,list,g})=>{const v=g.avg,n=list.filter(id=>hist(id).filter(p=>ago(p.date)<perW(w)*7).length).length;
-      return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}</span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.min(1,Math.abs(v)/mx)*50).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${g.lr?'Learning':n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
+      return`<button class="mr" data-g="${m}" style="--c:${g.col}"><span class="mn">${g.name}</span><span class="mb">${v!==null&&Math.abs(v)>=.0005?`<i class="${v>0?'pos':'neg'}" style="--w:${(Math.min(1,Math.abs(v)/mx)*100).toFixed(1)}%"></i>`:''}</span>${v===null?`<span class="mv na">${g.lr?'Learning':n?'1 session':'No data'}</span>`:`<span class="mv ${v>.0005?'up':v<-.0005?'down':''}">${pct(v)}</span>`}</button>`}).join('')}</div>`}).join('');
   renderMax();renderFigs();setPer(false);setTimeout(sizeHome);
 }
 /* true one-rep maxes: tested weight on the right, the estimate and the next test date under the name */
 const maxWhen=id=>{const d=maxDue(id);return d>today()?`${maxHist(id).length?'next':'first'} test from ${dshort(d)}`:maxReady(id)?`test due${maxDay(id)?` on ${maxDay(id).short} day`:''}`:`test due after ${2-hist(id).length} more normal session${hist(id).length===1?'':'s'}`};
 const maxChg=h=>h.length<2?null:h[h.length-1].top-h[h.length-2].top,kgChg=c=>(c>0?'+':c<0?'−':'')+fmt(Math.abs(c))+' kg',cap=t=>t[0].toUpperCase()+t.slice(1);
 const MXS={squat:'Squat',bbbench:'Bench',deadlift:'Deadlift'};
-function renderMax(){$('#mxRows').innerHTML=MAXL.map(l=>{const h=maxHist(l.id),L=h[h.length-1],c=maxChg(h),est=estMax(l.id),d=maxDue(l.id);
-  return`<button class="mxk" data-mx="${l.id}" style="--c:${mcol(muscleOf(l.id))}"><span>${MXS[l.id]} max</span><b class="num">${L?`${esc(fmt(L.top))}<i>kg</i>`:'–'}</b>${L?c===null?`<small>Tested ${esc(dshort(L.date))}</small>`:`<small class="${c>0?'up':c<0?'down':''}">${c?kgChg(c):'No change'}</small>`:`<small>${est?`Estimate ${Math.round(est)} kg`:'Not tested'}</small>`}${L&&est>L.top+.5?`<small>Now about ${Math.round(est)} kg</small>`:`<small>${d>today()?`${L?'Next':'First'} test ${esc(dshort(d))}`:maxReady(l.id)?'Test due':'Needs practice'}</small>`}</button>`}).join('')}
+function renderMax(){$('#mxRows').innerHTML=MAXL.map(l=>{const h=maxHist(l.id),L=h[h.length-1],c=maxChg(h),est=estMax(l.id),d=maxDue(l.id),due=d>today()?`${L?'Next':'First'} test ${esc(dshort(d))}`:maxReady(l.id)?'Test due':'Needs practice first';
+  return`<button class="hr" data-mx="${l.id}" style="--c:${mcol(muscleOf(l.id))}"><i class="dot"></i><span class="wt"><b>${MXS[l.id]}</b><small>${due}${L&&c?`, <span class="${c>0?'up':'down'}">${kgChg(c)}</span>`:''}</small></span><span class="ld${L?' val':''}">${L?`${esc(fmt(L.top))} kg`:est?`About ${Math.round(est)} kg`:'Not tested'}</span><i class="chev" aria-hidden="true"></i></button>`}).join('')}
 function openMax(id){const l=maxOf(id),h=maxHist(id),L=h[h.length-1],c=maxChg(h),est=estMax(id),o=takeover(),col=mcol(muscleOf(id)),w=maxWhen(id);o.box.style.setProperty('--c',col);$('#dT').textContent=l.name+' max';
   o.pg.innerHTML=`<div class="mini" style="--c:${col}"><div><b class="num">${L?esc(fmt(L.top))+' kg':'–'}</b><span>tested max</span></div><div><b class="num">${L&&!(est>L.top+.5)?esc(dshort(maxDue(id))):est?Math.round(est)+' kg':'–'}</b><span>${L&&!(est>L.top+.5)?'next test':'estimate'}</span></div><div><b class="num">${c===null?'–':kgChg(c)}</b><span>since last test</span></div></div>
 <div class="chart" style="--c:${col}"><svg role="img" aria-label="Tested max over time"></svg></div><p class="sub">${cap(w)}. The app offers it when you open that session, and it stays due until you’ve done it. Estimates come from your normal sets, so a tested max always replaces a lower one.</p>
@@ -36,8 +38,7 @@ function openMax(id){const l=maxOf(id),h=maxHist(id),L=h[h.length-1],c=maxChg(h)
 $('#v-muscles').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;const p=$('#'+b.dataset.info),on=!p.classList.contains('open');p.classList.toggle('open',on);p.inert=!on;setTimeout(sizeHome,320);b.setAttribute('aria-expanded',on)});
 $('#mxRows').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(b)openMax(b.dataset.mx)});
 function setPer(anim){const k=Math.max(0,PERS.indexOf(weeks)),tr=$('#mTrack');
-  if(!anim)tr.style.transition='none';tr.style.transform=`translateX(${-k*100}%)`;$('#mPer').textContent=weeks?`Last ${weeks} weeks`:'All time';
-  [...$('#mDots').children].forEach((d,i)=>d.classList.toggle('on',i===k));
+  if(!anim)tr.style.transition='none';tr.style.transform=`translateX(${-k*100}%)`;setSeg($('#perSeg'),`[data-w="${weeks}"]`);$('#mAvg').textContent=pct(avgs[weeks]);{const f=sessions.length?sessions[sessions.length-1].date:today(),t0=weeks?Math.max(dnum(f),dnum(today())-weeks*7+1):dnum(f),a=sessions.length?sessions.reduce((m,x)=>dnum(x.date)>=t0&&x.date<m?x.date:m,today()):today();$('#mRng').textContent=`${dshort(a)} to ${dshort(today())}`}
   if(!anim)requestAnimationFrame(()=>{tr.style.transition=''})}
 function stepPer(d){const k=PERS.indexOf(weeks),n=Math.max(0,Math.min(PERS.length-1,k+d));weeks=PERS[n];LS.set('gl2.weeks',weeks);setPer(true)}
 /* swipe the card to change period; the next table follows the finger */
@@ -49,9 +50,8 @@ function stepPer(d){const k=PERS.indexOf(weeks),n=Math.max(0,Math.min(PERS.lengt
  const end=()=>{if(!sw)return;const s2=sw;sw=null;tr.style.transition='';if(!s2.dir)return;const W=vp.clientWidth,v=Math.abs(s2.dx)/Math.max(1,Date.now()-s2.t);
    if(Math.abs(s2.dx)>W*.25||(v>.45&&Math.abs(s2.dx)>40))stepPer(s2.dx<0?1:-1);else setPer(true)};
  vp.addEventListener('touchend',end,{passive:true});vp.addEventListener('touchcancel',end,{passive:true});
- /* mouse / trackpad users: the dots step through the periods too */
- $('#mDots').parentElement.addEventListener('click',e=>{if(e.target.closest('.ib'))return;const k=PERS.indexOf(weeks);weeks=PERS[(k+1)%PERS.length];LS.set('gl2.weeks',weeks);setPer(true)});}
-const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${learning(id,h)?`${h.length}/${LEARN}`:pct(c)}</span><i class="chev" aria-hidden="true"></i></button>`};
+ $('#perSeg').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;weeks=+b.dataset.w;LS.set('gl2.weeks',weeks);setPer(true)});}
+const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L&&s[0]!=='rising'?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${learning(id,h)?`${h.length}/${LEARN}`:pct(c)}</span><i class="chev" aria-hidden="true"></i></button>`};
 function exHTML(id){
   const e=info(id),h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c),bw=L&&L.bw,noW=L&&bwOnly(L.sets),lr=learning(id,h),
     best=!h.length?null:bw?Math.max(...h.flatMap(p=>p.sets.map(t=>num(t.r)||0))):Math.round(Math.max(...h.map(p=>p.e1))),tm=Math.max(0,...maxHist(id).map(t=>t.top)),real=tm>0&&tm>=(best||0);
@@ -76,7 +76,7 @@ function takeover(){
 function openGroupPop(m){
   const list=groupData(lastIds)[m]||[],g=grpInfo(m,list),o=takeover();o.box.style.setProperty('--c',g.col);
   const page=(title,html,dir)=>slide(()=>o.pg,dir||0,()=>{setTitle($('#dT'),title);o.pg.innerHTML=html;o.box.scrollTop=0},{clip:below(o.box.querySelector('.dtop'),o.box),z:26});
-  const showList=dir=>{o.onBack=null;page(g.name,`<div class="gsum"><span class="vb2"></span><span class="badge ${g.st[0]}">${g.st[1]}</span><span class="chg">${pct(g.avg)}</span><span class="sub">average change, ${perTxt(weeks)}</span></div><div class="glist">${list.map(exRow).join('')}</div><p class="sub">Change between your first and latest session of each lift in the period. Heavier weight counts first, then average reps per set.</p>`,dir)};
+  const showList=dir=>{o.onBack=null;page(g.name,`<div class="gsum"><span class="badge ${g.st[0]}">${g.st[1]}</span><span class="chg">${pct(g.avg)}</span><span class="sub">average change, ${perTxt(weeks)}</span></div><div class="glist">${list.map(exRow).join('')}</div><p class="sub">Change between your first and latest session of each lift in the period. Heavier weight counts first, then average reps per set.</p>`,dir)};
   const showEx=(id,still)=>{const h=hist(id);o.onBack=()=>{showList(-1);return true};page(info(id).name,exHTML(id),still?0:1);requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h))};
   showList();o.open();
   o.pg.addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x)showEx(x.dataset.ex)});
@@ -89,7 +89,7 @@ function drawChart(s,h){
   const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   if(h.length&&h.every(p=>bwOnly(p.sets)))h=h.map(p=>({...p,top:p.avg,rp:true}));
   if(h.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">${h.length?h[0].mx?'One test so far. The next one starts the chart.':'One session so far. Log it again to see the trend.':'Nothing logged yet.'}</text>`;return}
-  const m={l:40,r:W<520?80:100,t:26,b:32},xs=h.map(p=>dnum(p.date)),x0=Math.min(...xs),x1=Math.max(...xs);
+  const m={l:40,r:W<520?94:104,t:26,b:32},xs=h.map(p=>dnum(p.date)),x0=Math.min(...xs),x1=Math.max(...xs);
   let y0=Math.min(...h.map(p=>p.top)),y1=Math.max(...h.map(p=>p.top));const pd=Math.max((y1-y0)*.2,y1*.03,1);y0=Math.max(0,y0-pd);y1+=pd;
   const X=v=>m.l+(x1===x0?.5:(v-x0)/(x1-x0))*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
   const pts=h.map(p=>[X(dnum(p.date)),Y(p.top)]),line=pts.map((p,i)=>(i?`H${p[0].toFixed(1)} V`:'M'+p[0].toFixed(1)+' ')+p[1].toFixed(1)).join(' ');
