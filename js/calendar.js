@@ -13,17 +13,17 @@ function renderCal(dir){
   const c=$('#cal');slide(()=>c,dir,()=>{c.innerHTML=h},{clip:()=>c.parentElement.getBoundingClientRect()});
   renderCalFigs();
 }
-/* the session split bar and the three cards under the calendar, for the month on screen */
+/* the session split bar counts every session ever logged (Joey, 31 Dec 2026); the three figures under it are for the month on screen */
 function renderCalFigs(){
   const [y,m]=calM,pre=y+'-'+pad2(m+1)+'-',ms=sessions.filter(s=>s.date.startsWith(pre)),n=ms.length,days=new Set(ms.map(s=>s.date));
-  const cnt=plan.days.map(d=>({d,n:ms.filter(s=>s.day===d.id).length})),tot=cnt.reduce((a,c)=>a+c.n,0),mins=ms.reduce((a,s)=>a+(s.mins||0),0),hrs=Math.round(mins/6)/10;
+  const cnt=plan.days.map(d=>({d,n:sessions.filter(s=>s.day===d.id).length})),tot=cnt.reduce((a,c)=>a+c.n,0),mins=ms.reduce((a,s)=>a+(s.mins||0),0),hrs=Math.round(mins/6)/10;
   /* longest run of days off inside the month, not counting days before the first session ever or days still to come (today counts once it's over) */
   const first=sessions.length?sessions[sessions.length-1].date:null;let run=0,off=0;
   for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=pre+pad2(i);if(!first||k<first||k>today())continue;if(days.has(k))run=0;else if(k<today())off=Math.max(off,++run)}
   const en=ms.filter(s=>s.energy).length;
   const sp=$('#calSplit');if(sp.children.length!==cnt.length)sp.innerHTML=cnt.map(()=>'<i style="--w:0%"></i>').join('');
   void sp.offsetWidth;cnt.forEach((c,i)=>{const el=sp.children[i];el.style.setProperty('--c',COL[c.d.id]||'var(--mute)');el.style.setProperty('--w',(tot?c.n/tot*100:0)+'%')});
-  sp.setAttribute('aria-label','Session split: '+cnt.map(c=>`${c.n} ${c.d.short}`).join(', '));
+  sp.setAttribute('aria-label','Session split, all time: '+cnt.map(c=>`${c.n} ${c.d.short}`).join(', '));
   const when=today().startsWith(pre)?'this month':'in '+new Date(y,m,1).toLocaleDateString('en-GB',{month:'long'});
   $('#calFigs').innerHTML=[[n?hrs:'–',`hour${hrs===1?'':'s'} trained ${when}`],[n?off:'–','most days off in a row'],[n?Math.round(en/n*100)+'%':'–','of sessions with an energy drink']].map(([v,l])=>`<div class="fig"><b class="num">${v}</b><span>${l}</span></div>`).join('')}
 const nSets=s=>s.entries.reduce((a,e)=>a+e.sets.length,0)+(s.max||[]).reduce((a,m)=>a+m.tries.length,0);
