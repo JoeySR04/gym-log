@@ -2,12 +2,15 @@
    The rules the other files follow, so new things match:
    - text sizes: 12, 14, 16, 20, 28, 34, 48 only (calendar days may shrink to fit)
    - corners: 20 on cards, 12 on anything inside or smaller, full round on pills
-   - no gradients, grain, glows or edges. One shadow, on what floats: the footer and the rest bar
+   - no gradients, grain, glows or edges (weight plates excepted). One shadow, on what floats: the footer and the rest bar
    - one filled colour card per screen; elsewhere the day and muscle colours are for icons, bars and calendar days
    - figures that belong together share one card, left-aligned */
 :root{--float:0 6px 20px -8px rgb(0 0 0/.4)}
-/* barbell plates: flat competition colours, a thin ring so the white and grey ones show on a white card */
-.bbsvg .pl,.plb .pf{background:var(--s);box-shadow:inset 0 0 0 1px rgb(0 0 0/.2)}
+/* the one exception (Joey, 31 Dec 2026): barbell plates keep their texture, on the bar and on the buttons. Light-to-deep colour,
+   powder-coat grain, a lit top edge and a shaded bottom one */
+.bbsvg .pl,.plb .pf{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-color:var(--s);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-blend-mode:soft-light,normal}
+.bbsvg .pl{box-shadow:inset 0 0 0 1px rgb(0 0 0/.3),inset 0 2px 0 rgb(255 255 255/.3),inset 0 -3px 0 rgb(0 0 0/.18)}
+.plb .pf{box-shadow:inset 0 0 0 1px rgb(0 0 0/.28),inset 0 2px 0 rgb(255 255 255/.35),inset 0 -2.5px 0 rgb(0 0 0/.18),0 1px 2px rgb(0 0 0/.3)}
 
 /* ===== Floating dock (Joey picked option 3, Dec 2026): the footer and the rest bar are rounded bars that float above the bottom edge.
    The fixed strips stay full width (so measured heights still work) but are see-through; the dock is drawn inside them. */

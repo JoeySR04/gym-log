@@ -23,7 +23,7 @@ function renderDraftPhotos(){const el=$('#dPh');if(!el||!draft)return;photoStrip
 async function viewPhoto(id,onDel){
   const u=await photoURL(id);if(!u)return;const r=$('#viewRoot');
   r.innerHTML=`<div class="pv" role="dialog" aria-modal="true" aria-label="Photo"><img src="${u}" alt=""><div class="pvb"><button class="bk" data-pv="back" aria-label="Back">${BACK}</button><button class="btn del" data-pv="del">Remove photo</button></div></div>`;
-  const v=r.firstElementChild,shut=()=>{v.classList.add('out');setTimeout(()=>{if(r.firstElementChild===v)r.innerHTML=''},200)};
+  const v=r.firstElementChild,shut=()=>{v.classList.add('out');setTimeout(()=>{if(r.firstElementChild===v)r.innerHTML=''},240)};
   v.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b){if(e.target===v||e.target.tagName==='IMG')shut();return}
     if(b.dataset.pv==='back')shut();
     if(b.dataset.pv==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to remove';return}shut();onDel()}});

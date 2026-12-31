@@ -1,19 +1,11 @@
 /* What happens when you tap or swipe during a session. */
-function morph(update,names){
-  /* older iPhones can't morph one screen into the next: fade the new one up instead */
-  if(!document.startViewTransition||reduced()){update();if(!reduced())$('main').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease'});return}
-  names.forEach(([a],i)=>{const x=document.querySelector(a);if(x)x.style.viewTransitionName='vt'+i});
-  const t=document.startViewTransition(()=>{names.forEach(([a])=>{const x=document.querySelector(a);if(x)x.style.viewTransitionName=''});update();names.forEach(([,b],i)=>{const y=document.querySelector(b);if(y)y.style.viewTransitionName='vt'+i})});
-  t.finished.finally(()=>names.forEach(([,b])=>{const y=document.querySelector(b);if(y)y.style.viewTransitionName=''}));
-}
-const pairs=(from,to)=>plan.days.map(d=>[from(d.id),to(d.id)]);
 function pickDay(id){
   if(doneCount()&&id!==draft.day){toast(`Finish or discard your ${dayOf(draft.day).short} session first`);return}
-  morph(()=>{if(!doneCount()&&id!==draft.day)draft=newDraft(id);draft.picked=true;smode=defMode();summary=null;saveDraft();animCards=true;renderSession(false);window.scrollTo(0,0)},
-    [[`.big[data-pick="${id}"]`,'.top']]);
+  slide(paneNow,1,()=>{if(view!=='session'){view='session';VIEWS.forEach(k=>{$('#v-'+k).hidden=k!=='session'});setSeg($('#tabs'),'[data-v="session"]')}
+    if(!doneCount()&&id!==draft.day)draft=newDraft(id);draft.picked=true;smode=defMode();summary=null;saveDraft();renderSession();window.scrollTo(0,0)});
 }
-function backHome(){morph(()=>{draft.picked=false;saveDraft();renderSession();window.scrollTo(0,0)},[['.top',`.big[data-pick="${draft.day}"]`]])}
-function toSession(){if(view!=='session'){view='session';VIEWS.forEach(k=>{$('#v-'+k).hidden=k!=='session'});setSeg($('#tabs'),'[data-v="session"]')}pickDay(draft.day)}
+function backHome(){slide(paneNow,-1,()=>{draft.picked=false;saveDraft();fresh($('#home'));renderSession();window.scrollTo(0,0)})}
+const toSession=()=>pickDay(draft.day);
 $('#homeBtn').addEventListener('click',backHome);
 /* the rest bar is a shortcut to the exercise screen: the lift in progress, else the next one not finished, else the last one done */
 function openCurrent(){const id=inProg()||draft.order.find(k=>nDone(draft.ex[k])<draft.ex[k].sets.length)||draft.lastEx,i=draft.order.indexOf(id);if(i<0)return;draft.cur=i;saveDraft();renderXList();setMode('one')}
@@ -22,12 +14,12 @@ $('#restArea').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e
 $('#v-session').addEventListener('click',ev=>{
   const pk=ev.target.closest('[data-pick]');if(pk){pickDay(pk.dataset.pick);return}
   const dy=ev.target.closest('[data-day]');
-  if(dy){const id=dy.dataset.day;if(id===draft.day)return;if(doneCount()>0){pendingDay=id;renderNotice();$('#notice').scrollIntoView({block:'nearest'});return}const keep=draft.date;draft=newDraft(id);draft.date=keep;draft.picked=true;saveDraft();animCards=true;renderSession(true);return}
+  if(dy){const id=dy.dataset.day;if(id===draft.day)return;if(doneCount()>0){pendingDay=id;renderNotice();$('#notice').scrollIntoView({block:'nearest'});return}const keep=draft.date;slide(paneNow,1,()=>{draft=newDraft(id);draft.date=keep;draft.picked=true;saveDraft();renderSession()});return}
   if(ev.target.id==='addToday'){picker('Add for today',null,new Set(draft.order),id=>{draft.ex[id]={...fresh(id),extra:true,auto:false};draft.order.push(id);saveDraft();renderSession();renderEst();const c=$('#xrows').lastElementChild;if(c){again(c,'in');c.scrollIntoView({behavior:'smooth',block:'center'})}});return}
   const nb=ev.target.closest('[data-n]');if(!nb)return;const a=nb.dataset.n;
   if(a==='save')confirmFinish();
-  if(a==='discard'){stale=false;draft=newDraft(nextDay());saveDraft();animCards=true;renderSession(true)}
-  if(a==='switch'){const id=pendingDay;pendingDay=null;draft=newDraft(id);draft.picked=true;saveDraft();animCards=true;renderSession(true)}
+  if(a==='discard')slide(paneNow,-1,()=>{stale=false;draft=newDraft(nextDay());saveDraft();renderSession();scrollTo(0,0)});
+  if(a==='switch'){const id=pendingDay;slide(paneNow,1,()=>{pendingDay=null;draft=newDraft(id);draft.picked=true;saveDraft();renderSession();scrollTo(0,0)})}
   if(a==='keep'){pendingDay=null;renderNotice()}
   if(a==='maxgo'||a==='maxno'){const mo=maxOffer(draft.day);if(a==='maxgo'&&mo)redraft(mo.id);else{draft.noMax=true;saveDraft();renderNotice();toast('It’ll be offered again next time')}}
   if(a==='dismiss'){summary=null;renderSummary()}
@@ -36,7 +28,7 @@ $('#v-session').addEventListener('click',ev=>{
   if(a==='toplan')goView('settings',true);
 });
 /* rebuild today's session with or without a max test, keeping the note, photos and date */
-function redraft(maxId){const o=draft;draft=newDraft(o.day,maxId);Object.assign(draft,{date:o.date,note:o.note,photos:o.photos,energy:o.energy,picked:true,noMax:!maxId});smode=maxId?'one':defMode();saveDraft();animCards=true;renderSession(true);window.scrollTo(0,0)}
+function redraft(maxId){slide(paneNow,1,()=>{const o=draft;draft=newDraft(o.day,maxId);Object.assign(draft,{date:o.date,note:o.note,photos:o.photos,energy:o.energy,picked:true,noMax:!maxId});smode=maxId?'one':defMode();saveDraft();renderSession();window.scrollTo(0,0)})}
 const cardOf=id=>$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);
 function setW(id,j,w,p){const x=draft.ex[id],t=x.sets[j];x.auto=false;t.w=fmt(Math.max(0,w));if(p&&p.length)t.p=p;else delete t.p;saveDraft()}
 /* only the bar widget and the weight box change, so nothing else on the page jumps; new plates slide on from the bar ends */
@@ -101,10 +93,10 @@ $('#cards').addEventListener('click',ev=>{
   }
   if(a==='add'){x.auto=false;const l=x.sets[x.sets.length-1]||{w:'',r:''};x.sets.push({w:l.w,r:l.r,d:false,...(l.p?{p:l.p.slice()}:{})});reorderCards();saveDraft();const nc=rerenderCard(id);const rows=nc.querySelectorAll('.set');rows[rows.length-1].classList.add('new');renderEst();renderStrip();updBar();return}
   if(a==='del'&&x.sets.length>1){x.auto=false;x.sets.pop();if(x.f>=x.sets.length)delete x.f;reorderCards();saveDraft();rerenderCard(id);renderEst();renderStrip();updBar();return}
-  if(a==='skip'){if(x.sets.some(s=>s.d)){toast('Untick its sets first');return}const i=draft.order.indexOf(id),ci=curI();draft.order=draft.order.filter(k=>k!==id);delete draft.ex[id];if(x.max)draft.noMax=true;draft.cur=ci>i?ci-1:Math.min(ci,Math.max(0,draft.order.length-1));saveDraft();c.style.transition='opacity .2s,transform .2s';c.style.opacity='0';c.style.transform='scale(.97)';setTimeout(()=>{renderSession();toast(`Skipped ${e.name} today`)},200);return}
+  if(a==='skip'){if(x.sets.some(s=>s.d)){toast('Untick its sets first');return}const i=draft.order.indexOf(id),ci=curI();draft.order=draft.order.filter(k=>k!==id);delete draft.ex[id];if(x.max)draft.noMax=true;draft.cur=ci>i?ci-1:Math.min(ci,Math.max(0,draft.order.length-1));saveDraft();slide(sessPane,ci>=draft.order.length?-1:1,()=>renderSession(),{clip:below($('#strip'))});toast(`Skipped ${e.name} today`);return}
   if(a==='swap'){if(x.sets.some(s=>s.d)){toast('Untick its sets first');return}
     picker(`Swap ${e.name}`,e.m,new Set(draft.order),nid=>{const i=draft.order.indexOf(id),orig=x.from||id;draft.order[i]=nid;delete draft.ex[id];draft.ex[nid]={...fresh(nid,x.sets.length),auto:false,o:x.o};if(nid!==orig)draft.ex[nid].from=orig;saveDraft();
-      const cc=cardOf(id);if(cc)cc.outerHTML=card(nid,i);if(i>0){const pv=$('#cards').children[i-1];if(pv)pv.outerHTML=card(draft.order[i-1],i-1)}renderEst();renderStrip();renderXList();fitPager(true);const nc=cardOf(nid);if(nc)again(nc,'in');toast(`Swapped to ${info(nid).name} for today`)})}
+      slide(sessPane,1,()=>{const cc=cardOf(id);if(cc)cc.outerHTML=card(nid,i);if(i>0){const pv=$('#cards').children[i-1];if(pv)pv.outerHTML=card(draft.order[i-1],i-1)}renderEst();renderStrip();renderXList();fitPager(false)},{clip:below($('#strip'))});toast(`Swapped to ${info(nid).name} for today`)})}
 });
 $('#cards').addEventListener('input',ev=>{const i=ev.target;if(!i.dataset||!i.dataset.k)return;const c=i.closest('.card'),row=i.closest('.set'),x=draft.ex[c.dataset.id];if(!x)return;const t=x.sets[+row.dataset.j];t[i.dataset.k]=i.value.trim();if(i.dataset.k==='w')delete t.p;x.auto=false;saveDraft()});
 $('#cards').addEventListener('change',ev=>{const i=ev.target;if(!i.dataset||i.dataset.k!=='w')return;const id=i.closest('.card').dataset.id;rerenderCard(id)});

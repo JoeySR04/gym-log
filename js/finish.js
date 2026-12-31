@@ -12,7 +12,7 @@ function confirmFinish(){
   box.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
     if(m==='save'){draft.date=box.querySelector('#mDate').value||draft.date;draft.energy=box.querySelector('#mEn').checked;close(finish)}
     if(m==='back')close();
-    if(m==='bin'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to discard all sets';return}close(()=>{(draft.photos||[]).forEach(PH.del);draft=newDraft(nextDay());saveDraft();stale=false;pendingDay=null;animCards=true;renderSession(true);window.scrollTo(0,0);toast('Session discarded')})}});
+    if(m==='bin'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to discard all sets';return}close(()=>{(draft.photos||[]).forEach(PH.del);slide(paneNow,-1,()=>{draft=newDraft(nextDay());saveDraft();stale=false;pendingDay=null;renderSession();window.scrollTo(0,0)});toast('Session discarded')})}});
 }
 /* 'kg moved' counts everything lifted: dumbbells are logged as one of the pair, and one-sided lifts as the reps for one side */
 const liftX=e=>e.id==='gobsq'||e.id==='dbohext'?1:['bss','lunge','stepup'].includes(e.id)?4:isDb(e)||/\b(single|one)[ -](arm|leg)/i.test(e.name)?2:1;
@@ -33,7 +33,7 @@ function finish(){
     done,start:draft.start||null,end:sessEnd(),tz:new Date().getTimezoneOffset()};
   sessions=sortS([doc,...sessions]);saveS();
   summary={...doc,prs,sets:n,vol:entries.reduce((a,en)=>a+liftX(info(en.id))*en.sets.reduce((b,s)=>b+s.w*s.r,0),0)};
-  stale=false;pendingDay=null;draft=newDraft(nextDay());saveDraft();animCards=true;renderSession(true);window.scrollTo(0,0);
+  slide(paneNow,-1,()=>{stale=false;pendingDay=null;draft=newDraft(nextDay());saveDraft();renderSession();window.scrollTo(0,0)});
   showSaved(summary);summary=null;
 }
 function showSaved(s){

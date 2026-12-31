@@ -1,11 +1,14 @@
 /* The header, the Home screen cards and their charts. */
 const onHome=()=>!draft.picked&&!stale;
 function setHeader(){const ins=view==='session'&&!onHome();document.body.classList.toggle('insess',ins);document.body.classList.toggle('onhome',view==='session'&&onHome());document.body.style.setProperty('--dc',COL[draft.day]||'var(--teal)');
-  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).backgroundColor;if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');$('#title').textContent=ins?dayOf(draft.day).short:(TITLES[view]||'Gym log');$('#hIcon').innerHTML=ICON[hd]||'';
+  requestAnimationFrame(()=>{const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).backgroundColor;if(m&&c)m.content=c;sizeHome()});const hd=ins?draft.day:view==='plan'&&planDay?planDay:nextDay(); /* Plan: the day being viewed */$('.top').style.setProperty('--c',ins?COL[hd]||'var(--teal)':'var(--main)');setTitle($('#title'),ins?dayOf(draft.day).short:(TITLES[view]||'Gym log'));$('#hIcon').innerHTML=ICON[hd]||'';
   tickRest()}
 /* main lifts of a day: the ones with the longest rest (compounds), abs left out, at most three */
 function primaries(dayId){const d=dayOf(dayId);return d.ex.map((e,i)=>({e,i})).filter(o=>info(o.e.id).m!=='abs').sort((p,q)=>q.e.rest-p.e.rest||p.i-q.i).slice(0,3).sort((p,q)=>p.i-q.i).map(o=>o.e.id)}
+let homeSeen=false;
 function renderHome(){
+  /* the cards rise into place once, when the app opens */
+  $('#home').classList.toggle('intro',!homeSeen);homeSeen=true;
   renderSummary();const nd=nextDay(),n0=doneCount(),top=n0?draft.day:nd,k=Math.max(0,plan.days.findIndex(d=>d.id===top));
   /* rotate so the day that's up next (or in progress) is always the big card */
   const ds=[...plan.days.slice(k),...plan.days.slice(0,k)],d=ds[0],last=sessions.find(s=>s.day===d.id),a=adjust({...d,ex:dayEx(d)}),going=n0&&d.id===draft.day,mo=!n0&&maxOffer(d.id);

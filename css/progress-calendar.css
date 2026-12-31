@@ -2,25 +2,25 @@
 /* progress: one even 16px rhythm from header to footer */
 #v-muscles:not([hidden]),#v-calendar:not([hidden]){display:flex;flex-direction:column;gap:16px;padding-top:16px}
 /* calendar view fills exactly the space between header and bottom bar: no scrolling needed */
-body.calfit #v-calendar{height:calc(100dvh - var(--hh,64px) - var(--navv,0px) - var(--bh,0px) - 16px)}
+#v-calendar{height:calc(100dvh - var(--hh,64px) - var(--navv,0px) - var(--bh,0px) - 16px)}
 /* the calendar scrolls inside itself by 1px, so iPhone gives it its own native stretch-and-bounce */
-body.calfit #v-calendar{overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-body.calfit #v-calendar::-webkit-scrollbar{display:none}
-body.calfit #v-calendar{position:relative}
-body.calfit #v-calendar::after{content:'';position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
-body.calfit .calw{flex:1;min-height:0;display:flex}
-body.calfit .cal{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
-body.calfit .cd{min-height:0}
+#v-calendar{overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#v-calendar::-webkit-scrollbar{display:none}
+#v-calendar{position:relative}
+#v-calendar::after{content:'';position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+#v-calendar .calw{flex:1;min-height:0;display:flex}
+#v-calendar .cal{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+#v-calendar .cd{min-height:0}
 /* day boxes: the text scales with the box (container units) so it uses the space; date always on its own line */
-body.calfit .cd{container-type:size;padding:4px 5px;gap:0;justify-content:flex-start}
-body.calfit .cd .r1{display:flex;flex-direction:column;align-items:flex-start;gap:0;white-space:nowrap}
-body.calfit .cd .dn,body.calfit .cd b,body.calfit .cd .ex{font-family:var(--fh);line-height:1.08;letter-spacing:0;white-space:nowrap}
-body.calfit .cd .dn{font-size:min(14px,40cqw,26cqh);font-weight:700}
-body.calfit .cd b{font-size:min(14px,36cqw,24cqh);font-weight:700}
-body.calfit .cd .ex{font-size:min(12px,31cqw,21cqh);font-weight:500}
-@container (max-height:52px){body.calfit .cd .ex+.ex{display:none}body.calfit .cd .dn{font-size:min(14px,40cqw,33cqh)}body.calfit .cd b{font-size:min(14px,36cqw,29cqh)}body.calfit .cd .ex{font-size:min(12px,31cqw,26cqh)}}
-@container (max-height:34px){body.calfit .cd .ex{display:none}body.calfit .cd .dn{font-size:min(14px,40cqw,46cqh)}body.calfit .cd b{font-size:min(14px,36cqw,40cqh)}}
-body.calfit .figs{flex:none}
+#v-calendar .cd{container-type:size;padding:4px 5px;gap:0;justify-content:flex-start}
+#v-calendar .cd .r1{display:flex;flex-direction:column;align-items:flex-start;gap:0;white-space:nowrap}
+#v-calendar .cd .dn,#v-calendar .cd b,#v-calendar .cd .ex{font-family:var(--fh);line-height:1.08;letter-spacing:0;white-space:nowrap}
+#v-calendar .cd .dn{font-size:min(14px,40cqw,26cqh);font-weight:700}
+#v-calendar .cd b{font-size:min(14px,36cqw,24cqh);font-weight:700}
+#v-calendar .cd .ex{font-size:min(12px,31cqw,21cqh);font-weight:500}
+@container (max-height:52px){#v-calendar .cd .ex+.ex{display:none}#v-calendar .cd .dn{font-size:min(14px,40cqw,33cqh)}#v-calendar .cd b{font-size:min(14px,36cqw,29cqh)}#v-calendar .cd .ex{font-size:min(12px,31cqw,26cqh)}}
+@container (max-height:34px){#v-calendar .cd .ex{display:none}#v-calendar .cd .dn{font-size:min(14px,40cqw,46cqh)}#v-calendar .cd b{font-size:min(14px,36cqw,40cqh)}}
+#v-calendar .figs{flex:none}
 #v-calendar .calh{margin:0}
 /* progression fills exactly the space between header and bottom bar: the muscle rows share whatever height is left.
    If they'd get too thin to read or tap (a very small screen), the page grows and scrolls instead. */
@@ -113,9 +113,6 @@ body.calfit .figs{flex:none}
 .arw svg{display:block}
 .arw:active,.arw.tap{transform:scale(.84);background:var(--line)}
 .calw{overflow:hidden;margin:0 -4px;padding:4px}
-.cal.in-l{animation:calL .34s cubic-bezier(.3,.8,.25,1) both}.cal.in-r{animation:calR .34s cubic-bezier(.3,.8,.25,1) both}
-@keyframes calL{from{opacity:0;transform:translateX(42px)}to{opacity:1;transform:none}}
-@keyframes calR{from{opacity:0;transform:translateX(-42px)}to{opacity:1;transform:none}}
 .cd{min-height:72px;border-radius:12px;border:0;background:none;padding:4px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font-size:12px;line-height:1.15;color:var(--mute);overflow:hidden;transition:transform .15s,outline-color .2s}
 button.cd:active{transform:scale(.9)}
 .cd.tap{animation:cdtap .3s cubic-bezier(.3,.8,.25,1)}
@@ -130,12 +127,11 @@ button.cd:active{transform:scale(.9)}
 .cd.sel{outline:3px solid var(--ink);outline-offset:1px}
 .cd.multi{background:linear-gradient(135deg,var(--c) 50%,var(--c2) 50%)}
 .dm{place-items:stretch;padding:calc(var(--st) + 12px) 12px calc(var(--sb) + 12px)}
-.dbox{max-width:560px;margin:0 auto;width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:12px 16px 18px;animation:none;align-self:stretch}
+.dbox{max-width:560px;margin:0 auto;width:100%;max-height:100%;overflow:hidden auto;overscroll-behavior:contain;padding:12px 16px 18px;align-self:stretch}
 .dtop{display:flex;align-items:center;gap:10px;position:sticky;top:-12px;background:var(--bg);margin:-12px -16px 4px;padding:12px 16px 8px;z-index:1}
 .dtop h2{margin:0;font-size:28px;flex:1}
 .bk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;padding:0;transition:transform .15s,background-color .15s}
 .bk:active{transform:scale(.84);background:var(--line)}
-.modal.out .dbox{animation:none}
 .dbox .dd{margin-top:10px;animation:none}
 .gsum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-radius:20px;border:0;background:var(--card);position:relative;overflow:hidden;margin:4px 0 12px}
 .gsum .vb2{position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c)}
@@ -146,7 +142,7 @@ button.cd:active{transform:scale(.9)}
 .glist .exr{padding-left:12px}
 .glist .exr:first-child{border-top:0}
 .dbox .exr .chev{font-size:12px}
-.dpg{will-change:transform}
+.dpg{will-change:transform;display:flow-root}
 .dbox .phs{margin:4px 0 12px}
 .dbox .mchk.lrn small{display:block;font-weight:400;font-size:14px;line-height:1.35;color:var(--mute)}
 .dbox .mchk{margin-top:6px;padding-top:6px;min-height:52px;color:var(--ink);font-weight:600}

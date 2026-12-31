@@ -15,7 +15,8 @@ body.onhome .home{position:fixed;z-index:1;top:var(--hh,64px);bottom:calc(var(--
 @media (max-height:700px){.big{padding:12px 18px}.big b{font-size:34px}.big .bm{display:none}}
 body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .bigs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-.big{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;min-height:0;border:0;border-radius:20px;background:var(--c);color:var(--onc);padding:18px 20px;text-align:left;transition:transform .15s;animation:up .45s ease backwards;animation-delay:calc(var(--i)*70ms)}/* backwards, not both: a held end frame would block the press effect */
+.big{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;min-height:0;border:0;border-radius:20px;background:var(--c);color:var(--onc);padding:18px 20px;text-align:left;transition:transform .15s}
+.intro .big,.intro .pcard{animation:up .45s ease backwards;animation-delay:calc(var(--i,3)*70ms)}/* backwards, not both: a held end frame would block the press effect */
 .big:active{transform:scale(.97)}
 .big .bi{position:absolute;right:18px;top:18px;width:92px;aspect-ratio:1}
 .big .bi svg{width:100%;height:100%}
@@ -23,8 +24,6 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .big small{font-size:16px;font-weight:600;line-height:1.25;opacity:.85}
 .big em{position:absolute;top:16px;left:20px;width:max-content;max-width:calc(100% - 40px);font-style:normal;font-size:14px;font-weight:600}
 .big .bm{font-size:14px;line-height:1.25;opacity:.8}
-::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.8,.25,1)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 /* session */
 .days{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .days .hl{position:absolute;top:0;left:0;height:100%;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg));pointer-events:none}
@@ -139,7 +138,7 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 @container (max-height:60px){.big.sm .bi{display:none}}
 @container (max-height:90px){.big.sm .bm{display:none}}
 .big em{top:16px}
-.pcard{flex:1.155 1 0;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:20px;padding:12px 14px 10px;animation:up .45s ease both;animation-delay:210ms;container-type:size}
+.pcard{flex:1.155 1 0;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:20px;padding:12px 14px 10px;container-type:size}
 .pcard h3{margin:0;font:700 20px/1.1 var(--fh);display:flex;justify-content:space-between;gap:8px}
 .pcard h3 small{font:500 14px var(--fb);color:var(--mute);align-self:center;white-space:nowrap}
 .pcard .pc-ch{flex:1;min-height:0;position:relative;margin:4px 0;display:flex}
@@ -256,7 +255,6 @@ body.insess .top::after{opacity:0}
 .nxt:active{opacity:.6}
 /* the list of every exercise in the session */
 .xlist{padding-bottom:8px}
-.xlist:not([hidden]) #xrows>*{animation:up .3s ease backwards;animation-delay:calc(var(--k,0)*35ms)}
 .xr{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 0;transition:transform .15s}
 .xr:active{transform:scale(.97)}
 .xr .no{background:var(--mc);color:var(--onc)}
@@ -273,7 +271,6 @@ body.insess .top::after{opacity:0}
 .xr.done .chev{display:none}
 .xr .dn{display:none;font:700 12px/1 var(--fb);background:var(--mc);color:var(--onc);padding:5px 8px;border-radius:999px}
 .xr.done .dn{display:inline-block}
-::view-transition-group(xp){animation-duration:.42s}
 /* picker */
 .ps{min-height:46px;width:100%;padding:0 12px;margin-bottom:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}

@@ -5,7 +5,7 @@ const C='gym-log-v70';
 const FILES=[
   './','index.html','manifest.json','css/base.css','css/session.css',
   'css/progress-calendar.css','css/plan-settings.css','css/finish.css','js/exercises.js','js/state.js',
-  'js/training.js','js/controls.js','js/session-cards.js','js/home.js','js/session.js',
+  'js/motion.js','js/training.js','js/controls.js','js/session-cards.js','js/home.js','js/session.js',
   'js/photos.js','js/finish.js','js/session-actions.js','js/progress.js','js/calendar.js',
   'js/plan.js','js/backup.js','js/navigation.js','js/start.js','fonts/chakra-petch-400.woff2',
   'fonts/chakra-petch-500.woff2','fonts/chakra-petch-600.woff2','fonts/chakra-petch-700.woff2','icon-180.png','icon-192.png'];

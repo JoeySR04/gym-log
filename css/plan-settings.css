@@ -3,13 +3,14 @@
 #planSeg{margin:16px 0 14px}
 /* one card of rows, same look as the Progression table */
 #plist{background:var(--card);border-radius:20px;overflow:hidden}
-.pc{border-top:1px solid var(--line);transition:background-color .3s}
+.pc{border-top:1px solid var(--line);transition:background-color .3s;background:var(--card)}
 .pc:first-child{border-top:0}
-.pc.open{background:color-mix(in srgb,var(--mc) 12%,transparent)}
+.pc.open{background:color-mix(in srgb,var(--mc) 12%,var(--card))}
 #plist>.sub{margin:0;padding:16px}
 .pc.open .chev{transform:rotate(90deg)}
 .pc.new{animation:up .3s ease both}
 .pc>button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:7px 16px;min-height:54px}
+.pc>button:active,.pc>button.press{transform:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .pc .pn{flex:1}
 .pc .pn b{display:block;font-weight:600;font-size:16px;line-height:1.15}
 .pc .pn small{display:block;color:var(--mute);font-weight:500;font-size:12px}

@@ -28,13 +28,13 @@ const maxChg=h=>h.length<2?null:h[h.length-1].top-h[h.length-2].top,kgChg=c=>(c>
 const MXS={squat:'Squat',bbbench:'Bench',deadlift:'Deadlift'};
 function renderMax(){$('#mxRows').innerHTML=MAXL.map(l=>{const h=maxHist(l.id),L=h[h.length-1],c=maxChg(h),est=estMax(l.id),d=maxDue(l.id);
   return`<button class="mxk" data-mx="${l.id}" style="--c:${mcol(muscleOf(l.id))}"><span>${MXS[l.id]} max</span><b class="num">${L?`${esc(fmt(L.top))}<i>kg</i>`:'–'}</b>${L?c===null?`<small>Tested ${esc(dshort(L.date))}</small>`:`<small class="${c>0?'up':c<0?'down':''}">${c?kgChg(c):'No change'}</small>`:`<small>${est?`Estimate ${Math.round(est)} kg`:'Not tested'}</small>`}${L&&est>L.top+.5?`<small>Now about ${Math.round(est)} kg</small>`:`<small>${d>today()?`${L?'Next':'First'} test ${esc(dshort(d))}`:maxReady(l.id)?'Test due':'Needs practice'}</small>`}</button>`}).join('')}
-function openMax(id,from){const l=maxOf(id),h=maxHist(id),L=h[h.length-1],c=maxChg(h),est=estMax(id),o=takeover(from),col=mcol(muscleOf(id)),w=maxWhen(id);o.box.style.setProperty('--c',col);$('#dT').textContent=l.name+' max';
+function openMax(id){const l=maxOf(id),h=maxHist(id),L=h[h.length-1],c=maxChg(h),est=estMax(id),o=takeover(),col=mcol(muscleOf(id)),w=maxWhen(id);o.box.style.setProperty('--c',col);$('#dT').textContent=l.name+' max';
   o.pg.innerHTML=`<div class="mini" style="--c:${col}"><div><b class="num">${L?esc(fmt(L.top))+' kg':'–'}</b><span>tested max</span></div><div><b class="num">${L&&!(est>L.top+.5)?esc(dshort(maxDue(id))):est?Math.round(est)+' kg':'–'}</b><span>${L&&!(est>L.top+.5)?'next test':'estimate'}</span></div><div><b class="num">${c===null?'–':kgChg(c)}</b><span>since last test</span></div></div>
 <div class="chart" style="--c:${col}"><svg role="img" aria-label="Tested max over time"></svg></div><p class="sub">${cap(w)}. The app offers it when you open that session, and it stays due until you’ve done it. Estimates come from your normal sets, so a tested max always replaces a lower one.</p>
 <ul class="hl2">${h.slice().reverse().map(t=>`<li><span>${esc(dlabel(t.date))}</span><span class="num">${triesTxt(t.tries)}</span></li>`).join('')||'<li>Not tested yet.</li>'}</ul>`;
   o.open();requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h.map(t=>({date:t.date,top:t.top,mx:true,sets:[{w:t.top,r:1}]}))))}
 $('#v-muscles').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;const p=$('#'+b.dataset.info),on=!p.classList.contains('open');p.classList.toggle('open',on);p.inert=!on;setTimeout(sizeHome,320);b.setAttribute('aria-expanded',on)});
-$('#mxRows').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(b)openMax(b.dataset.mx,b)});
+$('#mxRows').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(b)openMax(b.dataset.mx)});
 function setPer(anim){const k=Math.max(0,PERS.indexOf(weeks)),tr=$('#mTrack');
   if(!anim)tr.style.transition='none';tr.style.transform=`translateX(${-k*100}%)`;$('#mPer').textContent=weeks?`Last ${weeks} weeks`:'All time';
   [...$('#mDots').children].forEach((d,i)=>d.classList.toggle('on',i===k));
@@ -62,29 +62,28 @@ function exHTML(id){
 <label class="mchk lrn"><span>Learning period<small>For lifts that are new to you. Progress is measured from your ${LEARN}th session, not your first.</small></span><input type="checkbox" data-learn="${esc(id)}"${learns(id)?' checked':''}><span class="ck" aria-hidden="true">${CHECK}</span></label>
 <ul class="hl2">${h.slice().reverse().map(p=>`<li><span>${esc(dlabel(p.date))}</span><span class="num">${p.sets.map(t=>noW&&bwOnly(p.sets)?esc(t.r):esc(fmt(num(t.w)))+'×'+esc(t.r)).join(noW&&bwOnly(p.sets)?', ':' ')}${noW&&bwOnly(p.sets)?' reps':''}</span></li>`).join('')||'<li>Not logged yet.</li>'}</ul>`;
 }
-/* a bubble that takes over the screen, growing out of the element that was tapped; only its back button closes it */
-function takeover(fromEl){
+/* a card that slides up over the screen; only its back button closes it */
+function takeover(){
   const r=$('#modalRoot');
   r.innerHTML=`<div class="modal dm" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="mbox dbox"><div class="dtop"><button class="bk" data-back aria-label="Back">${BACK}</button><h2 id="dT"></h2></div><div class="dpg"></div></div></div>`;
-  document.body.style.overflow='hidden';const md=r.firstElementChild,box=md.firstElementChild,o={md,box,pg:box.querySelector('.dpg'),from:fromEl,onBack:null};
-  const rect=()=>{const c=o.from;if(!c||!c.isConnected||reduced())return null;const a=c.getBoundingClientRect(),b=box.getBoundingClientRect();return`translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,a.width/b.width)},${Math.max(.08,a.height/b.height)})`};
-  o.open=()=>{const f=rect();if(f)box.animate([{transform:f,opacity:.3,borderRadius:'40px'},{transform:'none',opacity:1,borderRadius:'22px'}],{duration:380,easing:'cubic-bezier(.3,.8,.25,1)'});else box.animate([{transform:'scale(.92)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'ease'});box.querySelector('[data-back]').focus({preventScroll:true})};
-  let gone=false;o.shut=()=>{if(gone)return;gone=true;modalClose=null;md.classList.add('out');const g=rect();if(g)box.animate([{transform:'none',opacity:1},{transform:g,opacity:0}],{duration:260,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});setTimeout(()=>{if(r.firstElementChild===md){r.innerHTML='';document.body.style.overflow=''}},250)};
+  document.body.style.overflow='hidden';const md=r.firstElementChild,box=md.firstElementChild,o={md,box,pg:box.querySelector('.dpg'),onBack:null};
+  o.open=()=>box.querySelector('[data-back]').focus({preventScroll:true});
+  let gone=false;o.shut=()=>{if(gone)return;gone=true;modalClose=null;md.classList.add('out');setTimeout(()=>{if(r.firstElementChild===md){r.innerHTML='';document.body.style.overflow=''}},250)};
   const mc=()=>{if(o.onBack&&o.onBack())return;o.shut()};modalClose=mc;
   md.addEventListener('click',e=>{if(e.target.closest('[data-back]'))mc()});
   return o;
 }
-function openGroupPop(m,fromEl){
-  const list=groupData(lastIds)[m]||[],g=grpInfo(m,list),o=takeover(fromEl);o.box.style.setProperty('--c',g.col);
-  const page=(html,dir)=>{o.pg.innerHTML=html;if(dir){o.pg.classList.remove('v-l','v-r');again(o.pg,dir>0?'v-l':'v-r')}o.box.scrollTop=0};
-  const showList=dir=>{$('#dT').textContent=g.name;o.onBack=null;page(`<div class="gsum"><span class="vb2"></span><span class="badge ${g.st[0]}">${g.st[1]}</span><span class="chg">${pct(g.avg)}</span><span class="sub">average change, ${perTxt(weeks)}</span></div><div class="glist">${list.map(exRow).join('')}</div><p class="sub">Change between your first and latest session of each lift in the period. Heavier weight counts first, then average reps per set.</p>`,dir)};
-  const showEx=(id,still)=>{const h=hist(id);$('#dT').textContent=info(id).name;o.onBack=()=>{showList(-1);return true};page(exHTML(id),still?0:1);requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h))};
+function openGroupPop(m){
+  const list=groupData(lastIds)[m]||[],g=grpInfo(m,list),o=takeover();o.box.style.setProperty('--c',g.col);
+  const page=(title,html,dir)=>slide(()=>o.pg,dir||0,()=>{setTitle($('#dT'),title);o.pg.innerHTML=html;o.box.scrollTop=0},{clip:below(o.box.querySelector('.dtop'),o.box),z:26});
+  const showList=dir=>{o.onBack=null;page(g.name,`<div class="gsum"><span class="vb2"></span><span class="badge ${g.st[0]}">${g.st[1]}</span><span class="chg">${pct(g.avg)}</span><span class="sub">average change, ${perTxt(weeks)}</span></div><div class="glist">${list.map(exRow).join('')}</div><p class="sub">Change between your first and latest session of each lift in the period. Heavier weight counts first, then average reps per set.</p>`,dir)};
+  const showEx=(id,still)=>{const h=hist(id);o.onBack=()=>{showList(-1);return true};page(info(id).name,exHTML(id),still?0:1);requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h))};
   showList();o.open();
   o.pg.addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x)showEx(x.dataset.ex)});
   o.pg.addEventListener('change',e=>{const id=e.target.dataset.learn;if(!id)return;learn[id]=e.target.checked;LS.set('gl2.learn',learn);markDirty();
     const y=o.box.scrollTop;Object.assign(g,grpInfo(m,list));showEx(id,true);o.box.scrollTop=y;renderMuscles()});
 }
-$('#mTrack').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)openGroupPop(g.dataset.g,g)});
+$('#mTrack').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)openGroupPop(g.dataset.g)});
 
 function drawChart(s,h){
   const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;

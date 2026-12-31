@@ -7,6 +7,8 @@ $('#homeBtn').addEventListener('pointerdown',e=>e.currentTarget.classList.add('p
 ['pointerup','pointerleave','pointercancel'].forEach(t=>$('#homeBtn').addEventListener(t,e=>{const b=e.currentTarget;setTimeout(()=>b.classList.remove('press'),120)}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();if(!document.hidden&&draft&&draft.date!==today()&&!stale){checkStale();if(view==='session')renderSession()}});
 setInterval(tickRest,1000);
+/* a tick box pops when you tap it, not when its page opens */
+document.addEventListener('change',e=>{const m=e.target.closest('.mchk');if(m)m.classList.add('tapd')});
 [$('#tabs'),$('#planSeg'),$('#themeSeg')].forEach(el=>segRO.observe(el));
 setSeg($('#themeSeg'),`[data-th="${document.documentElement.dataset.theme}"]`);
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;document.documentElement.dataset.theme=t;LS.set('gl2.theme',t);setSeg($('#themeSeg'),`[data-th="${t}"]`);setHeader()});

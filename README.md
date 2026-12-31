@@ -12,6 +12,7 @@ A phone app for logging gym sessions. Plain HTML, CSS and JavaScript: no build s
 | `css/finish.css` | The design rules (text sizes, corners, flat colour) and the floating footer. Loaded last so it sits on top of the rest |
 | `js/exercises.js` | The exercise library and your original plan |
 | `js/state.js` | Small helper functions, plus everything loaded from the phone when the app opens |
+| `js/motion.js` | How screens, cards and lists slide when they change |
 | `js/training.js` | The training rules: progress, session length, monthly swaps, max tests and setting up a session |
 | `js/controls.js` | Shared controls: the sliding tabs, the pull-up sheet and the exercise picker |
 | `js/session-cards.js` | Draws one exercise: barbell plates, dumbbell rack and set rows |

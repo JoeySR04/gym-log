@@ -47,7 +47,7 @@ let meta=LS.get('gl2.meta')||{};
 let weeks=[4,12,0].includes(LS.get('gl2.weeks'))?LS.get('gl2.weeks'):4;
 let draft=LS.get('gl2.draft');
 let view='session',summary=null,pendingDay=null,stale=false,planDay=null,openPlan=null,openGroup=null,selDay=null,calM=null;
-let animCards=true;const openEx=new Set();
+const openEx=new Set();
 const savePlan=()=>{LS.set('gl2.plan',plan);markDirty()},saveS=()=>{LS.set('gl2.sessions',sessions);markDirty()},saveC=()=>{LS.set('gl2.custom',custom);markDirty()},saveMeta=()=>LS.set('gl2.meta',meta);
 
 const dayOf=id=>plan.days.find(d=>d.id===id)||plan.days[0];

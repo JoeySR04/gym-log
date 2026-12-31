@@ -39,10 +39,12 @@ function trackH(c,ms=380){const pg=$('#pager'),t0=performance.now();pg.style.tra
 function goEx(i,anim=true){const n=draft.order.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));const ch=i!==curI();draft.cur=i;saveDraft();renderStrip();fitPager(anim);centreDb($('#cards').children[i],false);
   if(ch){const tp=$('#pager').getBoundingClientRect().top-$('#strip').getBoundingClientRect().bottom;if(tp<0)scrollTo({top:Math.max(0,scrollY+tp),behavior:reduced()?'auto':'smooth'})}}
 const markList=()=>document.body.classList.toggle('inlist',smode==='list'&&document.body.classList.contains('insess'));
-function setMode(m,fromRow){
-  if(m===smode)return;const c=curI();
+/* inside a session: the exercise on screen, or the list */
+const sessPane=()=>$(smode==='one'?'#pager':'#xlist');
+function setMode(m){
+  if(m===smode)return;
   const upd=()=>{smode=m;markList();$('#pager').hidden=m!=='one';$('#xlist').hidden=m!=='list';if(m==='list')renderXList();renderStrip();if(m==='one'){fitPager(false);centreDb($('#cards').children[curI()],false)}window.scrollTo(0,0)};
-  if(m==='list')morph(upd,[['#pager',`.xr[data-k="${c}"]`]]);else morph(upd,[[`.xr[data-k="${c}"]`,'#pager']]);
+  slide(sessPane,m==='one'?1:-1,upd,{clip:below($('#strip'))});
 }
 function renderSession(dayAnim){
   ensure();const h=onHome();$('#home').hidden=!h;$('#sess').hidden=h;
@@ -57,12 +59,10 @@ function renderSession(dayAnim){
   if(!draft.order.length)smode='list';
   cs.innerHTML=draft.order.map((id,i)=>card(id,i)).join('');[...cs.children].forEach(c=>centreDb(c,false));
   $('#pager').hidden=smode!=='one';$('#xlist').hidden=smode!=='list';renderXList();renderStrip();
-  if(animCards){animCards=false;const p=cs.children[curI()];if(p)again(p,'in')}
   updBar();requestAnimationFrame(()=>fitPager(false));
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return null;c.outerHTML=card(id,i);requestAnimationFrame(()=>fitPager(true));const nc=$('#cards').children[i];centreDb(nc,false);return nc}
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=calFit();document.body.classList.toggle('calfit',cf);document.documentElement.classList.toggle('lock',home||cf||progFit());requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');const pf=progFit();document.documentElement.classList.toggle('lock',home||cf||pf);if((home||cf||pf)&&scrollY)scrollTo(0,0)})}
-const calFit=()=>view==='calendar';
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');const cf=view==='calendar';document.documentElement.classList.toggle('lock',home||cf||progFit());requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');const pf=progFit();document.documentElement.classList.toggle('lock',home||cf||pf);if((home||cf||pf)&&scrollY)scrollTo(0,0)})}
 /* Progression is held still like the calendar, unless the screen is so small that its rows need to scroll */
 const progFit=()=>{if(view!=='muscles')return false;const s=$('#v-muscles');return s.getBoundingClientRect().top+scrollY+s.offsetHeight+$('#nav').offsetHeight+($('#bar').classList.contains('show')?$('#bar').offsetHeight:0)<=innerHeight+1};
 function updBar(){markList();const n=doneCount(),sh=n>0;$('#bar').classList.toggle('show',sh);document.body.classList.toggle('hasbar',sh);sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
