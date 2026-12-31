@@ -42,7 +42,8 @@
 .mvp{overflow:hidden;touch-action:pan-y;transition:height .3s cubic-bezier(.3,.8,.25,1)}
 .mtrack{display:flex;align-items:flex-start;transition:transform .34s cubic-bezier(.3,.8,.25,1);will-change:transform}
 .mpg{flex:0 0 100%}
-.mr{width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 4.4em;align-items:center;gap:10px;min-height:46px;padding:4px 16px;border:0;border-top:1px solid var(--line);text-align:left;transition:transform .15s;background:none}
+.mr{width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 4.4em;align-items:center;gap:10px;min-height:46px;padding:4px 16px;border:0;border-top:1px solid var(--line);text-align:left;transition:transform .15s;
+  background:light-dark(color-mix(in srgb,var(--c) 13%,transparent),color-mix(in srgb,var(--c) 17%,transparent))} /* each row faintly in its muscle colour (Joey likes this: keep) */
 .mr:first-child{border-top:0}
 .mr:active{transform:scale(.97)}
 .mr .mn{font-weight:600;font-size:16px;line-height:1.15}
@@ -67,8 +68,8 @@
 .mxs{margin:6px 0 0;font-weight:600}.mxs b{font-size:20px}
 /* max lifts, and the figures: one card each, split into equal columns */
 .mx3,.figs{display:grid;background:var(--card);border-radius:20px;padding:4px 0}
-.mx3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.mxk{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:12px 8px 12px 16px;border:0;background:none;transition:transform .15s}
+.mx3{grid-template-columns:repeat(3,minmax(0,1fr));padding:0;overflow:hidden}
+.mxk{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:14px 8px 14px 16px;border:0;background:light-dark(color-mix(in srgb,var(--c) 13%,transparent),color-mix(in srgb,var(--c) 17%,transparent));transition:transform .15s}
 .mxk:active{transform:scale(.96)}
 .mxk>span{font-size:14px;font-weight:600;line-height:1.2}
 .mxk>b{font-size:28px;line-height:1}.mxk>b i{font:600 14px var(--fb);margin-left:2px}
@@ -93,7 +94,8 @@
 @media(min-width:600px){.fig span{font-size:14px}}
 .navseg{touch-action:none;user-select:none;-webkit-user-select:none}
 .chg{font:700 20px var(--fh);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
-.chev{color:var(--mute);transition:transform .3s;font-size:14px}
+/* a thin arrow, drawn to match the icons; it turns to point down when its row is open */
+.chev{flex:none;display:inline-block;width:9px;height:9px;margin:0 3px 0 1px;border:solid var(--mute);border-width:2px 2px 0 0;border-radius:1px;transform:rotate(45deg);transition:transform .3s}
 .gl{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.3,.8,.25,1)}
 .gl>div{overflow:hidden}
 .exr:active{background:color-mix(in srgb,var(--c) 10%,transparent)}
@@ -141,7 +143,6 @@ button.cd:active{transform:scale(.9)}
 .glist{border:0;border-radius:20px;background:var(--card);overflow:hidden;margin-bottom:12px}
 .glist .exr{padding-left:12px}
 .glist .exr:first-child{border-top:0}
-.dbox .exr .chev{font-size:12px}
 .dpg{will-change:transform;display:flow-root}
 .dbox .phs{margin:4px 0 12px}
 .dbox .mchk.lrn small{display:block;font-weight:400;font-size:14px;line-height:1.35;color:var(--mute)}

@@ -2,10 +2,10 @@
    bottom and back down. Nothing cross-fades or grows out of something else. */
 const SLIDE=320,EASE='cubic-bezier(.3,.8,.25,1)';
 let slideNow=null,navDir=0;
-/* the space between the header and the bottom of the screen: where whole screens slide */
-const pageClip=()=>{const t=$('.top').getBoundingClientRect().bottom;return{left:0,top:t,width:document.documentElement.clientWidth,height:innerHeight-t}};
+/* the space between the header (or the clock, once the header has scrolled away) and the bottom of the screen: where whole screens slide */
+const pageClip=()=>{const h=$('.top'),t=Math.max(h.getBoundingClientRect().bottom,parseFloat(getComputedStyle(h).paddingTop)||0);return{left:0,top:t,width:document.documentElement.clientWidth,height:innerHeight-t}};
 /* the space below an element (the session's progress bars, a pop-up's title) and inside another */
-const below=(bar,box)=>()=>{const t=bar.getBoundingClientRect().bottom,b=box?box.getBoundingClientRect():pageClip();return{left:b.left,top:t,width:b.width,height:b.top+b.height-t}};
+const below=(bar,box)=>()=>{const b=box?box.getBoundingClientRect():pageClip(),t=box?bar.getBoundingClientRect().bottom:Math.max(bar.getBoundingClientRect().bottom,parseFloat(getComputedStyle($('.top')).paddingTop)||0);return{left:b.left,top:t,width:b.width,height:b.top+b.height-t}};
 /* jump a running slide to its end */
 function slideEnd(){if(slideNow){const s=slideNow;slideNow=null;s.an.forEach(a=>a.cancel());if(s.end)s.end();s.host.remove()}}
 /* Slide the old content out and the new content in, side by side like two cards.

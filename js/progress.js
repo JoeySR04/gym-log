@@ -51,7 +51,7 @@ function stepPer(d){const k=PERS.indexOf(weeks),n=Math.max(0,Math.min(PERS.lengt
  vp.addEventListener('touchend',end,{passive:true});vp.addEventListener('touchcancel',end,{passive:true});
  /* mouse / trackpad users: the dots step through the periods too */
  $('#mDots').parentElement.addEventListener('click',e=>{if(e.target.closest('.ib'))return;const k=PERS.indexOf(weeks);weeks=PERS[(k+1)%PERS.length];LS.set('gl2.weeks',weeks);setPer(true)});}
-const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`Last: ${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${learning(id,h)?`${h.length}/${LEARN}`:pct(c)}</span><span class="chev">▶</span></button>`};
+const exRow=(id,k)=>{const h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c);return`<button class="exr" style="--k:${k}" data-ex="${esc(id)}"><span class="en">${esc(info(id).name)}<small>${L?`${esc(setTxt(L,L.best))} · ${esc(dshort(L.date))}`:'Not logged yet'}</small></span>${L?`<span class="badge ${s[0]}">${s[1]}</span>`:''}<span class="chg">${learning(id,h)?`${h.length}/${LEARN}`:pct(c)}</span><i class="chev" aria-hidden="true"></i></button>`};
 function exHTML(id){
   const e=info(id),h=hist(id),L=h[h.length-1],c=exChange(id,perW(weeks)),s=exStat(id,h,c),bw=L&&L.bw,noW=L&&bwOnly(L.sets),lr=learning(id,h),
     best=!h.length?null:bw?Math.max(...h.flatMap(p=>p.sets.map(t=>num(t.r)||0))):Math.round(Math.max(...h.map(p=>p.e1))),tm=Math.max(0,...maxHist(id).map(t=>t.top)),real=tm>0&&tm>=(best||0);

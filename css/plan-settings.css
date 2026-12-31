@@ -7,7 +7,7 @@
 .pc:first-child{border-top:0}
 .pc.open{background:color-mix(in srgb,var(--mc) 12%,var(--card))}
 #plist>.sub{margin:0;padding:16px}
-.pc.open .chev{transform:rotate(90deg)}
+.pc.open .chev{transform:rotate(135deg)}
 .pc.new{animation:up .3s ease both}
 .pc>button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:7px 16px;min-height:54px}
 .pc>button:active,.pc>button.press{transform:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -26,13 +26,31 @@
 .ptip{display:grid;gap:2px;margin-top:8px;font-size:14px;color:var(--mute)}
 .ptip input{min-height:42px;padding:0 10px;width:100%}
 .pact{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.pact button{min-height:42px;min-width:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-weight:600}
+.pact button{display:grid;place-items:center;min-height:42px;min-width:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-weight:600}
 .pact .rm{margin-left:auto;color:var(--hot)}
-.data{padding-top:12px}
-.data .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.data textarea{width:100%;padding:8px;font-size:14px}
-.ghf{display:grid;gap:8px;max-width:520px}
-.ghf label{display:grid;gap:3px;font-size:14px;color:var(--mute)}
-.ghf input{min-height:46px;padding:0 10px}
-.ghf .btn{justify-self:start}
+.data{padding-top:4px}
+/* settings: cards of rows with a small label above and a note below, like the iPhone's own Settings */
+.sh3{font:500 14px/1.3 var(--fb);letter-spacing:0;color:var(--mute);margin:20px 16px 8px}
+.sg{background:var(--card);border-radius:20px;overflow:hidden}
+.sr{width:100%;min-height:54px;display:flex;align-items:center;gap:12px;padding:8px 16px;border:0;background:none;text-align:left;font-weight:500;position:relative}
+.sr svg{flex:none}
+.sr em{margin-left:auto;font-style:normal;font-weight:400;font-size:14px;color:var(--mute)}
+.sr span+.chev{margin-left:auto}
+.sr:active,.sr.press{transform:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+/* the line between rows starts at the words, not the icon */
+.sg>*+.sr::before{content:'';position:absolute;top:0;left:50px;right:0;height:1px;background:var(--line)}
+.sr[aria-expanded=true] .chev{transform:rotate(135deg)}
+.gl.open{grid-template-rows:1fr}
+.sin{padding:2px 16px 16px;font-size:14px;color:var(--mute)}
+.sin p{margin:0 0 12px;line-height:1.45;overflow-wrap:anywhere}
+.sin .btn{background:var(--bg);border:0;color:var(--ink)}
+.sin .off{background:none;color:var(--hot);padding:0 8px}
+.sin label{line-height:1.45}
+.sft{margin:10px 16px 0;font-size:14px;line-height:1.4;color:var(--mute)}
+.ghf:not([hidden])+.row{margin-top:10px}
+.data .row{display:flex;flex-wrap:wrap;gap:8px}
+.data textarea{width:100%;padding:8px;margin:8px 0;font-size:16px}
+.ghf{display:grid;gap:10px;max-width:520px}
+.ghf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ghf input{min-height:46px;padding:0 12px}
 .ok{color:var(--good);font-weight:700}.bad{color:var(--hot);font-weight:700}

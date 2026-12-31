@@ -51,8 +51,6 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .cards.enter>.card{animation:up .38s ease both;animation-delay:calc(var(--i,0)*45ms)}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:10px 12px;transition:border-color .3s}
 .nm{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;text-align:left;min-height:40px}
-.nm .chev{color:var(--mute);font-size:12px;transition:transform .3s}
-.nm[aria-expanded=true] .chev{transform:rotate(90deg)}
 .more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s ease,opacity .32s ease}
 .more.open{grid-template-rows:1fr;opacity:1}
 .more>div{overflow:hidden}
@@ -72,7 +70,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .card.fin .no{animation:pop .5s ease,ring .7s ease-out}
 .card h3{font-size:20px;margin:0}
 .tg{color:var(--mute);font-size:16px;white-space:nowrap}
-.from{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.from{margin:4px 0 6px;font-size:14px;color:var(--mute)}
 .last{margin:2px 0 8px;font-size:14px;color:var(--mute)}
 .last .num{color:var(--ink);font-size:16px;margin-right:8px;white-space:nowrap}
 .aim{margin:8px 0 10px;font-size:14px;line-height:1.35;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--teal) 12%,transparent)}
@@ -80,7 +78,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .aim.up b{color:var(--good)}
 .aim.stall{background:none;border:1.5px dashed var(--hot)}
 .aim.new{background:none;padding:0}
-.tip{margin:-2px 0 10px;font-size:14px;line-height:1.4;color:var(--mute)}
+.tip{margin:12px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}
 .sh,.set{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 46px;gap:6px;align-items:center}
 .sh{font-size:14px;color:var(--mute);padding-bottom:4px}
 .sh span:nth-child(2),.sh span:nth-child(3){text-align:center}
@@ -116,7 +114,7 @@ body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .bar .rf{position:absolute;left:0;top:0;height:4px;width:calc(var(--rp,0)*100%);background:var(--onc);opacity:.55;transition:width 1s linear}
 .bar .primary{background:var(--iron);color:#f4f4ef}
 .rest{display:flex;align-items:baseline;gap:4px 8px;flex:1;flex-wrap:wrap;cursor:pointer}
-body.inlist .rest span::after{content:' ▶';font-size:12px;opacity:.8}
+body.inlist .rest span::after{content:'';display:inline-block;width:7px;height:7px;margin-left:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-1px) rotate(45deg);opacity:.8}
 body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .rest b{font-size:34px}
 .bar.ready .rest b{animation:pop .5s ease}
@@ -167,12 +165,10 @@ body:not(.insess) .rest span::after{content:' · tap to return';opacity:.8}
 .pl0{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw .9s ease both}
 /* ---------- session: one exercise at a time ---------- */
 .strip{display:flex;gap:5px;width:100%;padding:12px 0 10px;margin:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
-/* second header: stays under the coloured one however far the session is scrolled */
-.strip{position:sticky;top:var(--hh,64px);z-index:4;width:auto;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw);background:var(--bg)}
+/* the progress bars run edge to edge and scroll away with the title, so nothing sits on top of the exercise */
+.strip{position:relative;width:auto;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw)}
 #sess .strip{width:calc(100% + 2*max(16px,4vw))}
-.strip::after{content:'';position:absolute;left:0;right:0;top:100%;height:6px;pointer-events:none;background:linear-gradient(var(--bg),transparent)}
-body.insess .top::after{opacity:0}
-#notice{scroll-margin-top:calc(var(--hh,64px) + 40px)}
+#notice{scroll-margin-top:calc(var(--st) + 40px)}
 .strip i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background-color .3s,transform .3s}
 .strip i.part{background:color-mix(in srgb,var(--dc) 55%,var(--line))}
 .strip i.done{background:var(--dc)}
@@ -190,16 +186,14 @@ body.insess .top::after{opacity:0}
 .xn{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .xn small{flex:none;font-size:20px;font-weight:600;letter-spacing:0;color:var(--mute);white-space:nowrap}
 .card .last{margin:0 0 10px}
-.card .aim{margin:0 0 12px;border-left:4px solid var(--teal);border-radius:4px}
-.card .aim.up{border-left-color:var(--good)}
-.card .aim.stall{border:1.5px dashed var(--hot)}
-.card .aim.new{border:0}
+/* what to do today: a plain line, no box */
+.card .aim{margin:0 0 12px;padding:0;border:0;background:none}
+.card .aim.stall b{color:var(--hot)}
 .eqw{border-radius:20px;padding:12px;margin:0 0 12px;background:var(--card)}
-.bbh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.bbh{display:grid;justify-items:center;gap:0}
 .bbh .tot{font:700 34px/1 var(--fh);color:var(--ink);border:0;background:none;padding:2px 4px;min-height:44px;transition:transform .12s}
 .bbh .tot:active{transform:scale(.94)}
-.bbh span{font-size:14px;color:var(--mute);line-height:1.3}
-.bbh .r{text-align:right}
+.bbh span{font-size:14px;color:var(--mute);line-height:1.3;min-height:1.3em}
 .plwrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.25,1)}
 .bbw.fold .plwrap{grid-template-rows:0fr}
 .plwrap>div{overflow:hidden}
@@ -221,9 +215,10 @@ body.insess .top::after{opacity:0}
 .dbb svg{flex:none;width:96px;height:48px;color:var(--ink)}
 .dbb b{font-size:34px;line-height:1}
 .dbb span{display:block;font-size:14px;color:var(--mute)}
-.dbb i{font-style:normal}
-.dbwrap .dbrow,.dbwrap .dbrow+p{transition:opacity .25s}
-.dbwrap:not(.open) .dbrow,.dbwrap:not(.open) .dbrow+p{opacity:0}
+.dbb .chev{margin-left:auto;margin-right:6px}
+.dbb[aria-expanded=true] .chev{transform:rotate(135deg)}
+.dbwrap .dbrow{transition:opacity .25s}
+.dbwrap:not(.open) .dbrow{opacity:0}
 .dbwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.25,1)}
 .dbwrap.open{grid-template-rows:1fr}
 .dbwrap>div{overflow:hidden}
@@ -234,39 +229,46 @@ body.insess .top::after{opacity:0}
 .dbi svg{width:56px;height:34px}
 .dbi span{font:700 16px var(--fh)}
 .dbi.on{color:var(--ink);border-color:var(--ink);transform:scale(1.08)}
-.dbrow+p{margin:4px 0 0;text-align:center;font-size:12px;color:var(--mute)}
-.sets .set{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 50px;padding:4px 0}
-.sets .set.cmp{min-height:52px;border-bottom:1px solid var(--line)}
+/* all the sets share one card */
+.sets{background:var(--card);border-radius:20px;overflow:hidden}
+.sets .set{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 50px;padding:4px 12px 4px 14px;border-bottom:1px solid var(--line)}
+.sets .set:last-child{border-bottom:0}
+.sets .set.cmp{min-height:56px}
 /* a ticked set shrinks a little */
-.sets .set.cmp.done{min-height:40px;padding:1px 0;transition:min-height .25s}
+.sets .set.cmp.done{min-height:44px;padding-block:1px;transition:min-height .25s}
 .sets .set.cmp.done .sv{min-height:36px}
 .sets .set.cmp.done .sv b{font-size:20px}
 .sets .set.cmp.done .tick{height:36px}
-.sets .set.foc{border-radius:12px;padding:8px 8px 8px 6px;margin:4px -8px 4px -6px;background:var(--card)}
+.sets .set.foc{padding-block:10px}
 .sv{display:flex;align-items:baseline;justify-content:center;gap:4px;border:0;background:none;padding:0;min-height:44px;align-items:center;color:var(--mute);font-size:14px}
 .sv b{font:700 20px var(--fh);color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block}
 .set.done .sv b{color:var(--ink)}
 .sets .step{height:50px}
 .sets .step input{font-size:20px}
 .sets .tick{height:50px}
-.card .cf{margin:6px 0 0 -6px}
+/* what you can do to the exercise: a row of equal buttons */
+.card .cf{display:flex;flex-wrap:nowrap;gap:8px;margin:12px 0 0}
+.card .cf:empty{display:none}
+.card .cf .lnk{flex:1 1 0;padding:0 4px;border-radius:12px;background:var(--card);color:var(--ink);font-size:14px;white-space:nowrap}
 .nxt{width:100%;margin-top:10px;padding:12px 0 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center}
 .nxt b{color:var(--ink);font-weight:600}
 .nxt:active{opacity:.6}
 /* the list of every exercise in the session */
-.xlist{padding-bottom:8px}
-.xr{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 0;transition:transform .15s}
-.xr:active{transform:scale(.97)}
+.xlist{padding:4px 0 8px}
+#xrows{background:var(--card);border-radius:20px;overflow:hidden}
+#xrows>.sub{margin:0;padding:16px}
+.xr{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 14px;transition:background-color .2s}
+.xr:last-child{border-bottom:0}
+.xr:active,.xr.press{transform:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .xr .no{background:var(--mc);color:var(--onc)}
 .xr .no svg{width:18px;height:18px}
 .xr .xt{flex:1;font:700 20px/1.1 var(--fh)}
 .xr.cur .xt{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.xr .chev{color:var(--mute)}
 /* the exercise in progress: outlined in its muscle colour */
-.xr.now{border:2.5px solid var(--mc);border-radius:12px;padding:6px 10px;margin:4px 0}
+.xr.now{box-shadow:inset 0 0 0 2.5px var(--mc);border-radius:20px}
 .xr.now .xt{text-decoration:none}
 /* a finished exercise: the row fills with its muscle colour and says Done */
-.xr.done{background:color-mix(in srgb,var(--mc) 22%,transparent);border-radius:12px;border-bottom-color:transparent;padding:6px 10px;margin:2px 0}
+.xr.done{background:color-mix(in srgb,var(--mc) 22%,transparent)}
 .xr.done .xt{opacity:.85}
 .xr.done .chev{display:none}
 .xr .dn{display:none;font:700 12px/1 var(--fb);background:var(--mc);color:var(--onc);padding:5px 8px;border-radius:999px}
@@ -284,3 +286,5 @@ body.insess .top::after{opacity:0}
 .pi.cur{opacity:.45}
 .cust{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 .cust input,.cust select{min-height:44px;padding:0 10px;width:100%}
+/* the smallest phones: thinner − and + so a weight like 67.5 still fits */
+@media(max-width:360px){.sets .set{gap:4px;padding-inline:10px 8px;grid-template-columns:16px minmax(0,1.15fr) minmax(0,1fr) 44px}.sets .step button{width:26px}.sets .step input{font-size:16px}}

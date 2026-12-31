@@ -18,7 +18,7 @@ function reorder(){
 function reorderCards(){if(!reorder())return;const cs=$('#cards');cs.innerHTML=draft.order.map((id,i)=>card(id,i)).join('');[...cs.children].forEach(c=>centreDb(c,false));fitPager(false)}
 const curI=()=>Math.min(Math.max(0,draft.cur|0),Math.max(0,draft.order.length-1));
 function renderStrip(){const c=curI();$('#strip').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length;return`<i class="${n&&n>=x.sets.length?'done':n?'part':''}${i===c&&smode==='one'?' cur':''}" data-s="${i}"></i>`}).join('')}
-function renderXList(){const c=curI(),ip=inProg();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}${id===ip?' now':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}${x.max?' max test':''}</span><span class="dn">Done</span><span class="chev">▶</span></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
+function renderXList(){const c=curI(),ip=inProg();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}${id===ip?' now':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}${x.max?' max test':''}</span><span class="dn">Done</span><i class="chev" aria-hidden="true"></i></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
 function fitPager(anim){
   const cs=$('#cards'),pg=$('#pager'),c=curI(),p=cs.children[c];
   if(!anim){cs.classList.add('drag');pg.style.transition='none'}
@@ -37,7 +37,7 @@ function flipRows(c,old){if(!c||reduced())return;let any=false;
 function trackH(c,ms=380){const pg=$('#pager'),t0=performance.now();pg.style.transition='none';
   const f=()=>{pg.style.height=c.offsetHeight+'px';if(performance.now()-t0<ms)requestAnimationFrame(f);else pg.style.transition=''};requestAnimationFrame(f)}
 function goEx(i,anim=true){const n=draft.order.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));const ch=i!==curI();draft.cur=i;saveDraft();renderStrip();fitPager(anim);centreDb($('#cards').children[i],false);
-  if(ch){const tp=$('#pager').getBoundingClientRect().top-$('#strip').getBoundingClientRect().bottom;if(tp<0)scrollTo({top:Math.max(0,scrollY+tp),behavior:reduced()?'auto':'smooth'})}}
+  if(ch&&scrollY>0)scrollTo({top:0,behavior:reduced()?'auto':'smooth'})}
 const markList=()=>document.body.classList.toggle('inlist',smode==='list'&&document.body.classList.contains('insess'));
 /* inside a session: the exercise on screen, or the list */
 const sessPane=()=>$(smode==='one'?'#pager':'#xlist');
