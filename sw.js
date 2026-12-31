@@ -1,7 +1,7 @@
 // Keeps the app working with poor gym signal: every file is saved on the phone and served from there.
 // Bump the number in C on every change, or phones will never see it. The new version downloads in full in the background, then shows
 // the next time the app is opened, so the phone never runs a mix of old and new files. A new file must be added to FILES.
-const C='gym-log-v73';
+const C='gym-log-v74';
 const FILES=[
   './','index.html','manifest.json','css/base.css','css/session.css',
   'css/progress-calendar.css','css/plan-settings.css','css/finish.css','js/exercises.js','js/state.js',

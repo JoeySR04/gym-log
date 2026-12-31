@@ -162,6 +162,15 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .est{fill:none;stroke-width:2;stroke-dasharray:4 4;stroke-linejoin:round;opacity:.75;animation:fade .6s ease both}
 .pl0{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw .9s ease both}
 /* ---------- session: one exercise at a time ---------- */
+/* one bar per exercise. The gap above and below is part of the button, so it's an easy target */
+.strip{display:flex;gap:5px;width:100%;margin:0;padding:12px 0 14px;border:0;background:none}
+.strip i{flex:1;height:5px;border-radius:3px;background:light-dark(#d1d1d6,#3a3a3c);transition:background-color .3s,transform .3s}
+.strip i.part{background:color-mix(in srgb,var(--dc) 50%,light-dark(#d1d1d6,#3a3a3c))}
+.strip i.done{background:var(--dc)}
+.strip i.cur{background:var(--ink);transform:scaleY(1.4)}
+.strip:active,.strip.press{transform:none}.strip:active i,.strip.press i{transform:scaleY(1.8)}
+.strip i.pop{animation:pop .45s ease}
+.strip:empty{display:none}
 #notice{scroll-margin-top:calc(var(--st) + 40px)}
 .pager{overflow:hidden;overflow:clip;/* clip: nothing (a focus, a tap) can nudge the row of cards sideways */margin-inline:calc(-1*max(16px,4vw));touch-action:pan-y;transition:height .32s cubic-bezier(.3,.8,.25,1)}
 .pager .cards{display:flex;align-items:flex-start;gap:0;will-change:transform;transition:transform .34s cubic-bezier(.3,.8,.25,1)}
@@ -256,7 +265,7 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .nxt b{color:var(--ink);font-weight:600}
 .nxt:active{opacity:.6}
 /* the list of every exercise in the session */
-.xlist{padding:12px 0 8px}
+.xlist{padding:0 0 8px}
 #xrows{background:var(--card);border-radius:26px;overflow:hidden}
 #xrows>.sub{margin:0;padding:16px}
 .xr{width:100%;display:flex;align-items:center;gap:12px;position:relative;min-height:60px;border:0;background:none;text-align:left;padding:6px 16px;transition:background-color .2s}

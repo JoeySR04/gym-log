@@ -17,8 +17,10 @@ function reorder(){
 /* same, with the cards already on the page moved to match; the card on screen stays on screen */
 function reorderCards(){if(!reorder())return;const cs=$('#cards');cs.innerHTML=draft.order.map((id,i)=>card(id,i)).join('');[...cs.children].forEach(c=>centreDb(c,false));fitPager(false)}
 const curI=()=>Math.min(Math.max(0,draft.cur|0),Math.max(0,draft.order.length-1));
-/* the line under the title: which exercise this is, or how many are finished. Tapping it swaps between the exercise and the list */
-function renderStrip(){const c=curI(),n=draft.order.length,f=draft.order.filter(id=>nDone(draft.ex[id])&&!isPart(id)).length;$('#strip').innerHTML=n?`${smode==='one'?`${c+1} of ${n}`:`${f} of ${n} done`}<i class="chev" aria-hidden="true"></i>`:'';syncGo()}
+/* the bars under the title: one per exercise, filled when it's finished, half-tinted when it's started, dark for the one on screen.
+   Tapping them swaps between the exercise and the list */
+function renderStrip(){const c=curI(),n=draft.order.length,f=draft.order.filter(id=>nDone(draft.ex[id])&&!isPart(id)).length;$('#strip').innerHTML=draft.order.map((id,i)=>`<i class="${isPart(id)?'part':nDone(draft.ex[id])?'done':''}${i===c&&smode==='one'?' cur':''}"></i>`).join('');
+  $('#strip').setAttribute('aria-label',`${f} of ${n} exercises done. Tap to ${smode==='one'?'see every exercise':'go back to the exercise'}`);syncGo()}
 const xSub=(id,x,n,all)=>{const e=info(id),w=num((x.sets.find(t=>!t.d)||x.sets[0]||{}).w);return x.max?'Single attempts':all?`${n} set${n>1?'s':''} done`:n?`${n} of ${x.sets.length} sets done`:`${x.sets.length} × ${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`}${w>0?`, ${esc(fmt(w))} kg`:''}`};
 function renderXList(){const c=curI(),ip=inProg();$('#xrows').innerHTML=draft.order.map((id,i)=>{const x=draft.ex[id],n=x.sets.filter(t=>t.d).length,all=n&&n>=x.sets.length;return`<button class="xr${all?' done':''}${i===c?' cur':''}${id===ip?' now':''}" data-k="${i}" style="--k:${i};--mc:${mcol(info(id).m)}"><span class="no">${all?CHECK:i+1}</span><span class="xt">${esc(info(id).name)}${x.max?' max test':''}<small>${xSub(id,x,n,all)}</small></span><i class="chev" aria-hidden="true"></i></button>`}).join('')||'<p class="sub">Nothing planned for this day. Add exercises in Plan, or add one for today below.</p>'}
 function fitPager(anim){

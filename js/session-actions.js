@@ -87,7 +87,7 @@ $('#cards').addEventListener('click',ev=>{
       const oh=rowHs(c);reorderCards();const nc=rerenderCard(id),nr=nc.querySelector(`.set[data-j="${j}"]`);if(t.d&&nr)again(nr,'pop');flipRows(nc,oh);
       const all=x.sets.every(s=>s.d);
       saveDraft();updBar();renderStrip();
-      if(all&&!was){burst(nc.querySelector('.sets'));try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
+      if(all&&!was){const sg=$('#strip').children[draft.order.indexOf(id)];if(sg)again(sg,'pop');burst(nc.querySelector('.sets'));try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
         /* exercise finished: after the celebration, go back to the list */
         setTimeout(()=>{if(smode==='one'&&document.body.classList.contains('insess')&&draft.order[curI()]===id&&draft.ex[id]&&draft.ex[id].sets.every(s=>s.d))setMode('list')},1100)}
       if(stale||pendingDay)renderNotice();return}
@@ -144,7 +144,7 @@ const GLIDE=167;/* ms: how far a flick coasts (same reach as before) */
    if(b===k&&Math.abs(dx)>=14&&Math.abs(dx)>=far*.6)b=(dx<0?k.nextElementSibling:k.previousElementSibling)||k;
    rackTo(r,b)};
  cs.addEventListener('pointerup',up);cs.addEventListener('pointercancel',up);}
-/* the line under the title: tap for the list of every exercise; tap a row to open it full screen */
+/* the bars under the title: tap for the list of every exercise; tap a row to open it full screen */
 $('#strip').addEventListener('click',()=>setMode(smode==='one'?'list':'one'));
 $('#xrows').addEventListener('click',e=>{const r=e.target.closest('.xr');if(!r)return;draft.cur=+r.dataset.k;saveDraft();setMode('one')});
 /* swipe left/right between exercises; the next one follows the finger */

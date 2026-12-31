@@ -24,7 +24,7 @@ if(d==='light')document.querySelector('meta[name=apple-mobile-web-app-status-bar
 <body>
 <header class="top"><div class="wrap topin">
 <button class="hb" id="homeBtn" aria-label="Back to the day picker"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-<div class="tt"><h1 id="title">Gym log</h1><button id="strip" aria-label="Show every exercise in this session"></button></div>
+<h1 id="title">Gym log</h1>
 <span class="el" id="elapsed" aria-label="Session time"><small>Session</small><b class="num" id="elT">0:00</b></span>
 </div></header>
 
@@ -32,6 +32,7 @@ if(d==='light')document.querySelector('meta[name=apple-mobile-web-app-status-bar
 <section id="v-session" class="wrap">
 <div id="home" class="home" hidden><div id="summary"></div><div class="bigs" id="bigs"></div></div>
 <div id="sess">
+<button class="strip" id="strip" aria-label="Show every exercise in this session"></button>
 <div id="notice"></div>
 <div class="pager" id="pager"><div class="cards" id="cards"></div></div>
 <div class="xlist" id="xlist" hidden><div id="xrows"></div>
