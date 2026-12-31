@@ -25,15 +25,13 @@
 .bar>.rest{padding:10px 0 10px 16px;gap:4px 8px}
 .bar>button,.bar>.primary{margin:0 10px 0 12px}
 .bar .rf{left:24px;top:6px;width:calc(var(--rp,0)*(100% - 48px));border-radius:0 0 3px 3px}
-/* header (Joey, 30 Dec 2026): no bar, the title sits straight on the page. In a session its icon stands beside it in the session's colour. */
-.top{background:var(--bg)}
-html.lock .top{background:none}html.lock .top::after{opacity:0}/* nothing scrolls under it there, so no edge shows */
+/* header (Joey, 30 Dec 2026): no bar, the title sits straight on the page and scrolls away with it (31 Dec). In a session its icon stands beside it in the session's colour. */
 .topin{min-height:52px}
 @media(max-width:350px){.top h1{font-size:28px}}
 .hi{color:light-dark(color-mix(in srgb,var(--c) 85%,#000),var(--c));opacity:1}
 body:not(.insess) .hi{display:none}
 body.insess .hb{background:var(--card)}
 body.insess .hb:active,body.insess .hb.press{background:var(--line)}
-/* the iPhone clock is always white on a home-screen app, so in light mode a soft teal fade sits behind it (only as tall as the clock area,
-   so it's not there in a browser). ::before carries the colour on up for when the page is pulled down. */
-.top::before{content:'';position:absolute;left:0;right:0;bottom:calc(100% - var(--st));height:60vh;pointer-events:none;background:linear-gradient(0deg,light-dark(transparent,var(--bg)),light-dark(var(--main),var(--bg)) min(16px,calc(var(--st)*.28)))}
+/* the iPhone clock is always white on a home-screen app, so in light mode a soft teal fade sits behind it. It stays put while the page and its
+   title scroll up underneath, is only as tall as the clock area (so it's not there in a browser), and carries on up for when the page is pulled down. */
+body::before{content:'';position:fixed;left:0;right:0;top:calc(var(--st) - 60vh);height:60vh;z-index:6;pointer-events:none;background:linear-gradient(0deg,transparent,light-dark(var(--main),var(--bg)) min(16px,calc(var(--st)*.28)))}

@@ -51,7 +51,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:va
 .h3{font-size:28px;margin:26px 0 10px}
 
 /* header */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--ink);padding-top:var(--st)}
+.top{position:relative;z-index:5;background:var(--bg);color:var(--ink);padding-top:var(--st)}
 .topin{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:60px;padding-block:8px}
 @media (display-mode:standalone){.top{padding-top:calc(var(--st) + 6px)}}
 .hi{display:block;width:34px;height:34px;opacity:.4;flex:none}
@@ -159,11 +159,10 @@ body.insess .el{display:flex;flex-direction:column;align-items:flex-end;line-hei
 /* portrait only: iPhone home-screen apps can't lock rotation, so landscape phones get a turn-back screen */
 .rot{display:none}
 @media (orientation:landscape) and (max-height:520px){.rot{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--band);color:var(--bi);font-size:20px;text-align:center}html,body{overflow:hidden}}
-/* soft fade where the page meets the header and the bottom bar */
-.top::after,.nav::before,.bar::before{content:'';position:absolute;left:0;right:0;height:18px;pointer-events:none;transition:opacity .3s}
-.top::after{top:100%;background:linear-gradient(var(--bg),transparent)}
+/* soft fade where the page meets the bottom bar */
+.nav::before,.bar::before{content:'';position:absolute;left:0;right:0;height:18px;pointer-events:none;transition:opacity .3s}
 .nav::before,.bar::before{bottom:100%;background:linear-gradient(transparent,var(--bg))}
-body.onhome .top::after,body.onhome .nav::before,body.hasbar .nav::before,.bar:not(.show)::before{opacity:0}
+body.onhome .nav::before,body.hasbar .nav::before,.bar:not(.show)::before{opacity:0}
 /* toast, sheet */
 .toast{position:fixed;left:50%;bottom:calc(max(var(--navv,0px) + var(--bh,0px),var(--sb)) + 16px);width:max-content;text-align:center;transform:translate(-50%,24px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,.8,.25,1);z-index:30;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}

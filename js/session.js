@@ -37,7 +37,7 @@ function flipRows(c,old){if(!c||reduced())return;let any=false;
 function trackH(c,ms=380){const pg=$('#pager'),t0=performance.now();pg.style.transition='none';
   const f=()=>{pg.style.height=c.offsetHeight+'px';if(performance.now()-t0<ms)requestAnimationFrame(f);else pg.style.transition=''};requestAnimationFrame(f)}
 function goEx(i,anim=true){const n=draft.order.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));const ch=i!==curI();draft.cur=i;saveDraft();renderStrip();fitPager(anim);centreDb($('#cards').children[i],false);
-  if(ch){const tp=$('#pager').getBoundingClientRect().top-$('#strip').getBoundingClientRect().bottom;if(tp<0)scrollTo({top:Math.max(0,scrollY+tp),behavior:reduced()?'auto':'smooth'})}}
+  if(ch&&scrollY>0)scrollTo({top:0,behavior:reduced()?'auto':'smooth'})}
 const markList=()=>document.body.classList.toggle('inlist',smode==='list'&&document.body.classList.contains('insess'));
 /* inside a session: the exercise on screen, or the list */
 const sessPane=()=>$(smode==='one'?'#pager':'#xlist');
