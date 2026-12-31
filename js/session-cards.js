@@ -33,12 +33,12 @@ const focJ=x=>{if(Number.isInteger(x.f)&&x.sets[x.f])return x.f;const k=x.sets.f
 function eqHTML(e,x){
   const j=focJ(x),w=num(x.sets[j]&&x.sets[j].w);
   if(isBar(e)){const wv=Number.isFinite(w)?w:0,own=x.sets[j]&&x.sets[j].p;
-    return`<div class="eqw bbw${plFold?' fold':''}"><div class="bbh"><span class="l">Set ${j+1}</span><button class="tot num" data-a="plfold" aria-expanded="${!plFold}" aria-label="${wv?esc(fmt(wv))+' kg':'No weight'}. Tap to ${plFold?'show':'hide'} the plates">${wv?esc(fmt(wv))+' kg':'– kg'}</button><span class="r">${esc(sideTxt(wv,own))}</span></div>${barSVG(wv,own)}
+    return`<div class="eqw bbw${plFold?' fold':''}"><div class="bbh"><button class="tot num" data-a="plfold" aria-expanded="${!plFold}" aria-label="${wv?esc(fmt(wv))+' kg':'No weight'}. Tap to ${plFold?'show':'hide'} the plates">${wv?esc(fmt(wv))+' kg':'– kg'}</button><span class="r">${esc(sideTxt(wv,own))}</span></div>${barSVG(wv,own)}
 <div class="plwrap"><div><div class="plates">${PLATES.map(p=>`<button class="plb" data-a="plate" data-p="${p[0]}" aria-label="Add a ${fmt(p[0])} kg plate each side">${plateFace(p)}<small>${fmt(p[0])}</small></button>`).join('')}</div></div></div></div>`}
   /* every other lift gets a rack too: dumbbells for dumbbell lifts, kettlebells (1–200 kg) for machines, cables and the rest */
   const kind=isDb(e)?'db':'kb',wv=Number.isFinite(w)?w:0,o=!dbShut.has(e.id),list=rackList(e,wv);
-  return`<div class="eqw dbw"><button class="dbb" data-a="dbopen" aria-expanded="${o}">${RICON[kind](wv||10)}<div><b class="num">${wv||e.eq==='Bodyweight'?esc(fmt(wv))+' kg':'– kg'}</b><span>${kind==='db'?'Each dumbbell':e.eq==='Bodyweight'?'Added weight':'Weight'} · set ${j+1} · tap to <i>${o?'close':'open'}</i></span></div></button>
-<div class="dbwrap${o?' open':''}"><div>${`<div class="dbrow" data-id="${esc(e.id)}" data-kind="${kind}">${list.map(k=>`<button class="dbi${k===wv?' on':''}" data-a="dbpick" data-k="${k}">${RICON[kind](k)}<span>${fmt(k)}</span></button>`).join('')}</div><p>Swipe along to the weight you’re using, or tap one</p>`}</div></div></div>`;
+  return`<div class="eqw dbw"><button class="dbb" data-a="dbopen" aria-expanded="${o}">${RICON[kind](wv||10)}<div><b class="num">${wv||e.eq==='Bodyweight'?esc(fmt(wv))+' kg':'– kg'}</b><span>${kind==='db'?'Each dumbbell':e.eq==='Bodyweight'?'Added weight':'Weight'}</span></div><i class="chev" aria-hidden="true"></i></button>
+<div class="dbwrap${o?' open':''}"><div>${`<div class="dbrow" data-id="${esc(e.id)}" data-kind="${kind}">${list.map(k=>`<button class="dbi${k===wv?' on':''}" data-a="dbpick" data-k="${k}">${RICON[kind](k)}<span>${fmt(k)}</span></button>`).join('')}</div>`}</div></div></div>`;
   return'';
 }
 /* a max test: warm-up weights to follow, then single attempts marked made or missed. The next weight is worked out from the last attempt */
@@ -61,7 +61,7 @@ ${eqHTML(e,x)}
 <button class="try no-" data-a="miss">Missed</button><button class="try yes" data-a="made">Made</button></div>`
 :`<div class="set cmp done" data-j="${j}"><span class="n num">${j+1}</span><span class="sv"><b>${esc(t.w)}</b>kg</span><span class="res ${t.ok?'ok':'bad'}">${t.ok?'Made':'Missed'}</span>${j===lastDone?'<button class="lnk" data-a="untry">Undo</button>':'<span></span>'}</div>`).join('')}</div>
 <div class="cf">${fin?tr.length<MAXTRIES?'<button class="lnk" data-a="moretry">+ Attempt</button>':'':tr.length?'<button class="lnk" data-a="endtry">Finish test</button>':`${doneCount()?'':'<button class="lnk" data-a="nomax">Do normal sets instead</button>'}<button class="lnk" data-a="skip">Skip</button>`}</div>
-${ne?`<button class="nxt" data-a="next"><span>Next: <b>${esc(ne.name)}</b>, ${nxTxt(nx,ne,nw)}</span><span class="chev">▶</span></button>`:''}
+${ne?`<button class="nxt" data-a="next"><span>Next: <b>${esc(ne.name)}</b>, ${nxTxt(nx,ne,nw)}</span><i class="chev" aria-hidden="true"></i></button>`:''}
 </article>`}
 function card(id,i){
   if(draft.ex[id].max)return maxCard(id,i);
@@ -81,7 +81,7 @@ ${eqHTML(e,x)}
 :`<div class="set cmp${t.d?' done':''}" data-j="${j}"><span class="n num">${j+1}</span><button class="sv" data-a="focus" aria-label="Edit set ${j+1}"><b>${esc(t.w)||'–'}</b>kg</button><button class="sv" data-a="focus" aria-label="Edit set ${j+1}"><b>${esc(t.r)||'–'}</b>reps</button><button class="tick" data-a="tick" aria-pressed="${t.d}" aria-label="${t.d?'Undo':'Log'} set ${j+1}">${CHECK}</button></div>`).join('')}</div>
 <div class="cf"><button class="lnk" data-a="add">+ Set</button>${x.sets.length>1?'<button class="lnk" data-a="del">− Set</button>':''}<button class="lnk" data-a="swap">Swap</button><button class="lnk" data-a="skip">Skip</button></div>
 ${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}
-${ne?`<button class="nxt" data-a="next"><span>Next: <b>${esc(ne.name)}</b>, ${nxTxt(nx,ne,nw)}</span><span class="chev">▶</span></button>`:''}
+${ne?`<button class="nxt" data-a="next"><span>Next: <b>${esc(ne.name)}</b>, ${nxTxt(nx,ne,nw)}</span><i class="chev" aria-hidden="true"></i></button>`:''}
 </article>`;
 }
 function renderNotice(){
@@ -89,7 +89,7 @@ function renderNotice(){
   if(stale)h=`<div class="notice"><p>Unfinished ${esc(dayOf(draft.day).short)} session from ${esc(dlabel(draft.date))}: ${n} set${pl} ticked.</p><button class="btn" data-n="save">Save it</button><button class="btn" data-n="discard">Discard</button></div>`;
   else if(pendingDay)h=`<div class="notice"><p>You've ticked ${n} set${pl} of ${esc(dayOf(draft.day).short)}. Switch to ${esc(dayOf(pendingDay).short)} and clear them?</p><button class="btn" data-n="switch">Switch</button><button class="btn" data-n="keep">Keep going</button></div>`;
   else if(!n&&!draft.noMax&&!draft.order.some(id=>draft.ex[id].max)&&(mo=maxOffer(draft.day)))h=`<div class="notice calm"><p><b>${esc(mo.name)} max test is due.</b> About ${MAXMINS} minutes: warm-ups, then 3 to 5 single lifts. Other exercises are trimmed to fit.</p><button class="btn" data-n="maxgo">Test today</button><button class="btn" data-n="maxno">Next time</button></div>`;
-  else if(!sessions.length)h=`<div class="notice calm"><p>New here? Bring your old log across from Settings → Your data → Restore from file.</p><button class="btn" data-n="toplan">Go there</button></div>`;
+  else if(!sessions.length)h=`<div class="notice calm"><p>New here? Bring your old log across from Settings, then Restore from file.</p><button class="btn" data-n="toplan">Go there</button></div>`;
   else if(!doneCount()&&ghOn()&&gh.err)h=`<div class="notice"><p>Automatic backup isn’t working. ${esc(gh.err)}</p><button class="btn" data-n="toplan">Fix it</button></div>`;
   else if(!doneCount()&&!ghOn()&&(!meta.lastBackup||ago(meta.lastBackup)>=14))h=`<div class="notice calm"><p>Your log only lives on this phone. Turn on automatic backup so a lost phone doesn’t lose it.</p><button class="btn" data-n="toplan">Set it up</button></div>`;
   $('#notice').innerHTML=h;

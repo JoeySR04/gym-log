@@ -12,8 +12,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" href="fonts/chakra-petch-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/chakra-petch-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>{let t=null;try{t=JSON.parse(localStorage.getItem('gl2.theme'))}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
@@ -47,7 +45,7 @@
 </section>
 
 <section id="v-muscles" class="wrap" hidden>
-<div class="mcard" id="mcard"><div class="mhd"><span class="mt"><b id="mPer"></b><button class="ib" data-info="mi1" aria-expanded="false" aria-controls="mi1" aria-label="More info"><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2v8L10 6z"/></svg></button></span><span class="mdots" id="mDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div class="mcard" id="mcard"><div class="mhd"><span class="mt"><b id="mPer"></b><button class="ib" data-info="mi1" aria-expanded="false" aria-controls="mi1" aria-label="More info"><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5l4.5 4.5L4 10.5"/></svg></button></span><span class="mdots" id="mDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <div class="mi" id="mi1" inert><p>Change between the first and latest session of each lift in the period: heavier weight first, then more reps. Swipe the card for 4 weeks, 12 weeks or all time; tap a muscle for its lifts.</p></div>
 <div class="mvp" id="mvp"><div class="mtrack" id="mTrack"></div></div></div>
 <div class="mx3" id="mxRows"></div>
@@ -64,23 +62,33 @@
 <nav class="seg light" id="planSeg" aria-label="Day"><span class="ind" aria-hidden="true"></span></nav>
 <div id="plist"></div>
 <button class="addx" id="planAdd">+ Add exercise</button>
-<p class="sub">Changes save as you make them. Hit the top of the rep range on every set and the session screen tells you to add the increment next time. On the day, the app adds or trims sets so the session lands near an hour at your pace.</p>
+<p class="sft">Changes save as you make them. Hit the top of the rep range on every set and the session screen tells you to add the increment next time. On the day, the app adds or trims sets so the session lands near an hour at your pace.</p>
 <div class="row"><button class="lnk" id="resetPlan">Restore my original plan</button></div>
 </section>
 <section id="v-settings" class="wrap" hidden>
 <div class="data">
-<h3 class="h3" style="margin-top:4px">Automatic backup</h3>
-<p class="sub" id="ghStat"></p>
+<h3 class="sh3">Backup</h3>
+<div class="sg">
+<button class="sr" id="ghRow" aria-expanded="false" aria-controls="ghBox"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.3 4.3 0 0 1-.4-8.6 5.8 5.8 0 0 1 11.1-.6 4.6 4.6 0 0 1-.4 9.2z"/></svg><span>Automatic backup</span><em id="ghNote"></em><i class="chev" aria-hidden="true"></i></button>
+<div class="gl" id="ghBox"><div><div class="sin">
+<p id="ghStat"></p>
 <form id="ghForm" class="ghf" autocomplete="off"><label>GitHub repository<input id="ghRepo" placeholder="your-username/gym-log-data" autocapitalize="off" spellcheck="false"></label><label>Access token<input id="ghTok" type="password" placeholder="github_pat_…" autocapitalize="off" spellcheck="false" autocomplete="off"></label><button class="btn" id="ghGo">Connect</button></form>
-<div class="row" id="ghBtns"><button class="btn" id="ghNow">Back up now</button><button class="btn" id="ghPull">Restore from GitHub</button><button class="lnk" id="ghOff">Disconnect</button></div>
-<h3 class="h3">Backup file</h3><p class="sub" id="bkInfo"></p><div class="row"><button class="btn" id="bk">Save a backup file</button></div>
-<h3 class="h3">Your data</h3>
-<div class="row"><button class="btn" id="rsF">Restore from file</button><button class="btn" id="paste">Paste to import</button><button class="btn" id="csvB">Copy log as CSV</button></div>
+<div class="row" id="ghBtns"><button class="btn" id="ghNow">Back up now</button><button class="btn" id="ghPull">Restore from GitHub</button><button class="btn off" id="ghOff">Disconnect</button></div>
+</div></div></div>
+<button class="sr" id="bk"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span>Save a backup file</span><em id="bkNote"></em></button>
+<button class="sr" id="rsF"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span>Restore from a file</span></button>
+</div>
+<p class="sft">A backup file is a spare copy you can keep in iCloud Drive.</p>
+<h3 class="sh3">Your log</h3>
+<div class="sg">
+<button class="sr" id="csvB"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg><span>Copy log as CSV</span></button>
+<button class="sr" id="paste" aria-expanded="false" aria-controls="pasteWrap"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="15.5" rx="2.5"/><path d="M9 5.5V3.5h6v2M9 11h6M9 15h4"/></svg><span>Paste to import</span><i class="chev" aria-hidden="true"></i></button>
+<div class="gl" id="pasteWrap"><div><div class="sin" id="pasteBox"></div></div></div>
+</div>
+<p class="sft">CSV is plain text that spreadsheets and Claude can both read.</p>
 <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
-<div id="pasteBox"></div>
-<h3 class="h3">Appearance</h3>
-<nav class="seg light" id="themeSeg" aria-label="Appearance" style="max-width:260px"><span class="ind" aria-hidden="true"></span><button data-th="light">Light</button><button data-th="dark">Dark</button></nav>
-<p class="sub">Dark mode uses a pure black background, which saves battery on iPhone screens.</p>
+<h3 class="sh3">Appearance</h3>
+<nav class="seg light" id="themeSeg" aria-label="Appearance"><span class="ind" aria-hidden="true"></span><button data-th="light">Light</button><button data-th="dark">Dark</button></nav>
 </div>
 </section>
 </main>

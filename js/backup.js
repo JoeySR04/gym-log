@@ -1,13 +1,17 @@
 /* The Settings screen: backup, restore and the copy kept on GitHub. */
 /* ---------- data: backup, restore, import ---------- */
 function renderData(){
-  const a=ghOn()?(gh.err?'Automatic backup to GitHub is on but failing: see Settings → Automatic backup.':`Automatic backup to GitHub is on${gh.last?`, last saved ${whenTxt(gh.last)}`:''}.`):'Automatic backup is off: set it up in Settings.';
-  const el=$('#bkInfo');if(el)el.textContent=`${a} ${meta.lastBackup?`Last backup file: ${dlabel(meta.lastBackup)}.`:''} A backup file is a spare copy you can keep in iCloud Drive.`;
+  const el=$('#bkNote');if(el)el.textContent=meta.lastBackup?'Last '+dshort(meta.lastBackup):'';
   renderGhStatus();
 }
+/* rows that open in place (Automatic backup, Paste to import) */
+function openRow(b,on){const g=$('#'+b.getAttribute('aria-controls'));b.setAttribute('aria-expanded',on);g.classList.toggle('open',on);g.inert=!on}
+document.querySelectorAll('.sr[aria-controls]').forEach(b=>openRow(b,false));
+$('#ghRow').addEventListener('click',e=>{const b=e.currentTarget;openRow(b,b.getAttribute('aria-expanded')!=='true')});
 const whenTxt=t=>{const d=new Date(t),k=ymd(d),tm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return k===today()?`today at ${tm}`:`${dlabel(k)} at ${tm}`};
 function renderGhStatus(){
   const st=$('#ghStat');if(!st)return;const on=ghOn();
+  $('#ghNote').innerHTML=!on?'Off':gh.err?'<span class="bad">Not working</span>':gh.dirty?'Waiting to upload':gh.last?'Saved '+dshort(ymd(new Date(gh.last))):'On';
   $('#ghForm').hidden=on;$('#ghBtns').hidden=!on;
   st.innerHTML=on?`Saving your log and photos to <b>${esc(gh.repo)}</b> after every session. ${gh.err?`<span class="bad">${esc(gh.err)}</span>`:gh.dirty?'Changes waiting to upload.':gh.last?`<span class="ok">Up to date</span>, last saved ${esc(whenTxt(gh.last))}.`:''}`:'Connect a private GitHub repository and your log saves itself after every session. Never paste the token anywhere except here.';
   if(on&&gh.err&&gh.bad){$('#ghForm').hidden=false;$('#ghRepo').value=gh.repo}
@@ -112,12 +116,12 @@ function afterImport(n){toast(n>0?`Imported ${n} session${n>1?'s':''}`:'Nothing 
 $('#bk').addEventListener('click',backup);
 $('#rsF').addEventListener('click',()=>$('#file').click());
 $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const t=await f.text();const n=t.trim().startsWith('{')?importJSON(JSON.parse(t)):importCSV(t);if(n<0)throw 0;afterImport(n)}catch(err){toast('That file isn’t a gym log backup')}});
-$('#paste').addEventListener('click',()=>{const b=$('#pasteBox');if(b.innerHTML){b.innerHTML='';return}b.innerHTML='<label class="sub" for="pt">Paste a backup, or the CSV from the old “Copy log as CSV” button:</label><textarea id="pt" rows="6"></textarea><div class="row"><button class="btn" id="ptGo">Import</button></div>';again(b,'view-in');$('#pt').focus()});
-$('#pasteBox').addEventListener('click',e=>{if(e.target.id!=='ptGo')return;const t=$('#pt').value.trim();if(!t)return;try{const n=t.startsWith('{')?importJSON(JSON.parse(t)):importCSV(t);if(n<0)throw 0;$('#pasteBox').innerHTML='';afterImport(n)}catch(err){toast('Couldn’t read that. Paste the whole backup or CSV.')}});
+$('#paste').addEventListener('click',()=>{const b=$('#pasteBox'),r=$('#paste');if(r.getAttribute('aria-expanded')==='true'){openRow(r,false);return}b.innerHTML='<label class="sub" for="pt">Paste a backup, or the CSV from the old “Copy log as CSV” button:</label><textarea id="pt" rows="6"></textarea><div class="row"><button class="btn" id="ptGo">Import</button></div>';openRow(r,true);$('#pt').focus()});
+$('#pasteBox').addEventListener('click',e=>{if(e.target.id!=='ptGo')return;const t=$('#pt').value.trim();if(!t)return;try{const n=t.startsWith('{')?importJSON(JSON.parse(t)):importCSV(t);if(n<0)throw 0;openRow($('#paste'),false);afterImport(n)}catch(err){toast('Couldn’t read that. Paste the whole backup or CSV.')}});
 const hm=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
 const MAXCSV=' (max test)';
 function csv(){const rows=[['date','day','exercise','set','kg','reps','energy_drink','set_time','exercise_order','session_start','session_end']];sessions.slice().reverse().forEach(s=>{
   /* max attempts go in as "<lift> (max test)" with 1 rep for made and 0 for missed; importing puts them back where they belong */
   (s.max||[]).forEach(m=>m.tries.forEach((t,i)=>rows.push([s.date,s.day,m.name+MAXCSV,i+1,t.w,t.ok?1:0,s.energy?'yes':'no',hm(t.at),'',hm(s.start),hm(s.start&&s.end)])));
   s.entries.forEach(e=>e.sets.forEach((t,i)=>rows.push([s.date,s.day,e.name,i+1,t.w,t.r,s.energy?'yes':'no',hm(t.at),(s.done||[]).indexOf(e.id)+1||'',hm(s.start),hm(s.start&&s.end)])))});return rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n')}
-$('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.clipboard.writeText(t);toast('Log copied. Paste it to Claude for a review.')}catch(e){$('#pasteBox').innerHTML='<label class="sub" for="cv">Copy this text:</label><textarea id="cv" rows="6" readonly></textarea>';$('#cv').value=t;$('#cv').select()}});
+$('#csvB').addEventListener('click',async()=>{const t=csv();try{await navigator.clipboard.writeText(t);toast('Log copied. Paste it to Claude for a review.')}catch(e){$('#pasteBox').innerHTML='<label class="sub" for="cv">Copy this text:</label><textarea id="cv" rows="6" readonly></textarea>';openRow($('#paste'),true);$('#cv').value=t;$('#cv').select()}});

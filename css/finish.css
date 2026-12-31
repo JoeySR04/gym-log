@@ -1,5 +1,6 @@
 /* The app's one finish (Joey, 31 Dec 2026): flat and quiet. Loaded last so it sits on top of the rest.
    The rules the other files follow, so new things match:
+   - Chakra Petch (--fh) for titles and numbers only; everything else is the phone's own font (--fb)
    - text sizes: 12, 14, 16, 20, 28, 34, 48 only (calendar days may shrink to fit)
    - corners: 20 on cards, 12 on anything inside or smaller, full round on pills
    - no gradients, grain, glows or edges (weight plates excepted). One shadow, on what floats: the footer and the rest bar

@@ -28,7 +28,7 @@ A phone app for logging gym sessions. Plain HTML, CSS and JavaScript: no build s
 | `js/navigation.js` | Moving between screens: footer, swipes and the stretch when you drag |
 | `js/start.js` | Runs last: connects the screen to the code above and opens the app |
 | `sw.js` | Saves the app on the phone so it works with no signal |
-| `fonts/`, `icon-*.png`, `manifest.json` | Font, Home Screen icon and app name |
+| `fonts/`, `icon-*.png`, `manifest.json` | Title font (small text uses the phone's own), Home Screen icon and app name |
 
 ## Making a change
 

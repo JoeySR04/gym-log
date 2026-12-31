@@ -13,7 +13,7 @@ const segRO=new ResizeObserver(es=>es.forEach(e=>placeSeg(e.target,false)));
 /* ---------- sheet ---------- */
 let sheetClose=null;
 function openSheet(title,html,onMount){
-  const r=$('#sheetRoot');r.innerHTML=`<div class="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="shd"><h2>${esc(title)}</h2><button class="x" data-close aria-label="Close">×</button></div><div class="sbody">${html}</div></div></div>`;
+  const r=$('#sheetRoot');r.innerHTML=`<div class="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="shd"><h2>${esc(title)}</h2><button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sbody">${html}</div></div></div>`;
   const bg=r.firstElementChild;document.body.style.overflow='hidden';
   const close=()=>{if(sheetClose!==close)return;sheetClose=null;document.body.style.overflow='';if(reduced()){r.innerHTML='';return}bg.classList.add('out');setTimeout(()=>{if(r.firstElementChild===bg)r.innerHTML=''},240)};sheetClose=close;
   bg.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
