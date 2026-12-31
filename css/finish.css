@@ -1,0 +1,39 @@
+/* The app's one finish (Joey, 31 Dec 2026): flat and quiet. Loaded last so it sits on top of the rest.
+   The rules the other files follow, so new things match:
+   - text sizes: 12, 14, 16, 20, 28, 34, 48 only (calendar days may shrink to fit)
+   - corners: 20 on cards, 12 on anything inside or smaller, full round on pills
+   - no gradients, grain, glows or edges (weight plates excepted). One shadow, on what floats: the footer and the rest bar
+   - one filled colour card per screen; elsewhere the day and muscle colours are for icons, bars and calendar days
+   - figures that belong together share one card, left-aligned */
+:root{--float:0 6px 20px -8px rgb(0 0 0/.4)}
+/* the one exception (Joey, 31 Dec 2026): barbell plates keep their texture, on the bar and on the buttons. Light-to-deep colour,
+   powder-coat grain, a lit top edge and a shaded bottom one */
+.bbsvg .pl,.plb .pf{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-color:var(--s);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-blend-mode:soft-light,normal}
+.bbsvg .pl{box-shadow:inset 0 0 0 1px rgb(0 0 0/.3),inset 0 2px 0 rgb(255 255 255/.3),inset 0 -3px 0 rgb(0 0 0/.18)}
+.plb .pf{box-shadow:inset 0 0 0 1px rgb(0 0 0/.28),inset 0 2px 0 rgb(255 255 255/.35),inset 0 -2.5px 0 rgb(0 0 0/.18),0 1px 2px rgb(0 0 0/.3)}
+
+/* ===== Floating dock (Joey picked option 3, Dec 2026): the footer and the rest bar are rounded bars that float above the bottom edge.
+   The fixed strips stay full width (so measured heights still work) but are see-through; the dock is drawn inside them. */
+.nav,.bar{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 80%,transparent))!important;border-top:0!important}
+.nav::before,.bar::before{display:none}
+.nav{padding:0 12px max(10px,calc(var(--sb) - 12px))!important}
+.seg.navseg{max-width:560px;padding:4px 3px;border-radius:20px;background:var(--card)!important;box-shadow:var(--float)}
+.nav .navseg button.on{color:var(--maint)}
+/* rest bar: same dock shape, in the day colour, sitting just above the footer dock (or the screen edge in a session) */
+.bar{padding:6px 12px calc(10px + var(--sbb,var(--sb)))!important;gap:0}
+.bar::after{content:'';position:absolute;z-index:-1;left:12px;right:12px;top:6px;bottom:calc(10px + var(--sbb,var(--sb)));border-radius:20px;background:var(--dc,var(--iron));box-shadow:var(--float)}
+.bar>.rest{padding:10px 0 10px 16px;gap:4px 8px}
+.bar>button,.bar>.primary{margin:0 10px 0 12px}
+.bar .rf{left:24px;top:6px;width:calc(var(--rp,0)*(100% - 48px));border-radius:0 0 3px 3px}
+/* header (Joey, 30 Dec 2026): no bar, the title sits straight on the page. In a session its icon stands beside it in the session's colour. */
+.top{background:var(--bg)}
+html.lock .top{background:none}html.lock .top::after{opacity:0}/* nothing scrolls under it there, so no edge shows */
+.topin{min-height:52px}
+@media(max-width:350px){.top h1{font-size:28px}}
+.hi{color:light-dark(color-mix(in srgb,var(--c) 85%,#000),var(--c));opacity:1}
+body:not(.insess) .hi{display:none}
+body.insess .hb{background:var(--card)}
+body.insess .hb:active,body.insess .hb.press{background:var(--line)}
+/* the iPhone clock is always white on a home-screen app, so in light mode a soft teal fade sits behind it (only as tall as the clock area,
+   so it's not there in a browser). ::before carries the colour on up for when the page is pulled down. */
+.top::before{content:'';position:absolute;left:0;right:0;bottom:calc(100% - var(--st));height:60vh;pointer-events:none;background:linear-gradient(0deg,light-dark(transparent,var(--bg)),light-dark(var(--main),var(--bg)) min(16px,calc(var(--st)*.28)))}
