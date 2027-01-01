@@ -83,12 +83,12 @@ function card(id,i){
 <div class="mi${ab?' open':''}"${ab?'':' inert'}><div class="abt"><p><b>${esc(s.head)}</b> ${esc(s.msg)}</p>${e.tip?`<p>${esc(e.tip)}</p>`:''}</div></div>
 ${x.mon?`<p class="from">Your monthly turn at this lift. Back to ${esc(info(x.from).name)} next time.</p>`:x.from?`<p class="from">Swapped in for ${esc(info(x.from).name)} today</p>`:x.extra?'<p class="from">Added for today</p>':''}
 ${eqHTML(e,x)}
-<div class="cf"><button class="lnk" data-a="add" aria-label="Add a set">+ Set</button><button class="lnk" data-a="del" aria-label="Remove a set"${x.sets.length>1?'':' disabled'}>− Set</button><button class="lnk" data-a="swap" aria-label="Swap exercise">Swap</button><button class="lnk" data-a="skip" aria-label="Skip today">Skip</button></div>
 <div class="sets">${x.sets.map((t,j)=>j===fj?`<div class="set foc${t.d?' done':''}" data-j="${j}"><span class="n num">Set ${j+1}</span>
 <span class="sw"><span class="step"><button data-a="w-" aria-label="Less weight">−</button><input data-k="w" inputmode="decimal" autocomplete="off" value="${esc(t.w)}" aria-label="Set ${j+1} kilograms"><button data-a="w+" aria-label="More weight">+</button></span><small>kg</small></span>
 <span class="sw"><span class="step"><button data-a="r-" aria-label="Fewer reps">−</button><input data-k="r" inputmode="numeric" autocomplete="off" value="${esc(t.r)}" aria-label="Set ${j+1} reps"><button data-a="r+" aria-label="More reps">+</button></span><small>reps</small></span>
 <button class="tick" data-a="tick" aria-pressed="${t.d}" aria-label="${t.d?'Undo':'Log'} set ${j+1}">${CHECK}</button></div>`
 :`<div class="set cmp${t.d?' done':''}" data-j="${j}"><button class="sv" data-a="focus" aria-label="${t.d?'Reopen':'Edit'} set ${j+1}"><span class="n num">Set ${j+1}</span><span class="wr2 num"><b>${esc(t.w)||'–'}</b> kg × <b>${esc(t.r)||'–'}</b></span></button><button class="tick" data-a="tick" aria-pressed="${t.d}" aria-label="${t.d?'Undo':'Log'} set ${j+1}">${CHECK}</button></div>`).join('')}</div>
+<div class="cf"><button class="lnk" data-a="add" aria-label="Add a set">+ Set</button><button class="lnk" data-a="del" aria-label="Remove a set"${x.sets.length>1?'':' disabled'}>− Set</button><button class="lnk" data-a="swap" aria-label="Swap exercise">Swap</button><button class="lnk" data-a="skip" aria-label="Skip today">Skip</button></div>
 </article>`;
 }
 function renderNotice(){

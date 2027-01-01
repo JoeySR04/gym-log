@@ -272,8 +272,7 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .sets .tick{height:46px}
 .sets.mx .sv{justify-content:center;gap:4px}.sets.mx .n{line-height:1.5!important;align-self:center!important}
 /* what you can do to the exercise: a row of equal buttons */
-.card .cf{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 12px}
-.sets.mx+.cf{margin:12px 0 0!important}
+.card .cf{display:flex;flex-wrap:nowrap;gap:8px;margin:12px 0 0}
 .card .cf:empty{display:none}
 .card .cf .lnk{flex:1 1 0;padding:0 4px;border-radius:12px;background:var(--card);color:var(--teal);font-size:16px;white-space:nowrap;border-radius:999px}.card .cf .lnk:disabled{color:var(--mute);opacity:.5}
 .nxt{width:100%;margin-top:10px;padding:12px 0 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center}
