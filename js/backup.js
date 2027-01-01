@@ -108,7 +108,7 @@ function importCSV(t){
   const grp={};rows.forEach(([date,day,ex,set,kg,reps])=>{const k=date+'|'+day;const s=grp[k]||(grp[k]={date,day,dayName:(dayOf(day)||{}).name,mins:null,note:'',entries:[]});
     const mxn=ex.trim().endsWith(MAXCSV)&&ex.trim().slice(0,-MAXCSV.length),ml=mxn&&MAXL.find(l=>info(l.id).name.toLowerCase()===mxn.toLowerCase());
     if(ml){s.max=s.max||[];let m=s.max.find(q=>q.id===ml.id);if(!m){m={id:ml.id,name:mxn,tries:[]};s.max.push(m)}m.tries.push({w:num(kg)||0,ok:num(reps)>0});return}
-    let id=byName[ex.trim().toLowerCase()];if(!id){id=uid('c');custom.push({id,name:ex.trim(),m:'other',eq:'Custom',lo:8,hi:12,inc:2.5,rest:90,tip:''});byName[ex.trim().toLowerCase()]=id}
+    let id=byName[ex.trim().toLowerCase()];if(!id){id=uid('c');custom.push({id,name:ex.trim(),m:'other',eq:'Custom',lo:8,hi:12,inc:2.5,rest:120,tip:''});byName[ex.trim().toLowerCase()]=id}
     let en=s.entries.find(e=>e.id===id);if(!en){en={id,name:ex.trim(),sets:[]};s.entries.push(en)}en.sets.push({w:num(kg)||0,r:num(reps)||0})});
   saveC();return mergeSessions(Object.values(grp));
 }

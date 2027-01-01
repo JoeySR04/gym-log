@@ -20,12 +20,19 @@ function barSVG(w,p){
 }
 /* a plate seen face-on, for the buttons: coloured disc, raised rim, centre hole; its weight is written underneath */
 const plateFace=p=>{const r=p[0]>=5?21:p[0]>=2.5?15:12;return`<span class="pf" style="--s:${p[1]};width:${2*r}px;height:${2*r}px"><svg viewBox="-27 -27 54 54" aria-hidden="true"><circle r="20.5" fill="none" stroke="rgb(0 0 0/.18)" stroke-width="2"/><circle r="6.5" fill="#5f666b"/><circle r="3.6" fill="var(--card)"/></svg></span>`};
-const DBS=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42.5,45,47.5,50];
-const dbSVG=k=>{const h=Math.min(30,12+Math.sqrt(k)*3.2),hw=Math.min(16,6+Math.sqrt(k)*1.6);return`<svg viewBox="0 0 60 36" aria-hidden="true"><rect x="12" y="16" width="36" height="4" fill="currentColor" opacity=".55"/><rect x="${16-hw}" y="${18-h/2}" width="${hw}" height="${h}" rx="3" fill="currentColor"/><rect x="44" y="${18-h/2}" width="${hw}" height="${h}" rx="3" fill="currentColor"/></svg>`};
-const kbSVG=k=>{const r=Math.min(14,7+Math.sqrt(k)*.55);return`<svg viewBox="0 0 60 36" aria-hidden="true"><path d="M${30-r*.62} ${33-r*1.7}a${r*.62} ${r*.75} 0 0 1 ${r*1.24} 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="${34.5-r}" r="${r}" fill="currentColor"/></svg>`};
-const RICON={db:k=>dbSVG(k),kb:k=>kbSVG(k)};
-const KBS=Array.from({length:200},(_,i)=>i+1);
-const rackList=(e,wv)=>[...new Set([...(e.eq==='Bodyweight'?[0]:[]),...(isDb(e)?DBS:KBS),...(wv>0?[wv]:[])])].sort((a,b)=>a-b);
+/* A dumbbell or a kettlebell, built from boxes so it can wear the same finish as the plates (finish.css) and change size smoothly.
+   Measured on a 60 x 36 grid; --u is how big one square of it is */
+const WSIZE={db:k=>{const t=Math.min(1.1,(k/50)**.6);return[6+9.5*t,13+19*t]},kb:k=>{const r=7+7.5*Math.min(1,k/200)**.5;return[2*r,2*r]}};
+const wiVars=(kind,k)=>{const [w,h]=WSIZE[kind](k);return`--w:${w.toFixed(2)};--h:${h.toFixed(2)}`};
+const wIcon=(kind,k)=>`<span class="wi ${kind}" style="${wiVars(kind,k)}" aria-hidden="true">${kind==='db'?'<i class="hd"></i><i class="wt1 l"></i><i class="wt1 r"></i>':'<i class="hd"></i><i class="wt1"></i>'}</span>`;
+/* The weights on offer go up in the lift's own step (+ kg in Plan) all the way, the same step − and + use (Joey, 1 Jan 2027).
+   Dumbbells count from 0. Machines and cables count from the weight in hand, since stacks start at odd numbers.
+   A weight that's off the steps still shows, in its place */
+const r3=v=>Math.round(v*1000)/1000,stepOf=e=>e.inc>0?e.inc:2.5;
+function rackList(e,wv=0){const s=stepOf(e),off=isDb(e)?0:r3(wv%s),max=isDb(e)?50:200,at=Math.round((wv-off)/s),out=new Set(wv>0||e.eq==='Bodyweight'?[wv]:[]);
+  if(e.eq==='Bodyweight')out.add(0);for(let i=Math.max(0,at-100);i<=at+100&&off+i*s<=max+1e-9;i++)if(off+i*s>0)out.add(r3(off+i*s));return[...out].sort((a,b)=>a-b)}
+/* one press of − or +; a dumbbell weight that's between steps goes to the next one */
+const stepW=(e,w,d)=>{const s=stepOf(e);return Math.max(0,r3(isDb(e)?(d>0?Math.floor(w/s+1e-6)+1:Math.ceil(w/s-1e-6)-1)*s:w+d*s))};
 /* racks start open; ids in dbShut were closed by the user. plFold: barbell plate buttons hidden (tap the total) */
 const dbShut=new Set();let plFold=localStorage.getItem('gl2.plfold')==='1';
 /* sets in words: "62.5 kg × 10, 10, 10" when the weight didn't change, else each one in full */
@@ -39,8 +46,8 @@ function eqHTML(e,x){
 <div class="plwrap"><div><div class="plates">${PLATES.map(p=>`<button class="plb" data-a="plate" data-p="${p[0]}" aria-label="Add a ${fmt(p[0])} kg plate each side">${plateFace(p)}<small>${fmt(p[0])}</small></button>`).join('')}</div></div></div></div>`}
   /* every other lift gets a rack too: dumbbells for dumbbell lifts, kettlebells (1–200 kg) for machines, cables and the rest */
   const kind=isDb(e)?'db':'kb',wv=Number.isFinite(w)?w:0,o=!dbShut.has(e.id),list=rackList(e,wv);
-  return`<div class="eqw dbw"><button class="dbb" data-a="dbopen" aria-expanded="${o}">${RICON[kind](wv||10)}<div><b class="num">${wv||e.eq==='Bodyweight'?esc(fmt(wv))+' kg':'– kg'}</b><span>${kind==='db'?'Each dumbbell':e.eq==='Bodyweight'?'Added weight':'Weight'}</span></div><i class="chev" aria-hidden="true"></i></button>
-<div class="dbwrap${o?' open':''}"><div>${`<div class="dbrow" data-id="${esc(e.id)}" data-kind="${kind}">${list.map(k=>`<button class="dbi${k===wv?' on':''}" data-a="dbpick" data-k="${k}">${RICON[kind](k)}<span>${fmt(k)}</span></button>`).join('')}</div>`}</div></div></div>`;
+  return`<div class="eqw dbw"><button class="dbb" data-a="dbopen" aria-expanded="${o}">${wIcon(kind,wv||10)}<div><b class="num">${wv||e.eq==='Bodyweight'?esc(fmt(wv))+' kg':'– kg'}</b><span>${kind==='db'?'Each dumbbell':e.eq==='Bodyweight'?'Added weight':'Weight'}</span></div><i class="chev" aria-hidden="true"></i></button>
+<div class="dbwrap${o?' open':''}"><div>${`<div class="dbrow" data-id="${esc(e.id)}" data-kind="${kind}">${list.map(k=>`<button class="dbi${k===wv?' on':''}" data-a="dbpick" data-k="${k}">${wIcon(kind,k)}<span>${fmt(k)}</span></button>`).join('')}</div>`}</div></div></div>`;
   return'';
 }
 /* a max test: warm-up weights to follow, then single attempts marked made or missed. The next weight is worked out from the last attempt */
@@ -65,20 +72,23 @@ ${eqHTML(e,x)}
 <div class="cf">${fin?tr.length<MAXTRIES?'<button class="lnk" data-a="moretry">+ Attempt</button>':'':tr.length?'<button class="lnk" data-a="endtry">Finish test</button>':`${doneCount()?'':'<button class="lnk" data-a="nomax">Do normal sets instead</button>'}<button class="lnk" data-a="skip">Skip</button>`}</div>
 ${ne?`<button class="nxt" data-a="next"><span>Next: <b>${esc(ne.name)}</b>, ${nxTxt(nx,ne,nw)}</span><i class="chev" aria-hidden="true"></i></button>`:''}
 </article>`}
+/* lifts whose notes are open (the i beside the name) */
+const aboutOpen=new Set();
 function card(id,i){
   if(draft.ex[id].max)return maxCard(id,i);
-  const e=info(id),x=draft.ex[id],s=suggest(e,x.sets.length),h=hist(id),L=h[h.length-1],B=best4(h),done=x.sets.filter(t=>t.d).length,sid=esc(id),all=done&&done>=x.sets.length,fj=all&&!Number.isInteger(x.f)?-1:focJ(x);
+  const e=info(id),x=draft.ex[id],s=suggest(e,x.sets.length),ab=aboutOpen.has(id),h=hist(id),L=h[h.length-1],B=best4(h),done=x.sets.filter(t=>t.d).length,sid=esc(id),all=done&&done>=x.sets.length,fj=all&&!Number.isInteger(x.f)?-1:focJ(x);
   return `<article class="card${all?' all':done?' part':''}" data-id="${sid}" style="--i:${i}">
-<h2 class="xn"><span>${esc(e.name)}</span></h2>
-<p class="last">${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`} reps. ${L?`${B?'Best':'Last time'} ${setsTxt((B||L).sets)}.`:''}${s.kind==='beat'?'':` <b class="adv ${s.kind}">${esc(s.head)}</b>`}</p>
+<div class="xh"><h2 class="xn"><span>${esc(e.name)}</span></h2><button class="ib" data-a="about" aria-expanded="${ab}" aria-label="Advice and technique"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button></div>
+<p class="last">${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`} reps. ${L?`${B?'Best in the last 4 weeks:':`Last done ${esc(dshort(L.date))}:`} ${setsTxt((B||L).sets)}.`:''}${s.kind==='beat'?'':` <b class="adv ${s.kind}">${esc(s.head)}</b>`}</p>
+<div class="mi${ab?' open':''}"${ab?'':' inert'}><div class="abt"><p><b>${esc(s.head)}</b> ${esc(s.msg)}</p>${e.tip?`<p>${esc(e.tip)}</p>`:''}</div></div>
 ${x.mon?`<p class="from">Your monthly turn at this lift. Back to ${esc(info(x.from).name)} next time.</p>`:x.from?`<p class="from">Swapped in for ${esc(info(x.from).name)} today</p>`:x.extra?'<p class="from">Added for today</p>':''}
 ${eqHTML(e,x)}
+<div class="cf"><button class="lnk" data-a="add" aria-label="Add a set">+ Set</button><button class="lnk" data-a="del" aria-label="Remove a set"${x.sets.length>1?'':' disabled'}>− Set</button><button class="lnk" data-a="swap" aria-label="Swap exercise">Swap</button><button class="lnk" data-a="skip" aria-label="Skip today">Skip</button></div>
 <div class="sets">${x.sets.map((t,j)=>j===fj?`<div class="set foc${t.d?' done':''}" data-j="${j}"><span class="n num">Set ${j+1}</span>
 <span class="sw"><span class="step"><button data-a="w-" aria-label="Less weight">−</button><input data-k="w" inputmode="decimal" autocomplete="off" value="${esc(t.w)}" aria-label="Set ${j+1} kilograms"><button data-a="w+" aria-label="More weight">+</button></span><small>kg</small></span>
 <span class="sw"><span class="step"><button data-a="r-" aria-label="Fewer reps">−</button><input data-k="r" inputmode="numeric" autocomplete="off" value="${esc(t.r)}" aria-label="Set ${j+1} reps"><button data-a="r+" aria-label="More reps">+</button></span><small>reps</small></span>
 <button class="tick" data-a="tick" aria-pressed="${t.d}" aria-label="${t.d?'Undo':'Log'} set ${j+1}">${CHECK}</button></div>`
-:`<div class="set cmp${t.d?' done':''}" data-j="${j}"><button class="sv" data-a="focus" aria-label="Edit set ${j+1}"><span class="n num">Set ${j+1}</span><span class="wr2 num"><b>${esc(t.w)||'–'}</b> kg × <b>${esc(t.r)||'–'}</b></span></button><button class="tick" data-a="tick" aria-pressed="${t.d}" aria-label="${t.d?'Undo':'Log'} set ${j+1}">${CHECK}</button></div>`).join('')}</div>
-<div class="cf" hidden><button data-a="add"></button>${x.sets.length>1?'<button data-a="del"></button>':''}<button data-a="swap"></button><button data-a="skip"></button></div>
+:`<div class="set cmp${t.d?' done':''}" data-j="${j}"><button class="sv" data-a="focus" aria-label="${t.d?'Reopen':'Edit'} set ${j+1}"><span class="n num">Set ${j+1}</span><span class="wr2 num"><b>${esc(t.w)||'–'}</b> kg × <b>${esc(t.r)||'–'}</b></span></button><button class="tick" data-a="tick" aria-pressed="${t.d}" aria-label="${t.d?'Undo':'Log'} set ${j+1}">${CHECK}</button></div>`).join('')}</div>
 </article>`;
 }
 function renderNotice(){

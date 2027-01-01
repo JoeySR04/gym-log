@@ -17,7 +17,7 @@ $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]'
 /* sessions logged before the energy drink box existed were all with one */
 if(sessions.some(s=>s.energy===undefined)){sessions.forEach(s=>{if(s.energy===undefined)s.energy=true});saveS()}
 /* leg extension joined leg day in Dec 2026: add it once to a plan saved before then (removing it later sticks) */
-let planUp=false;
+let planUp=!!LS.get('gl2.plan')&&!(LS.get('gl2.plan').v>=2);
 if(!meta.legext){meta.legext=true;saveMeta();const d=plan.days.find(d=>d.id==='legs');
   if(d&&!d.ex.some(e=>e.id==='legext')){const at=d.ex.map(e=>info(e.id).m).lastIndexOf('quads');d.ex.splice(at<0?d.ex.length:at+1,0,okEx(DEF.days[0].ex.find(e=>e.id==='legext')));planUp=true}}
 checkStale();reorder();if(plan.days.map(groupDay).some(Boolean)||planUp){savePlan();refreshDraft()}else if(maxNew)refreshDraft();smode=defMode();

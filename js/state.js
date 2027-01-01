@@ -33,9 +33,13 @@ function again(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidt
  const f=e=>{if(e.target!==el)return;el.removeEventListener('animationend',f);el.classList.remove(cls)};el.addEventListener('animationend',f)}
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)}
 
-function okEx(e){const x={id:String(e.id||uid('x')),name:String(e.name||'').trim()||'Exercise',sets:Math.round(clamp(e.sets,1,10,3)),lo:Math.round(clamp(e.lo,1,50,8)),hi:Math.round(clamp(e.hi,1,60,12)),inc:clamp(e.inc,.25,50,2.5),rest:Math.round(clamp(e.rest,15,900,90)),tip:String(e.tip||'').slice(0,240)};if(e.m)x.m=String(e.m);if(x.hi<x.lo)[x.lo,x.hi]=[x.hi,x.lo];return x}
+function okEx(e){const x={id:String(e.id||uid('x')),name:String(e.name||'').trim()||'Exercise',sets:Math.round(clamp(e.sets,1,10,3)),lo:Math.round(clamp(e.lo,1,50,8)),hi:Math.round(clamp(e.hi,1,60,12)),inc:clamp(e.inc,.25,50,2.5),rest:Math.round(clamp(e.rest,15,900,120)),tip:String(e.tip||'').slice(0,240)};if(e.m)x.m=String(e.m);if(x.hi<x.lo)[x.lo,x.hi]=[x.hi,x.lo];return x}
+/* a plan saved before v2 (including one in an old backup) gets the longer rests once: two minutes at least except on abs, 2:30 on shoulder
+   presses; and dumbbell curls go up by 2 kg like every other dumbbell lift. Rests changed in Plan after that are left alone */
+const minRest=(m,r)=>m==='abs'?r:Math.max(120,r);
+function planV2(x){const l=LIBM[x.id]||{};x.rest=minRest(l.m||x.m,x.rest);if(['dbsp','machsp','arnold','ohp'].includes(x.id))x.rest=Math.max(150,x.rest);if(x.id==='xmxhvj37a'&&x.inc===2.5)x.inc=2;return x}
 function okPlan(p){const days=p&&(Array.isArray(p)?p:p.days);if(!Array.isArray(days)||!days.length)return null;
-  return{days:days.map((d,i)=>({id:String(d.id||(DEF.days[i]||{}).id||'d'+i),short:String(d.short||'Day'),name:String(d.name||''),ex:(Array.isArray(d.ex)?d.ex:[]).map(okEx)}))}}
+  return{v:2,days:days.map((d,i)=>({id:String(d.id||(DEF.days[i]||{}).id||'d'+i),short:String(d.short||'Day'),name:String(d.name||''),ex:(Array.isArray(d.ex)?d.ex:[]).map(okEx).map(x=>p.v>=2?x:planV2(x))}))}}
 const okSessions=a=>Array.isArray(a)?a.filter(s=>s&&typeof s==='object'&&Array.isArray(s.entries)&&s.date):[];
 function okDraft(d){if(!d||typeof d!=='object'||typeof d.day!=='string'||!d.ex||typeof d.ex!=='object'||!Array.isArray(d.order))return false;for(const k of Object.keys(d.ex))if(!d.ex[k]||!Array.isArray(d.ex[k].sets))delete d.ex[k];d.order=d.order.filter(k=>d.ex[k]);return true}
 
@@ -57,8 +61,8 @@ function nameFromHistory(id){for(const s of sessions){const e=s.entries.find(x=>
 function info(id){
   const p=planEx(id),l=LIBM[id],c=customOf(id),base=l||c;
   if(p)return{...p,m:p.m||(base&&base.m)||'other',eq:base&&base.eq};
-  if(base)return{id,name:base.name,m:base.m,eq:base.eq,sets:3,lo:base.lo||8,hi:base.hi||12,inc:base.inc||2.5,rest:base.rest||90,tip:base.tip||''};
-  return{id,name:nameFromHistory(id)||'Exercise',m:'other',sets:3,lo:8,hi:12,inc:2.5,rest:90,tip:''};
+  if(base)return{id,name:base.name,m:base.m,eq:base.eq,sets:3,lo:base.lo||8,hi:base.hi||12,inc:base.inc||2.5,rest:minRest(base.m,base.rest||120),tip:base.tip||''};
+  return{id,name:nameFromHistory(id)||'Exercise',m:'other',sets:3,lo:8,hi:12,inc:2.5,rest:120,tip:''};
 }
 const muscleOf=id=>info(id).m;
 function allLib(){return[...LIB.map(r=>LIBM[r[0]]),...custom]}

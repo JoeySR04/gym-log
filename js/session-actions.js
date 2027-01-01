@@ -33,6 +33,9 @@ const cardOf=id=>$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`)
 function setW(id,j,w,p){const x=draft.ex[id],t=x.sets[j];x.auto=false;t.w=fmt(Math.max(0,w));if(p&&p.length)t.p=p;else delete t.p;saveDraft()}
 /* only the bar widget and the weight box change, so nothing else on the page jumps; new plates slide on from the bar ends */
 const rowW=(c,j,w)=>{const b=c.querySelector(`.set[data-j="${j}"] .wr2 b`);if(b)b.textContent=w};
+/* same for the dumbbells and kettlebells: the picture grows or shrinks to the new weight with a small bounce, and the rack rolls along to it */
+function stepRack(c,id,w,d){const r=c.querySelector('.dbrow'),it=r&&[...r.children].find(b=>+b.dataset.k===w);if(!it)return false;
+  rackPick(r,it);saveDraft();rackTo(r,it);const ic=c.querySelector('.dbb .wi');ic.classList.remove('grow','shrink');again(ic,d>0?'grow':'shrink');again(c.querySelector('.foc [data-k="w"]'),'bump');return true}
 function updPlates(id,slide){const c=cardOf(id),x=draft.ex[id],e=info(id);if(!c)return;const j=focJ(x),w=c.querySelector('.bbw');
   if(w){const t=document.createElement('div');t.innerHTML=eqHTML(e,x);w.replaceWith(t.firstElementChild)}
   const inp=c.querySelector('.foc [data-k="w"]');if(inp){inp.value=x.sets[j].w;again(inp,'bump')}else rowW(c,j,x.sets[j].w)
@@ -70,20 +73,27 @@ $('#cards').addEventListener('click',ev=>{
     /* a tapped pair is picked straight away, then the rack slides it into the middle */
     rackPick(r,b);
     rackTo(r,b);return}
+  if(a==='about'){const p=c.querySelector('.mi'),o=!aboutOpen.has(id);if(o)aboutOpen.add(id);else aboutOpen.delete(id);p.classList.toggle('open',o);p.inert=!o;b.setAttribute('aria-expanded',o);trackH(c);return}
+  /* a finished set opens again, as if it had never been ticked */
+  if(a==='focus'&&row&&x.sets[+row.dataset.j].d)a='tick';
   if(a==='focus'&&row){x.f=+row.dataset.j;rerenderCard(id);return}
   if(row){const j=+row.dataset.j,t=x.sets[j];x.auto=false;
     if(a==='w-'||a==='w+'||a==='r-'||a==='r+'){const k=a[0];
-      if(k==='w'){t.w=fmt(Math.max(0,(num(t.w)||0)+(a==='w+'?e.inc:-e.inc)));delete t.p}else t.r=String(Math.max(0,(num(t.r)||0)+(a==='r+'?1:-1)));
+      if(k==='w'){const d=a==='w+'?1:-1,w=stepW(e,num(t.w)||0,d);if(w===num(t.w))return;if(stepRack(c,id,w,d))return;
+        setW(id,j,w);if(isBar(e)){updPlates(id,d>0);return}}else t.r=String(Math.max(0,(num(t.r)||0)+(a==='r+'?1:-1)));
       saveDraft();if(k==='w'){const nc=rerenderCard(id);again(nc.querySelector('.foc [data-k="w"]'),'bump');return}
       const inp=row.querySelector(`[data-k="${k}"]`);inp.value=t[k];again(inp,'bump');return}
     if(a==='tick'){
       if(!t.d&&!Number.isFinite(num(t.w))){if(row.querySelector('input'))flash(row,'w');else{x.f=j;flash(rerenderCard(id).querySelector('.foc'),'w')}return}
       if(!t.d&&!(num(t.r)>0)){if(row.querySelector('input'))flash(row,'r');else{x.f=j;flash(rerenderCard(id).querySelector('.foc'),'r')}return}
       t.d=!t.d;const was=x.sets.filter(s=>s.d).length-(t.d?1:0)>=x.sets.length;
-      if(t.d){const now=Date.now();draft.start=draft.start||now;draft.lastTick=now;draft.lastEx=id;t.at=now;delete x.f;
-        for(let k=j+1;k<x.sets.length;k++)if(!x.sets[k].d){x.sets[k].w=t.w;if(t.p)x.sets[k].p=t.p.slice();else delete x.sets[k].p}}
-      else{delete t.at;x.f=j}
-      if(!t.d&&!doneCount()){draft.start=null;draft.lastTick=null;draft.lastEx=null}
+      if(t.d){const now=Date.now(),old=t.was,fix=old&&Object.values(draft.ex).some(q=>q.sets.some(s=>s!==t&&s.d&&s.at>old)),w0=draft.was;delete t.was;delete draft.was;delete x.f;
+        /* ticking a reopened set again: if others were done after it, it's a correction, so it keeps its old time and the rest timer runs on */
+        if(fix)t.at=old;
+        else{draft.start=draft.start||(w0&&now-w0.t<6e5?w0.start:now);draft.lastTick=now;draft.lastEx=id;t.at=now;
+          for(let k=j+1;k<x.sets.length;k++)if(!x.sets[k].d){x.sets[k].w=t.w;if(t.p)x.sets[k].p=t.p.slice();else delete x.sets[k].p}}}
+      else{t.was=t.at;delete t.at;x.f=j}
+      if(!t.d&&!doneCount()){/* the only set reopened: the clock picks up where it was if it's ticked again within ten minutes */draft.was={start:draft.start,t:Date.now()};draft.start=null;draft.lastTick=null;draft.lastEx=null}
       const oh=rowHs(c);reorderCards();const nc=rerenderCard(id),nr=nc.querySelector(`.set[data-j="${j}"]`);if(t.d&&nr)again(nr,'pop');flipRows(nc,oh);
       const all=x.sets.every(s=>s.d);
       saveDraft();updBar();renderStrip();
@@ -102,13 +112,14 @@ $('#cards').addEventListener('click',ev=>{
 $('#cards').addEventListener('input',ev=>{const i=ev.target;if(!i.dataset||!i.dataset.k)return;const c=i.closest('.card'),row=i.closest('.set'),x=draft.ex[c.dataset.id];if(!x)return;const t=x.sets[+row.dataset.j];t[i.dataset.k]=i.value.trim();if(i.dataset.k==='w')delete t.p;x.auto=false;saveDraft()});
 $('#cards').addEventListener('change',ev=>{const i=ev.target;if(!i.dataset||i.dataset.k!=='w')return;const id=i.closest('.card').dataset.id;rerenderCard(id)});
 /* dumbbell rack: whichever pair sits in the middle when the row stops is the one picked */
-function centreDb(nc,smooth){const r=nc&&nc.querySelector('.dbrow');if(!r)return;const on=r.querySelector('.dbi.on')||r.querySelector('.dbi[data-k="10"]');r._k=on;if(on)requestAnimationFrame(()=>r.scrollTo({left:on.offsetLeft+on.offsetWidth/2-r.clientWidth/2,behavior:smooth?'smooth':'auto'}))}
+function centreDb(nc,smooth,now){const r=nc&&nc.querySelector('.dbrow');if(!r)return;const sel=r.querySelector('.dbi.on'),on=sel||[...r.children].find(b=>+b.dataset.k>=10);r._k=sel;if(!on)return;
+  const go=()=>r.scrollTo({left:on.offsetLeft+on.offsetWidth/2-r.clientWidth/2,behavior:smooth?'smooth':'auto'});if(now)go();else requestAnimationFrame(go)}
 /* rack: whatever sits in the middle is the pick, updated on every frame of the scroll */
 let rackSave=null;
 function rackPick(r,item){if(!item||r._k===item)return;r._k=item;[...r.children].forEach(b=>b.classList.toggle('on',b===item));
   const id=r.dataset.id,x=draft.ex[id],c=cardOf(id);if(!x||!c)return;const j=focJ(x),k=+item.dataset.k;if(num(x.sets[j].w)===k)return;
   x.auto=false;x.sets[j].w=fmt(k);clearTimeout(rackSave);rackSave=setTimeout(saveDraft,250);
-  const inp=c.querySelector('.foc [data-k="w"]');if(inp)inp.value=x.sets[j].w;else rowW(c,j,x.sets[j].w);const bb=c.querySelector('.dbb');if(bb){bb.querySelector('b').textContent=fmt(k)+' kg';bb.querySelector('svg').outerHTML=RICON[r.dataset.kind](k)}
+  const inp=c.querySelector('.foc [data-k="w"]');if(inp)inp.value=x.sets[j].w;else rowW(c,j,x.sets[j].w);const bb=c.querySelector('.dbb');if(bb){bb.querySelector('b').textContent=fmt(k)+' kg';bb.querySelector('.wi').style.cssText=wiVars(r.dataset.kind,k)}
   try{navigator.vibrate&&navigator.vibrate(5)}catch(_){}}
 $('#cards').addEventListener('scroll',ev=>{const r=ev.target;if(!r.classList||!r.classList.contains('dbrow'))return;
   const mid=r.scrollLeft+r.clientWidth/2,items=[...r.children],near=items.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-mid)<Math.abs(a.offsetLeft+a.offsetWidth/2-mid)?b:a,items[0]);

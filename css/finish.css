@@ -4,18 +4,18 @@
    - white cards on grey (dark: grey on black), corners 26; buttons and switches are full capsules; 12 on anything else inside
    - no gradients, grain or edges (weight plates excepted). What floats (footer, bottom bar, round header buttons) is glass with one soft shadow
    - blue (--teal) for anything tappable; one filled button per screen (blue to start, green to complete a set)
-   - one idea per screen area: numbers big, labels small and grey, detail one tap away (the "..." menu, a row's own card)
+   - one idea per screen area: numbers big, labels small and grey, detail one tap away (the i beside a name, a row's own card)
    - legs red, push blue, pull yellow, abs green: as tints, bars, icons and small text (--ct), not whole cards */
 :root{--float:0 8px 28px rgb(0 0 0/.12)}
-/* the one exception (Joey, 31 Dec 2026): barbell plates keep their texture, on the bar and on the buttons. Light-to-deep colour,
+/* the one exception (Joey, 31 Dec 2026): weight plates keep their texture, on the bar and on the buttons, and dumbbells and kettlebells share it. Light-to-deep colour,
    powder-coat grain, a lit top edge and a shaded bottom one */
-.bbsvg .pl,.plb .pf{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-color:var(--s);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-blend-mode:soft-light,normal}
-.bbsvg .pl{box-shadow:inset 0 0 0 1px rgb(0 0 0/.3),inset 0 2px 0 rgb(255 255 255/.3),inset 0 -3px 0 rgb(0 0 0/.18)}
+.bbsvg .pl,.plb .pf,.wi .wt1{--grain:url(../grain.png);background-color:var(--s);background-image:var(--grain),linear-gradient(145deg,color-mix(in srgb,var(--s) 72%,#fff) 0%,var(--s) 42%,color-mix(in srgb,var(--s) 74%,#000) 100%);background-size:160px,auto;background-blend-mode:soft-light,normal}
+.bbsvg .pl,.wi .wt1{box-shadow:inset 0 0 0 1px rgb(0 0 0/.3),inset 0 2px 0 rgb(255 255 255/.3),inset 0 -3px 0 rgb(0 0 0/.18)}
 .plb .pf{box-shadow:inset 0 0 0 1px rgb(0 0 0/.28),inset 0 2px 0 rgb(255 255 255/.35),inset 0 -2.5px 0 rgb(0 0 0/.18),0 1px 2px rgb(0 0 0/.3)}
 
 /* ===== Glass: the footer and the bottom bar float above the bottom edge. The fixed strips stay full width (so measured heights still work)
    but are see-through; the glass is drawn inside them. */
-.seg.navseg,.bar::after,.mo,body.insess .hb,body.insess .el{background:var(--glass)!important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px var(--edge),var(--float)}
+.seg.navseg,.barr,body.insess .hb,body.insess .el{background:var(--glass)!important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px var(--edge),var(--float)}
 .nav,.bar{background:none!important;border-top:0!important}
 .nav::before,.bar::before{display:none}
 .nav{padding:4px 14px max(10px,calc(var(--sb) - 12px))!important}
@@ -24,19 +24,29 @@
 .navseg button{min-height:52px!important;gap:1px!important}
 .nav .navseg button{color:var(--ink);font-weight:600;font-size:11px}
 .nav .navseg button.on{color:var(--maint);font-weight:600}
-/* bottom bar. Inside an exercise: one green button that says what's next, and the "..." menu. Anywhere else: rest time and Finish. */
+/* bottom bar. Inside an exercise: one green button that says what's next, and how the rest is going. Anywhere else: rest time and Finish. */
 .bar{padding:6px 14px calc(10px + var(--sbb,var(--sb)))!important}
-.bar::after{content:'';position:absolute;z-index:-1;left:14px;right:14px;top:6px;bottom:calc(10px + var(--sbb,var(--sb)));border-radius:31px}
-.bar.one::after,.bar.one .barr,.bar:not(.one) .gor{display:none}
-.barr{position:relative;flex:1;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 20px}
-.gor{flex:1;display:flex;gap:10px}
-.goset{flex:1;display:grid;align-content:center;min-height:56px;border:0;border-radius:28px;background:light-dark(#34c759,#30d158);color:#000;box-shadow:var(--float);transition:transform .12s}
+/* both live in the same place; they swap by sliding the way the page does */
+.bar{display:grid!important;overflow-x:clip}
+.barr,.gor{grid-area:1/1;transition:transform .32s cubic-bezier(.3,.8,.25,1),visibility 0s}
+.barr{position:relative;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 20px;border-radius:31px}
+.gor{display:flex;align-items:center}
+.bar.one .barr{transform:translateX(-110%);visibility:hidden;transition-delay:0s,.32s}.bar:not(.one) .gor{transform:translateX(110%);visibility:hidden;transition-delay:0s,.32s}
+.goset{flex:1;display:grid;align-content:center;min-height:60px;padding:0 28px;border:0;border-radius:30px;background:light-dark(#34c759,#30d158);color:#000;box-shadow:var(--float);transition:transform .12s}
 .goset b{font-weight:600;font-size:17px;line-height:1.25}.goset small{font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}.goset small:empty{display:none}
 .goset:active,.goset.press{transform:scale(.97)}
-.mo{flex:none;width:56px;height:56px;border:0;border-radius:50%;padding:0;display:grid;place-items:center}
 /* how far through the rest you are: a thin track under the time, inside the bar */
 .rf{grid-column:1/-1;height:4px;border-radius:2px;overflow:hidden;background:var(--line)}
 .rf::after{content:'';display:block;height:100%;width:calc(var(--rp,0)*100%);border-radius:2px;background:light-dark(#34c759,#30d158);transition:width 1s linear}
+/* the same track inside the green button */
+.goset .rf{display:none;width:100%;max-width:260px;margin:4px auto 0;background:rgb(0 0 0/.2)}.goset.resting .rf{display:block}.goset .rf::after{background:#fff}
+/* sets done out of sets planned */
+#finish,body.insess .el{position:relative}
+#finish::after,.el::after{content:'';position:absolute;left:18px;right:18px;bottom:6px;height:4px;border-radius:2px;background:linear-gradient(light-dark(#34c759,#30d158) 0 0) 0/calc(var(--sp,0)*100%) 100% no-repeat light-dark(#d1d1d6,#48484a);transition:background-size .4s cubic-bezier(.3,.8,.25,1),opacity .25s}
+#finish{padding-bottom:7px}
+.el::after{left:14px;right:14px;bottom:7px}
+.el b{transform:translateY(-4px);transition:transform .25s}
+body.finbar .el::after{opacity:0}body.finbar .el b{transform:none}
 /* header: no bar, the title sits straight on the page and scrolls away with it. In a session: back, a small centred title, time in a capsule.
    The bars under it (tap for the list) are in session.css. */
 .topin{min-height:52px}

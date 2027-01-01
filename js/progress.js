@@ -6,7 +6,7 @@ function renderFigs(){
   const stl=allIds().filter(id=>{const h=hist(id);return isStalled(h)&&!learning(id,h)}).length;
   $('#figs').innerHTML=[['Workouts in the last week',d7],['Weekly average',String(Math.round(d28/4*10)/10)],['Average session',avg?`${avg} min`:'–'],['Stalled lifts',stl]].map(([l,v])=>`<div class="kv"><span>${l}</span><b class="num">${v}</b></div>`).join('');
 }
-function renderCalendar(){renderCal();setTimeout(sizeHome)}
+function renderCalendar(){renderCal();renderWorkouts();setTimeout(sizeHome)}
 const allIds=()=>[...new Set([...plan.days.flatMap(d=>d.ex.map(e=>e.id)),...sessions.flatMap(s=>s.entries.map(e=>e.id))])];
 /* periods for the muscle table: 4 weeks, 12 weeks, all time (0) */
 const PERS=[4,12,0],perW=w=>w||1e5,perTxt=w=>w?`last ${w} weeks`:'all time',perHead=w=>w?`Last ${w} weeks`:'All time';
