@@ -57,10 +57,10 @@ function exHTML(id){
     best=!h.length?null:bw?Math.max(...h.flatMap(p=>p.sets.map(t=>num(t.r)||0))):Math.round(Math.max(...h.map(p=>p.e1))),tm=Math.max(0,...maxHist(id).map(t=>t.top)),real=tm>0&&tm>=(best||0);
   return`<p class="sub" style="margin:0 0 10px"><span class="mtag" style="--mc:${mcol(e.m)}">${esc((MUS[e.m]||['Other'])[0])}</span>${h.length?`<span class="badge ${s[0]}">${s[1]}</span>`:''}</p>
 <div class="mini" style="--c:${mcol(e.m)}"><div><b class="num">${L?noW?esc(L.best.r):esc(fmt(num(L.best.w)))+'×'+esc(L.best.r):'–'}</b><span>last best set${noW?' (reps)':''}</span></div><div><b class="num">${real?esc(fmt(tm)):best??'–'}${real||best&&!bw?' kg':''}</b><span>${real?'best tested max':bw?'most reps in a set':'best est. max'}</span></div><div><b class="num">${lr?`${h.length}/${LEARN}`:pct(c)}</b><span>${lr?'learning sessions':perTxt(weeks)}</span></div></div>
-<div class="chart" style="--c:${mcol(e.m)}"><svg role="img" aria-label="${noW?'Average reps per set':'Top working weight'} over time"></svg></div>
-<p class="sub">${noW?'Average reps per set each session. The percentage compares the first and latest session in the period.':bw?'Added weight each session. More weight counts as progress once a set reaches '+e.lo+' reps; after that, average reps per set.':`Top working weight each session. A heavier weight counts as progress once a set reaches ${e.lo} reps. ${e.hi>e.lo?`Going from ${e.lo} to ${e.hi} reps on average counts as much as one ${fmt(e.inc)} kg step, and part of the way counts as part of it.`:''} Est. max is only a guide and isn’t used for the percentage.`}</p>
+<div class="chart" style="--c:${mcol(e.m)}"><svg role="img" aria-label="${noW?'Average reps per set':'Counted weight'} over time"></svg></div>
+<p class="sub">${noW?'Average reps per set each session. The percentage compares the first and latest session in the period.':bw?'Added weight each session. More weight counts as progress once a set reaches '+e.lo+' reps; after that, average reps per set.':`The line is your heaviest weight that reached ${e.lo} reps${e.hi>e.lo?`, plus credit for extra reps. Three sets of ${e.hi} earn as much as going up ${fmt(e.inc)} kg`:''}.${h.some(p=>p.sets.some(t=>num(t.r)<e.lo))?` Sets under ${e.lo} reps are greyed below because they don’t count.`:''} Est. max is only a guide.`}</p>
 <label class="mchk lrn"><span>Learning period<small>For lifts that are new to you. Progress is measured from your ${LEARN}th session, not your first.</small></span><input type="checkbox" data-learn="${esc(id)}"${learns(id)?' checked':''}><span class="ck" aria-hidden="true">${CHECK}</span></label>
-<ul class="hl2">${h.slice().reverse().map(p=>`<li><span>${esc(dlabel(p.date))}</span><span class="num">${p.sets.map(t=>noW&&bwOnly(p.sets)?esc(t.r):esc(fmt(num(t.w)))+'×'+esc(t.r)).join(noW&&bwOnly(p.sets)?', ':' ')}${noW&&bwOnly(p.sets)?' reps':''}</span></li>`).join('')||'<li>Not logged yet.</li>'}</ul>`;
+<ul class="hl2">${h.slice().reverse().map(p=>`<li><span>${esc(dlabel(p.date))}</span><span class="num">${p.sets.map(t=>noW&&bwOnly(p.sets)?esc(t.r):`<span${!bw&&num(t.r)<e.lo?' class="nc"':''}>${esc(fmt(num(t.w)))}×${esc(t.r)}</span>`).join(noW&&bwOnly(p.sets)?', ':' ')}${noW&&bwOnly(p.sets)?' reps':''}</span></li>`).join('')||'<li>Not logged yet.</li>'}</ul>`;
 }
 /* a card that slides up over the screen; only its back button closes it */
 function takeover(){
@@ -88,6 +88,8 @@ $('#mTrack').addEventListener('click',e=>{const g=e.target.closest('[data-g]');i
 function drawChart(s,h){
   const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   if(h.length&&h.every(p=>bwOnly(p.sets)))h=h.map(p=>({...p,top:p.avg,rp:true}));
+  /* draw what the percentage is worked out from, so the line can't rise while the figure falls; the label is the best set that counted */
+  else if(h.length&&!h[0].mx&&!h[0].bw)h=h.map(p=>{const ok=p.sets.filter(t=>num(t.r)>=p.lo),w=ok.length?Math.max(...ok.map(t=>num(t.w)||0)):p.top,r=Math.max(...p.sets.filter(t=>(num(t.w)||0)===w).map(t=>num(t.r)||0));return{...p,top:p.sc,lw:w,reps:r}});
   if(h.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">${h.length?h[0].mx?'One test so far. The next one starts the chart.':'One session so far. Log it again to see the trend.':'Nothing logged yet.'}</text>`;return}
   const m={l:40,r:W<520?94:104,t:26,b:32},xs=h.map(p=>dnum(p.date)),x0=Math.min(...xs),x1=Math.max(...xs);
   let y0=Math.min(...h.map(p=>p.top)),y1=Math.max(...h.map(p=>p.top));const pd=Math.max((y1-y0)*.2,y1*.03,1);y0=Math.max(0,y0-pd);y1+=pd;
@@ -97,7 +99,7 @@ function drawChart(s,h){
   g+=`<path d="${line} L${pts[pts.length-1][0].toFixed(1)} ${H-m.b} L${pts[0][0].toFixed(1)} ${H-m.b} Z" class="ar"/><path d="${line}" pathLength="1" class="ln"/>`;
   g+=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?6:4}" class="pt${i===pts.length-1?' lt':''}"/>`).join('');
   const lp=pts[pts.length-1],L=h[h.length-1],up=lp[1]>H/2?-30:0;
-  g+=`<text x="${lp[0]+10}" y="${lp[1]+up+2}" class="big">${L.rp?String(Math.round(L.top*10)/10):esc(fmt(L.top))+' kg'}</text><text x="${lp[0]+10}" y="${lp[1]+up+20}">${L.mx?'tested':L.rp?'reps/set':esc(L.reps)+' reps'}</text>`;
+  g+=`<text x="${lp[0]+10}" y="${lp[1]+up+2}" class="big">${L.rp?String(Math.round(L.top*10)/10):esc(fmt(L.lw??L.top))+' kg'}</text><text x="${lp[0]+10}" y="${lp[1]+up+20}">${L.mx?'tested':L.rp?'reps/set':esc(L.reps)+' reps'}</text>`;
   g+=[...new Set([h[0],L])].map((p,i,a)=>`<text x="${X(dnum(p.date))}" y="${H-9}" text-anchor="${i===0?'start':'end'}">${esc(dshort(p.date))}</text>`).join('');
   s.innerHTML=g;
 }
