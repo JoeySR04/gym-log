@@ -1,6 +1,6 @@
 /* The app's one finish (Joey, 31 Dec 2026): styled as if Apple had made it. Loaded last so it sits on top of the rest.
    The rules the other files follow, so new things match:
-   - the phone's own font everywhere; text sizes 11 (footer only), 12, 14, 16, 17, 20, 28, 34, 48 only (calendar days may shrink to fit)
+   - the phone's own font everywhere; text sizes 11 (footer only), 12, 14, 16, 17, 20, 24 (exercise names), 28, 34, 48 only (calendar days may shrink to fit)
    - white cards on grey (dark: grey on black), corners 26; buttons and switches are full capsules; 12 on anything else inside
    - no gradients, grain or edges (weight plates excepted). What floats (footer, bottom bar, round header buttons) is glass with one soft shadow
    - blue (--teal) for anything tappable; one filled button per screen (blue to start, green to complete a set)

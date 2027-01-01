@@ -18,7 +18,8 @@ function renderHome(){
 <div class="pcard" id="pcard"></div>`;
   homeChart();
 }
-/* 4-week chart: each main lift's top weight as % change from its first session in the window */
+/* 4-week chart: each main lift's change from its first session in the window, scored as on Progression (weight first, then reps),
+   so a line ends on the same figure as that lift's own row there */
 /* the home chart always shows these three: one main lift per day, each drawn in its muscle group's colour */
 const HOMELIFTS=['squat','dbbench','lpd'],SHORT={squat:'Squat',dbbench:'DB bench press',lpd:'Lat pulldown'};
 /* the home card has four views: that chart, then the bench, squat and deadlift maxes. Swiping goes round in a loop */
@@ -47,8 +48,8 @@ function homeChart(){
 const hcol=m=>mcol(m).replace(')','-l)');
 function liftView(){
   const ids=HOMELIFTS,D=28,t1=dnum(today()),t0=t1-D+1,LC=ids.map(id=>hcol(info(id).m));
-  const ser=ids.map((id,i)=>{const h=hist(id).filter(p=>ago(p.date)<D),b=h.length&&h[0].top;return{id,i,pts:b>0?h.map(p=>[dnum(p.date),(p.top-b)/b]):[]}});
-  const html=`<h3>Lift Progression<small>last 4 weeks</small></h3><div class="pc-ch">${ser.some(x=>x.pts.length)?'<svg role="img" aria-label="Change in top weight over the last four weeks"></svg>':'<p class="none">None of these lifts logged in the last 4 weeks yet. They’ll chart here.</p>'}</div>
+  const ser=ids.map((id,i)=>{let h=hist(id);if(learns(id))h=h.slice(LEARN-1);h=h.filter(p=>ago(p.date)<D);const b=h.length&&h[0].sc;return{id,i,pts:b>0?h.map(p=>[dnum(p.date),(p.sc-b)/b]):[]}});
+  const html=`<h3>Lift Progression<small>last 4 weeks</small></h3><div class="pc-ch">${ser.some(x=>x.pts.length)?'<svg role="img" aria-label="Change in each lift over the last four weeks"></svg>':'<p class="none">None of these lifts logged in the last 4 weeks yet. They’ll chart here.</p>'}</div>
 <div class="lg">${ser.map(x=>`<span style="--lc:${LC[x.i]}"><i></i>${esc(SHORT[x.id]||info(x.id).name)}</span>`).join('')}</div>`;
   const draw=(W,H)=>{
     /* scale: round percentage steps up the side (0% = where each lift started), first and last day along the bottom */

@@ -13,9 +13,9 @@ function renderCal(dir){
   const c=$('#cal');slide(()=>c,dir,()=>{c.innerHTML=h},{clip:()=>c.parentElement.getBoundingClientRect()});
   renderCalFigs();
 }
-/* the session split bar counts every session ever logged (Joey, 31 Dec 2026). The three figures are for the month on screen; tapping one swaps
-   just that one to all time and back (Joey, 1 Jan 2027) */
-const figAll=[false,false,false];
+/* the session split bar counts every session ever logged (Joey, 31 Dec 2026). The three figures start as all time; tapping one swaps
+   just that one to the month on screen and back (Joey, 1 Jan 2027) */
+const figAll=[true,true,true];
 /* longest run of days off between two dates, today counting only once it's over */
 function longestBreak(ds){const n=ds.map(dnum).sort((a,b)=>a-b);let off=0;n.forEach((d,i)=>{if(i)off=Math.max(off,d-n[i-1]-1)});return off}
 function calFigs(){
