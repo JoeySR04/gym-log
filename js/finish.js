@@ -43,4 +43,4 @@ function showSaved(s){
   const shut=()=>{modalClose=null;m.classList.add('out');setTimeout(()=>{r.innerHTML='';document.body.style.overflow=''},260)};modalClose=shut;m.addEventListener('click',e=>{if(e.target.closest('[data-m=done]'))shut()});
 }
 
-const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced=()=>sideways()||matchMedia('(prefers-reduced-motion: reduce)').matches;

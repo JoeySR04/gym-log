@@ -58,10 +58,14 @@ function exHTML(id){
   return`<p class="sub" style="margin:0 0 10px"><span class="mtag" style="--mc:${mcol(e.m)}">${esc((MUS[e.m]||['Other'])[0])}</span>${h.length?`<span class="badge ${s[0]}">${s[1]}</span>`:''}</p>
 <div class="mini" style="--c:${mcol(e.m)}"><div><b class="num">${L?noW?esc(L.best.r):esc(fmt(num(L.best.w)))+'×'+esc(L.best.r):'–'}</b><span>last best set${noW?' (reps)':''}</span></div><div><b class="num">${real?esc(fmt(tm)):best??'–'}${real||best&&!bw?' kg':''}</b><span>${real?'best tested max':bw?'most reps in a set':'best est. max'}</span></div><div><b class="num">${lr?`${h.length}/${LEARN}`:pct(c)}</b><span>${lr?'learning sessions':perTxt(weeks)}</span></div></div>
 <div class="chart" style="--c:${mcol(e.m)}"><svg role="img" aria-label="${noW?'Average reps per set':'Counted weight'} over time"></svg></div>
-<p class="sub">${noW?'Average reps per set each session. The percentage compares the first and latest session in the period.':bw?'Added weight each session. More weight counts as progress once a set reaches '+e.lo+' reps; after that, average reps per set.':`The line is your heaviest weight that reached ${e.lo} reps${e.hi>e.lo?`, plus credit for extra reps. Three sets of ${e.hi} earn as much as going up ${fmt(e.inc)} kg`:''}.${h.some(p=>p.sets.some(t=>num(t.r)<e.lo))?` Sets under ${e.lo} reps are greyed below because they don’t count.`:''} Est. max is only a guide.`}</p>
-<label class="mchk lrn"><span>Learning period<small>For lifts that are new to you. Progress is measured from your ${LEARN}th session, not your first.</small></span><input type="checkbox" data-learn="${esc(id)}"${learns(id)?' checked':''}><span class="ck" aria-hidden="true">${CHECK}</span></label>
+<button class="how" data-how aria-expanded="false">How it’s calculated<i class="chev" aria-hidden="true"></i></button>
+<div class="mi" inert><p>${noW?'Average reps per set each session. The percentage compares the first and latest session in the period.':bw?'Added weight each session. More weight counts as progress once a set reaches '+e.lo+' reps; after that, average reps per set.':`The line is your heaviest weight that reached ${e.lo} reps${e.hi>e.lo?`, plus credit for extra reps. Three sets of ${e.hi} earn as much as going up ${fmt(e.inc)} kg`:''}.${h.some(p=>p.sets.some(t=>num(t.r)<e.lo))?` Sets under ${e.lo} reps are greyed below because they don’t count.`:''} Est. max is only a guide.`}</p></div>
 <ul class="hl2">${h.slice().reverse().map(p=>`<li><span>${esc(dlabel(p.date))}</span><span class="num">${p.sets.map(t=>noW&&bwOnly(p.sets)?esc(t.r):`<span${!bw&&num(t.r)<e.lo?' class="nc"':''}>${esc(fmt(num(t.w)))}×${esc(t.r)}</span>`).join(noW&&bwOnly(p.sets)?', ':' ')}${noW&&bwOnly(p.sets)?' reps':''}</span></li>`).join('')||'<li>Not logged yet.</li>'}</ul>`;
 }
+/* hold a lift in the list: its learning-period switch comes up from the bottom (Joey, 1 Jan 2027: kept off the lift's own page) */
+function openLearn(id,done){openSheet(info(id).name,`<label class="mchk lrn"><span>Learning period<small>For lifts that are new to you. Progress is measured from your ${LEARN}th session, not your first.</small></span><input type="checkbox" data-learn="${esc(id)}"${learns(id)?' checked':''}><span class="ck" aria-hidden="true">${CHECK}</span></label>`,b=>{
+  b.closest('.sheetbg').style.zIndex=27;
+  b.addEventListener('change',e=>{learn[id]=e.target.checked;LS.set('gl2.learn',learn);markDirty();done()})})}
 /* a card that slides up over the screen; only its back button closes it */
 function takeover(){
   const r=$('#modalRoot');
@@ -76,12 +80,18 @@ function takeover(){
 function openGroupPop(m){
   const list=groupData(lastIds)[m]||[],g=grpInfo(m,list),o=takeover();o.box.style.setProperty('--c',g.col);
   const page=(title,html,dir)=>slide(()=>o.pg,dir||0,()=>{setTitle($('#dT'),title);o.pg.innerHTML=html;o.box.scrollTop=0},{clip:below(o.box.querySelector('.dtop'),o.box),z:26});
-  const showList=dir=>{o.onBack=null;page(g.name,`<div class="gsum"><span class="badge ${g.st[0]}">${g.st[1]}</span><span class="chg">${pct(g.avg)}</span><span class="sub">average change, ${perTxt(weeks)}</span></div><div class="glist">${list.map(exRow).join('')}</div><p class="sub">Change between your first and latest session of each lift in the period. Working up the whole rep range counts as much as one step up in weight.</p>`,dir)};
-  const showEx=(id,still)=>{const h=hist(id);o.onBack=()=>{showList(-1);return true};page(info(id).name,exHTML(id),still?0:1);requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h))};
+  const showList=dir=>{o.onBack=null;page(g.name,`<div class="gsum"><span class="badge ${g.st[0]}">${g.st[1]}</span><span class="chg">${pct(g.avg)}</span><span class="sub">average change, ${perTxt(weeks)}</span></div><div class="glist">${list.map(exRow).join('')}</div><p class="sub">Change between your first and latest session of each lift in the period. Working up the whole rep range counts as much as one step up in weight. Hold a lift to set a learning period.</p>`,dir)};
+  const showEx=id=>{const h=hist(id);o.onBack=()=>{showList(-1);return true};page(info(id).name,exHTML(id),1);requestAnimationFrame(()=>drawChart(o.pg.querySelector('svg'),h))};
   showList();o.open();
-  o.pg.addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x)showEx(x.dataset.ex)});
-  o.pg.addEventListener('change',e=>{const id=e.target.dataset.learn;if(!id)return;learn[id]=e.target.checked;LS.set('gl2.learn',learn);markDirty();
-    const y=o.box.scrollTop;Object.assign(g,grpInfo(m,list));showEx(id,true);o.box.scrollTop=y;renderMuscles()});
+  /* a hold isn't a tap: the click that follows letting go is ignored */
+  let t=0,held=false,x0=0,y0=0;const stop=()=>clearTimeout(t),hold=id=>{stop();if(held||sheetClose)return;held=true;
+    openLearn(id,()=>{const y=o.box.scrollTop;Object.assign(g,grpInfo(m,list));showList();o.box.scrollTop=y;renderMuscles()})};
+  o.pg.addEventListener('pointerdown',e=>{held=false;stop();const x=e.target.closest('[data-ex]');if(!x||e.button)return;x0=e.clientX;y0=e.clientY;t=setTimeout(()=>hold(x.dataset.ex),450)});
+  o.pg.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>o.pg.addEventListener(k,stop));
+  o.pg.addEventListener('contextmenu',e=>{const x=e.target.closest('[data-ex]');if(x){e.preventDefault();hold(x.dataset.ex)}});
+  o.pg.addEventListener('click',e=>{if(held){held=false;return}const w=e.target.closest('[data-how]'),x=e.target.closest('[data-ex]');if(x)showEx(x.dataset.ex);
+    if(w){const p=w.nextElementSibling,on=!p.classList.contains('open');p.classList.toggle('open',on);p.inert=!on;w.setAttribute('aria-expanded',on)}});
 }
 $('#mTrack').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)openGroupPop(g.dataset.g)});
 

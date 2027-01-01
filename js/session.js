@@ -80,7 +80,7 @@ function renderSession(dayAnim){
   updBar();requestAnimationFrame(()=>fitPager(false));
 }
 function rerenderCard(id){const i=draft.order.indexOf(id),c=$('#cards').querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(i<0||!c)return null;c.outerHTML=card(id,i);requestAnimationFrame(()=>fitPager(true));const nc=$('#cards').children[i];centreDb(nc,false);return nc}
-function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'env(safe-area-inset-bottom,0px)');R.setProperty('--hh',$('.top').offsetHeight+'px');document.documentElement.classList.toggle('lock',home);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if(home&&scrollY)scrollTo(0,0)})}
+function sizeHome(){const R=document.documentElement.style,b=$('#bar'),nv=!document.body.classList.contains('insess'),sh=b.classList.contains('show'),home=document.body.classList.contains('onhome');R.setProperty('--navv',nv?$('#nav').offsetHeight+'px':'0px');R.setProperty('--sbb',nv?'0px':'var(--sb)');R.setProperty('--hh',$('.top').offsetHeight+'px');document.documentElement.classList.toggle('lock',home);requestAnimationFrame(()=>{R.setProperty('--bh',(sh?b.offsetHeight:0)+'px');if(home&&scrollY)scrollTo(0,0)})}
 /* the big button under an exercise: completes the set in hand, then leads on to the next exercise, then to finishing */
 function goState(){
   if(view!=='session'||smode!=='one'||!document.body.classList.contains('insess'))return null;const id=draft.order[curI()],x=draft.ex[id];if(!x)return null;
@@ -103,7 +103,7 @@ function tickRest(){
   $('#rest').textContent=mmss(el);$('#restT').textContent=el>=tgt?'Rested. Next set.':`of ${mmss(tgt)} rest`;$('#bar').classList.toggle('ready',el>=tgt);$('#bar').style.setProperty('--rp',Math.min(1,el/tgt));
 }
 function burst(c){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(reduced())return;
   const rc=c.getBoundingClientRect(),W=rc.width,H=rc.height,cols=['var(--c)','var(--c)','var(--c)','var(--good)','#ffd23f','var(--ink)'];let h='';
   for(let i=0;i<30;i++){const side=i%4,t=Math.random();const x=side===0?t*W:side===1?W:side===2?t*W:0,y=side===0?0:side===1?t*H:side===2?H:t*H;
     const ang=Math.atan2(y-H/2,x-W/2)+(Math.random()-.5)*.9,d=40+Math.random()*70;

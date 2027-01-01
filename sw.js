@@ -4,7 +4,7 @@
 const C='gym-log-v77';
 const FILES=[
   './','index.html','manifest.json','css/base.css','css/session.css',
-  'css/progress-calendar.css','css/plan-settings.css','css/finish.css','js/exercises.js','js/state.js',
+  'css/progress-calendar.css','css/plan-settings.css','css/finish.css','js/sideways.js','js/exercises.js','js/state.js',
   'js/motion.js','js/training.js','js/controls.js','js/session-cards.js','js/home.js','js/session.js',
   'js/photos.js','js/finish.js','js/session-actions.js','js/progress.js','js/calendar.js',
   'js/plan.js','js/backup.js','js/navigation.js','js/start.js',
