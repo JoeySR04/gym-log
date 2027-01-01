@@ -191,7 +191,7 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 /* what to do today, at the end of the line under the name */
 .adv{font-weight:600;white-space:nowrap;color:var(--teal)}.adv.up{color:var(--good)}.adv.stall{color:var(--hot)}
 .xn+.last{font-size:16px;line-height:1.4}
-.xh{display:flex;align-items:center;gap:4px}.xh .ib{flex:none;width:44px;height:44px;margin:-6px 0}
+.xh{display:flex;align-items:center;gap:4px;margin:0 0 8px}.xh .last{flex:1;margin:0!important;font-size:16px;line-height:1.4}.xh .ib{flex:none;width:44px;height:44px;margin:-8px -11px -8px 0}
 .card .mi{margin:0}.card .mi .abt{overflow:hidden;min-height:0;padding:0}.card .mi .abt p{font-size:14px;color:var(--mute);margin:0 0 8px;padding:0}.card .mi p::after{display:none}.card .abt b{color:var(--ink);font-weight:600}
 .card .aim{margin:0 0 12px;padding:0;border:0;background:none}
 .card .aim.stall b{color:var(--hot)}
@@ -229,10 +229,10 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .dbwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.25,1)}
 .dbwrap.open{grid-template-rows:1fr}
 .dbwrap>div{overflow:hidden}
-.wi{--u:.93px;--iron:light-dark(#5b6066,#8d9299);position:relative;display:block;width:calc(60*var(--u));height:calc(36*var(--u))}
+.wi{--u:.93px;--iron:light-dark(#5b6066,#cbd2dd);position:relative;display:block;width:calc(60*var(--u));height:calc(36*var(--u))}
 .wi i{position:absolute;display:block}
 .wi .wt1{--s:var(--iron);width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transition:width .28s cubic-bezier(.3,1.5,.5,1),height .28s cubic-bezier(.3,1.5,.5,1)}
-.wi.db .hd{left:20%;right:20%;top:calc(50% - 2.2*var(--u));height:calc(4.4*var(--u));background:light-dark(#a3a8ad,#5e6368)}
+.wi.db .hd{left:20%;right:20%;top:calc(50% - 2.2*var(--u));height:calc(4.4*var(--u));background:light-dark(#a3a8ad,#888f96)}
 .wi.db .wt1{top:50%;transform:translateY(-50%);border-radius:calc(3*var(--u))}.wi.db .l{right:73.3%}.wi.db .r{left:73.3%}
 .wi.kb .wt1{left:50%;bottom:calc(1*var(--u));transform:translateX(-50%);border-radius:50%}
 /* the kettlebell's handle grows with it */

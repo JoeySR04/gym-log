@@ -78,8 +78,8 @@ function card(id,i){
   if(draft.ex[id].max)return maxCard(id,i);
   const e=info(id),x=draft.ex[id],s=suggest(e,x.sets.length),ab=aboutOpen.has(id),h=hist(id),L=h[h.length-1],B=best4(h),done=x.sets.filter(t=>t.d).length,sid=esc(id),all=done&&done>=x.sets.length,fj=all&&!Number.isInteger(x.f)?-1:focJ(x);
   return `<article class="card${all?' all':done?' part':''}" data-id="${sid}" style="--i:${i}">
-<div class="xh"><h2 class="xn"><span>${esc(e.name)}</span></h2><button class="ib" data-a="about" aria-expanded="${ab}" aria-label="Advice and technique"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button></div>
-<p class="last">${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`} reps. ${L?`${B?'Best in the last 4 weeks:':`Last done ${esc(dshort(L.date))}:`} ${setsTxt((B||L).sets)}.`:''}${s.kind==='beat'?'':` <b class="adv ${s.kind}">${esc(s.head)}</b>`}</p>
+<h2 class="xn"><span>${esc(e.name)}</span><small>${e.lo===e.hi?e.lo:`${e.lo}–${e.hi}`} reps</small></h2>
+<div class="xh"><p class="last">${L?`${B?'Weight to beat:':`Last done ${esc(dshort(L.date))}:`} ${setsTxt((B||L).sets)}.`:''}${s.kind==='beat'?'':` <b class="adv ${s.kind}">${esc(s.head)}</b>`}</p><button class="ib" data-a="about" aria-expanded="${ab}" aria-label="Advice and technique"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button></div>
 <div class="mi${ab?' open':''}"${ab?'':' inert'}><div class="abt"><p><b>${esc(s.head)}</b> ${esc(s.msg)}</p>${e.tip?`<p>${esc(e.tip)}</p>`:''}</div></div>
 ${x.mon?`<p class="from">Your monthly turn at this lift. Back to ${esc(info(x.from).name)} next time.</p>`:x.from?`<p class="from">Swapped in for ${esc(info(x.from).name)} today</p>`:x.extra?'<p class="from">Added for today</p>':''}
 ${eqHTML(e,x)}

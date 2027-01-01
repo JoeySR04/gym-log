@@ -1,21 +1,24 @@
 /* The training rules: progress, session length, monthly swaps, max tests and setting up a session. */
 /* ---------- history and progression ---------- */
 const bwOnly=sets=>sets.every(t=>!(num(t.w)>0));
-/* How good a session was (Joey, Dec 2026: weight first, reps second). Everything that says better, worse or by how much uses this.
-   - A weight counts once its best set reaches the bottom of the rep range. Then any heavier weight beats any lighter one, however many reps
-     the lighter one got: average reps per set add at most one weight step (inc) on top.
+/* How good a session was. Everything that says better, worse or by how much uses this.
+   - Working up the rep range is the way to the next weight, so the whole range is worth one weight step (Joey, 1 Jan 2027): on 6–12,
+     going from 6 to 8 reps is 2/6 of a step. At 60 kg with 2.5 kg steps (4.2%) that's about +1.4%.
+   - A weight counts once its best set reaches the bottom of the rep range. Then any heavier weight still beats any lighter one (Joey, Dec 2026):
+     repPart never quite reaches a whole step, and an average below the range adds next to nothing.
    - If no weight got there, it's what the lift is worth at the bottom of the range by estimated max, so a heavy miss isn't a gain.
    - Bodyweight lifts add the share of an average (75 kg) body the lift moves, so 5 kg on a knee raise isn't an endless improvement on 0 kg.
      Between two sessions with no added weight the change is in average reps per set (see exChange).
    Average, not total, so an extra set on its own isn't progress. */
 const BODY={dips:75,pullup:75,chinup:75,pushup:48,tridip:48},bodyOf=id=>BODY[id]||30;
+const repPart=(avg,lo,hi)=>avg<lo?.01*avg/lo:hi>lo?.01+.98*(Math.min(hi,avg)-lo)/(hi-lo):.99;
 function score(sets,e,bw){
   if(bw){const b=bodyOf(e.id);sets=sets.map(t=>({w:b+Math.max(0,num(t.w)||0),r:t.r}))}
   const by={};sets.forEach(t=>{const r=num(t.r);if(r>0){const w=Math.max(0,num(t.w)||0);(by[w]=by[w]||[]).push(r)}});
   const ws=Object.keys(by).map(w=>{const rs=by[w];return{w:+w,avg:rs.reduce((a,b)=>a+b,0)/rs.length,max:Math.max(...rs)}});if(!ws.length)return 0;
   const {lo,hi,inc}=e;
   const ok=ws.filter(x=>x.w>0&&x.max>=lo);
-  if(ok.length)return Math.max(...ok.map(x=>x.w+inc*Math.min(hi,x.avg)/(hi+1)));
+  if(ok.length)return Math.max(...ok.map(x=>x.w+inc*repPart(x.avg,lo,hi)));
   return Math.max(...ws.map(x=>x.w*(1+x.max/30)/(1+lo/30)))}
 function hist(id){
   const out=[],inf=info(id);
