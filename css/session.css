@@ -184,7 +184,7 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .pager .card.part,.pager .card.all{background:none}
 .kick{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute)}
 .kick .dn{padding:1px 8px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12px}
-.xn{font:700 24px/1.15 var(--fh);margin:2px 0 4px;letter-spacing:-.01em}
+.xn{font:700 28px/1.1 var(--fh);margin:2px 0 4px;letter-spacing:-.01em}
 .xn{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .xn small{flex:none;font-size:16px;font-weight:600;letter-spacing:0;color:var(--mute);white-space:nowrap}
 .card .last{margin:0 0 10px}
@@ -229,10 +229,10 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .dbwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.25,1)}
 .dbwrap.open{grid-template-rows:1fr}
 .dbwrap>div{overflow:hidden}
-.wi{--u:.93px;--iron:light-dark(#5b6066,#a9afb8);position:relative;display:block;width:calc(60*var(--u));height:calc(36*var(--u))}
+.wi{--u:.93px;--iron:light-dark(#5b6066,#cbd2dd);position:relative;display:block;width:calc(60*var(--u));height:calc(36*var(--u))}
 .wi i{position:absolute;display:block}
 .wi .wt1{--s:var(--iron);width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transition:width .28s cubic-bezier(.3,1.5,.5,1),height .28s cubic-bezier(.3,1.5,.5,1)}
-.wi.db .hd{left:20%;right:20%;top:calc(50% - 2.2*var(--u));height:calc(4.4*var(--u));background:light-dark(#a3a8ad,#71777d)}
+.wi.db .hd{left:20%;right:20%;top:calc(50% - 2.2*var(--u));height:calc(4.4*var(--u));background:light-dark(#a3a8ad,#888f96)}
 .wi.db .wt1{top:50%;transform:translateY(-50%);border-radius:calc(3*var(--u))}.wi.db .l{right:73.3%}.wi.db .r{left:73.3%}
 .wi.kb .wt1{left:50%;bottom:calc(1*var(--u));transform:translateX(-50%);border-radius:50%}
 /* the kettlebell's handle grows with it */
