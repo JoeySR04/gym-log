@@ -20,7 +20,7 @@
 .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;margin:0 16px;font-size:17px}
 .kv+.kv{border-top:1px solid var(--line)}
 .kv b{font-weight:400;color:var(--mute)}
-.calc{background:var(--card);border-radius:26px;padding:10px 8px 12px}
+.calc{background:var(--card);border-radius:26px;padding:10px 6px 10px}
 .calc .calh{margin:0 0 4px}.calc .calh h3{margin-left:10px;font-size:20px}
 /* muscles: one card holding the strength table; swipe it for 4 wk / 12 wk / all time */
 .mcard{background:var(--card);border-radius:26px;padding:0 0 12px;overflow:hidden}
@@ -62,6 +62,7 @@
 .mi p::after{content:'';display:block;height:12px}
 /* the month's figures sit on the page itself */
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 4px}
+.fig{border:0;background:none;padding:0;text-align:left}.fig em{display:block;font-style:normal;font-size:12px;line-height:1.4;font-weight:600;color:var(--teal)}
 .fig b{display:block;font-size:28px;line-height:1.15}.fig b i{font:600 14px var(--fb);color:var(--mute);margin-left:2px}
 .fig span{display:block;font-size:12px;color:var(--mute);line-height:1.25}
 /* calendar: one bar as wide as the calendar, filled in the ratio of all sessions so far; then three figures */
@@ -73,6 +74,10 @@
 .chev{flex:none;display:inline-block;width:9px;height:9px;margin:0 3px 0 1px;border:solid var(--mute);border-width:2px 2px 0 0;border-radius:1px;transform:rotate(45deg);transition:transform .3s}
 .gl{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.3,.8,.25,1)}
 .gl>div{overflow:hidden}
+/* workouts by month */
+.mon.open>.gl{grid-template-rows:1fr}.mon+.mon::before{content:'';display:block;height:1px;margin:0 16px;background:var(--line)}
+.mh .chev{margin-left:auto;transform:rotate(135deg)}.mon.open .mh .chev{transform:rotate(-45deg)}
+.mon .gl .hr:first-child::before{content:'';position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
 .exr:active{background:color-mix(in srgb,var(--c) 10%,transparent)}
 .exr{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;position:relative;padding:6px 16px;border:0;background:none;text-align:left}
 .exr .en{flex:1}
@@ -90,22 +95,23 @@
 .arw svg{display:block}
 .arw:active,.arw.tap{transform:scale(.84);background:var(--line)}
 .calw{overflow:hidden;margin:0 -4px;padding:4px}
-/* a day is a number; a day with a session is a circle in its colour. The latest detail lives in the list below and in the day's own card */
-/* the circle is the number's own box and the number is centred by text alignment alone, not by a grid inside a button (which iPhones can lay out
-   differently), so the two can't drift apart. Figures keep their natural width */
-.cd{--d:46px;display:block;height:60px;margin:0;border:0;background:none;padding:0;text-align:center;transition:transform .15s}
-button.cd:active{transform:scale(.9)}
+/* a day is a number; a day with a session is a soft tile in its colour, with its minutes and sets under the number (Joey, 1 Jan 2027).
+   Everything is centred by text alignment alone, not by a grid inside a button, which iPhones can lay out differently */
+.cd{display:block;height:68px;margin:0;border:0;background:none;padding:2px;text-align:center;transition:transform .15s}
+button.cd:active{transform:scale(.94)}
 .cd.tap{animation:cdtap .3s cubic-bezier(.3,.8,.25,1)}
-@keyframes cdtap{0%{transform:scale(.88)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
-.cd .dn{display:block;width:var(--d);height:var(--d);line-height:var(--d);margin:7px auto;padding:0;border-radius:50%;text-align:center;font-size:20px;font-weight:400;letter-spacing:0;color:var(--ink);font-variant-numeric:proportional-nums;transition:box-shadow .2s}
+@keyframes cdtap{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.cd .dt{display:block;height:100%;padding-top:5px;border-radius:12px;color:var(--ink);transition:box-shadow .2s}
+.cd .dn{display:block;font-size:20px;line-height:24px;font-weight:400}
+.cd small{display:block;font-size:11px;line-height:14px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;color:var(--ink)}
 .cd.out{visibility:hidden}
-.cd.has .dn{background:color-mix(in srgb,var(--c) var(--tint),transparent);color:var(--ct);font-weight:600}
-.cd.multi .dn{background:linear-gradient(135deg,color-mix(in srgb,var(--c) var(--tint),transparent) 50%,color-mix(in srgb,var(--c2) var(--tint),transparent) 50%)}
+.cd.has .dt{background:color-mix(in srgb,var(--c) var(--tint),transparent)}
+.cd.has .dn{color:var(--ct);font-weight:600}
+.cd.multi .dt{background:linear-gradient(135deg,color-mix(in srgb,var(--c) var(--tint),transparent) 50%,color-mix(in srgb,var(--c2) var(--tint),transparent) 50%)}
 .cd.today .dn{color:var(--teal);font-weight:600}
-.cd.today.has .dn{background:var(--c);color:var(--onc)}
-.cd.sel .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
-@media(max-height:700px){.cd{--d:42px;height:50px}.cd .dn{margin:4px auto}}
-@media(max-width:350px){.cd{--d:36px;height:44px}.cd .dn{font-size:17px}}
+.cd.today.has .dt{background:var(--c)}.cd.today.has .dn,.cd.today.has small{color:var(--onc)}
+.cd.sel .dt{box-shadow:0 0 0 2px var(--ink)}
+@media(max-width:350px){.cd .dn{font-size:17px}.cd small{letter-spacing:-.04em}}
 .dm{place-items:stretch;padding:calc(var(--st) + 10px) 0 0}
 .dbox{max-width:560px;margin:0 auto;width:100%;max-height:100%;overflow:hidden auto;overscroll-behavior:contain;padding:12px 16px 18px;align-self:stretch;border-radius:26px 26px 0 0;padding-bottom:calc(18px + var(--sb))!important}
 .dtop{display:flex;align-items:center;gap:10px;position:sticky;top:-12px;background:var(--bg);margin:-12px -16px 4px;padding:12px 16px 8px;z-index:1}

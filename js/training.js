@@ -43,9 +43,9 @@ const isStalled=h=>h.length>=2&&stall(h)>=3,exStat=(id,h,c)=>learning(id,h)?['le
 const setTxt=(p,t)=>p.bw&&!(num(t.w)>0)?`${t.r} reps`:`${fmt(num(t.w))} kg × ${t.r}`;
 
 /* next weight up, and about 10% down. Dumbbells land on a pair that's on the rack; a drop is always at least one step below. */
-const onRack=(w,ok)=>DBS.filter(ok).reduce((a,k)=>a===null||Math.abs(k-w)<Math.abs(a-w)?k:a,null);
-const stepUp=(ex,top)=>(isDb(ex)?onRack(top+ex.inc,k=>k>top):null)??top+ex.inc;
-const stepDown=(ex,top)=>isDb(ex)?onRack(top*.9,k=>k<top)??0:Math.min(Math.round(top*.9/ex.inc),Math.ceil(top/ex.inc-1e-9)-1)*ex.inc;
+const onRack=(ex,w,ok)=>rackList(ex).filter(ok).reduce((a,k)=>a===null||Math.abs(k-w)<Math.abs(a-w)?k:a,null);
+const stepUp=(ex,top)=>(isDb(ex)?onRack(ex,top+ex.inc,k=>k>top):null)??top+ex.inc;
+const stepDown=(ex,top)=>isDb(ex)?onRack(ex,top*.9,k=>k<top)??0:Math.min(Math.round(top*.9/ex.inc),Math.ceil(top/ex.inc-1e-9)-1)*ex.inc;
 function suggest(ex,n){
   const h=hist(ex.id);
   if(!h.length){const bw=ex.eq==='Bodyweight';return{kind:'new',head:'First time.',msg:bw?`Bodyweight: log 0 kg and aim for ${ex.lo}–${ex.hi} reps.`:`Pick a weight you can lift for ${ex.lo}–${ex.hi} reps, stopping 1–2 reps short of failure.`,sets:rep(n,()=>({w:bw?'0':'',r:String(ex.lo)}))}}

@@ -8,26 +8,46 @@ function renderCal(dir){
   for(let i=0;i<off;i++)h+='<span class="cd out"></span>';
   for(let d=1;d<=days;d++){const k=y+'-'+pad2(m+1)+'-'+pad2(d),ss=byD[k]||[],t=k===today(),sel=selDay===k?' sel':'';
     if(ss.length){const s=ss[0],n=ss.reduce((a,x)=>a+nSets(x),0),mn=ss.reduce((a,x)=>a+(x.mins||0),0),lab=ss.map(x=>dayOf(x.day).id===x.day?dayOf(x.day).short:(x.dayName||x.day)).join('+');
-      h+=`<button class="cd has${ss.length>1?' multi':''}${t?' today':''}${sel}" data-d="${k}" style="--c:${COL[s.day]||'var(--teal)'};--c2:${COL[(ss[1]||s).day]||'var(--teal)'}" aria-label="${esc(dlabel(k))}: ${esc(lab)}, ${n} sets${mn?`, ${mn} min`:''}"><span class="dn">${d}</span></button>`}
-    else h+=`<button class="cd${t?' today':''}${sel}" data-e="${k}" aria-label="${esc(dlabel(k))}: no session"><span class="dn">${d}</span></button>`}
+      h+=`<button class="cd has${ss.length>1?' multi':''}${t?' today':''}${sel}" data-d="${k}" style="--c:${COL[s.day]||'var(--teal)'};--c2:${COL[(ss[1]||s).day]||'var(--teal)'}" aria-label="${esc(dlabel(k))}: ${esc(lab)}, ${n} sets${mn?`, ${mn} min`:''}"><span class="dt"><b class="dn">${d}</b>${mn?`<small>${mn} min</small>`:''}<small>${n} sets</small></span></button>`}
+    else h+=`<button class="cd${t?' today':''}${sel}" data-e="${k}" aria-label="${esc(dlabel(k))}: no session"><span class="dt"><b class="dn">${d}</b></span></button>`}
   const c=$('#cal');slide(()=>c,dir,()=>{c.innerHTML=h},{clip:()=>c.parentElement.getBoundingClientRect()});
   renderCalFigs();
 }
-/* the session split bar counts every session ever logged (Joey, 31 Dec 2026); the three figures under it are for the month on screen */
-function renderCalFigs(){
-  const [y,m]=calM,pre=y+'-'+pad2(m+1)+'-',ms=sessions.filter(s=>s.date.startsWith(pre)),n=ms.length,days=new Set(ms.map(s=>s.date));
-  const cnt=plan.days.map(d=>({d,n:sessions.filter(s=>s.day===d.id).length})),tot=cnt.reduce((a,c)=>a+c.n,0),mins=ms.reduce((a,s)=>a+(s.mins||0),0),hrs=Math.round(mins/6)/10;
-  /* longest run of days off inside the month, not counting days before the first session ever or days still to come (today counts once it's over) */
-  const first=sessions.length?sessions[sessions.length-1].date:null;let run=0,off=0;
+/* the session split bar counts every session ever logged (Joey, 31 Dec 2026). The three figures are for the month on screen; tapping one swaps
+   just that one to all time and back (Joey, 1 Jan 2027) */
+const figAll=[false,false,false];
+/* longest run of days off between two dates, today counting only once it's over */
+function longestBreak(ds){const n=ds.map(dnum).sort((a,b)=>a-b);let off=0;n.forEach((d,i)=>{if(i)off=Math.max(off,d-n[i-1]-1)});return off}
+function calFigs(){
+  const [y,m]=calM,pre=y+'-'+pad2(m+1)+'-',ms=sessions.filter(s=>s.date.startsWith(pre)),hrs=a=>Math.round(a.reduce((t,s)=>t+(s.mins||0),0)/6)/10,en=a=>Math.round(a.filter(s=>s.energy).length/a.length*100);
+  /* in a month: not counting days before the first session ever, or days still to come */
+  const first=sessions.length?sessions[sessions.length-1].date:null,days=new Set(ms.map(s=>s.date));let run=0,off=0;
   for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=pre+pad2(i);if(!first||k<first||k>today())continue;if(days.has(k))run=0;else if(k<today())off=Math.max(off,++run)}
-  const en=ms.filter(s=>s.energy).length;
+  const when=new Date(y,m,1).toLocaleDateString('en-GB',{month:'long'}),brk=b=>[b,`day${b===1?'':'s'}`];
+  return[['Time trained',a=>[hrs(a),'hr']],['Longest break',(a,all)=>brk(all?longestBreak([...a.map(s=>s.date),today()]):off)],['With energy drink',a=>[en(a),'%']]].map(([l,f],i)=>{
+    const all=figAll[i],a=all?sessions:ms,[v,u]=a.length?f(a,all):['–',''];return{l,v,u,when:all?'All time':when}})}
+const figHTML=f=>`<b class="num">${f.v}<i>${f.u}</i></b><span>${f.l}</span><em>${f.when}</em>`;
+function renderCalFigs(){
+  const cnt=plan.days.map(d=>({d,n:sessions.filter(s=>s.day===d.id).length})),tot=cnt.reduce((a,c)=>a+c.n,0);
   const sp=$('#calSplit');if(sp.children.length!==cnt.length)sp.innerHTML=cnt.map(()=>'<i style="--w:0%"></i>').join('');
   void sp.offsetWidth;cnt.forEach((c,i)=>{const el=sp.children[i];el.style.setProperty('--c',COL[c.d.id]||'var(--mute)');el.style.setProperty('--w',(tot?c.n/tot*100:0)+'%')});
   sp.setAttribute('aria-label','Session split, all time: '+cnt.map(c=>`${c.n} ${c.d.short}`).join(', '));
-  $('#calFigs').innerHTML=[[n?hrs:'–',n?'hr':'','Trained this month'],[n?off:'–',n?`day${off===1?'':'s'}`:'','Longest break'],[n?Math.round(en/n*100):'–',n?'%':'','With energy drink']].map(([v,u,l])=>`<div class="fig"><b class="num">${v}<i>${u}</i></b><span>${l}</span></div>`).join('');
-  /* every session in the month, newest first, with its sets and minutes */
-  $('#woH').innerHTML=`Workouts<span>${n||''}</span>`;
-  $('#woL').innerHTML=ms.map(s=>{const d=plan.days.find(x=>x.id===s.day),a=ago(s.date);return`<button class="hr" data-d="${s.date}" style="--c:${COL[s.day]||'var(--teal)'}"><span class="bi">${ICON[s.day]||ICON.def}</span><span class="wt"><b>${esc(d?d.short:(s.dayName||s.day))}</b><small>${nSets(s)} sets${s.mins?`, ${esc(s.mins)} min`:''}</small></span><span class="ld">${a===0?'Today':a===1?'Yesterday':esc(dshort(s.date))}</span><i class="chev" aria-hidden="true"></i></button>`}).join('')||'<p class="sub">No workouts this month.</p>'}
+  $('#calFigs').innerHTML=calFigs().map((f,i)=>`<button class="fig" data-f="${i}">${figHTML(f)}</button>`).join('')}
+$('#calFigs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const i=+b.dataset.f;figAll[i]=!figAll[i];b.innerHTML=figHTML(calFigs()[i]);
+  if(!reduced())[b.firstElementChild,b.lastElementChild].forEach(x=>x.animate([{transform:`translateY(${figAll[i]?10:-10}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:EASE}))});
+/* Workouts: one row per month, newest first. Tapping a month drops its sessions down and closes the one that was open */
+let openMon=null;
+function renderWorkouts(){
+  const by={};sessions.forEach(s=>{(by[s.date.slice(0,7)]=by[s.date.slice(0,7)]||[]).push(s)});
+  $('#woH').innerHTML=`Workouts<span>${sessions.length||''}</span>`;
+  $('#woL').innerHTML=Object.keys(by).sort().reverse().map(k=>{const a=by[k],[y,m]=k.split('-').map(Number),o=k===openMon,mn=a.reduce((t,s)=>t+(s.mins||0),0);
+    return`<div class="mon${o?' open':''}"><button class="hr mh" data-mon="${k}" aria-expanded="${o}"><span class="wt"><b>${new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><small>${a.length} workout${a.length>1?'s':''}${mn?`, ${Math.round(mn/6)/10} hr`:''}</small></span><i class="chev" aria-hidden="true"></i></button>
+<div class="gl"${o?'':' inert'}><div>${a.map(woRow).join('')}</div></div></div>`}).join('')||'<p class="sub">No workouts yet.</p>'}
+const woRow=s=>{const d=plan.days.find(x=>x.id===s.day),a=ago(s.date);return`<button class="hr" data-d="${s.date}" style="--c:${COL[s.day]||'var(--teal)'}"><span class="bi">${ICON[s.day]||ICON.def}</span><span class="wt"><b>${esc(d?d.short:(s.dayName||s.day))}</b><small>${nSets(s)} sets${s.mins?`, ${esc(s.mins)} min`:''}</small></span><span class="ld">${a===0?'Today':a===1?'Yesterday':esc(dlabel(s.date).replace(/ \w+$/,''))}</span><i class="chev" aria-hidden="true"></i></button>`};
+$('#woL').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(!b)return;openMon=openMon===b.dataset.mon?null:b.dataset.mon;
+  $('#woL').querySelectorAll('.mon').forEach(x=>{const h=x.firstElementChild,o=h.dataset.mon===openMon;x.classList.toggle('open',o);h.setAttribute('aria-expanded',o);x.lastElementChild.inert=!o});
+  /* a longer month closing above would carry the tapped one off the screen, so the page follows it */
+  const y=b.getBoundingClientRect().top,t0=performance.now(),f=()=>{const d=b.getBoundingClientRect().top-y;if(d<-1)scrollBy(0,d);if(performance.now()-t0<400)requestAnimationFrame(f)};requestAnimationFrame(f)});
 const nSets=s=>s.entries.reduce((a,e)=>a+e.sets.length,0)+(s.max||[]).reduce((a,m)=>a+m.tries.length,0);
 function sessByDay(){const byD={};sessions.forEach(s=>{(byD[s.date]=byD[s.date]||[]).push(s)});return byD}
 function setSel(k){selDay=k;$('#cal').querySelectorAll('.cd.sel').forEach(x=>x.classList.remove('sel'));if(k){const c=$('#cal').querySelector(`[data-d="${k}"],[data-e="${k}"]`);if(c)c.classList.add('sel')}}

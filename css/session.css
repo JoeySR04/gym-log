@@ -10,7 +10,7 @@ body.onhome .home{position:fixed;z-index:1;top:var(--hh,64px);bottom:calc(var(--
 @media (display-mode:standalone){html{min-height:calc(100% + var(--st))}}
 body.onhome{padding-bottom:calc(var(--navv,0px) + var(--bh,0px))!important}
 .bigs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-.intro .big,.intro .smalls,.intro .pcard{animation:up .45s ease backwards;animation-delay:calc(var(--i,2)*70ms)}/* backwards, not both: a held end frame would block the press effect */
+.intro .days3,.intro .pcard{animation:up .45s ease backwards;animation-delay:calc(var(--i,2)*70ms)}/* backwards, not both: a held end frame would block the press effect */
 /* session */
 .days{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .days .hl{position:absolute;top:0;left:0;height:100%;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg));pointer-events:none}
@@ -106,8 +106,10 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .rest span{font-size:14px;color:var(--mute)}
 /* ---------- home: the next workout, the other two as rows, then a 4-week chart. Heights share the screen; on small ones details drop out ---------- */
 .bigs{gap:12px}
-.big.hero{flex:0 1 226px;min-height:0;container-type:size;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:0;border-radius:26px;background:var(--card);padding:16px;text-align:left;overflow:hidden;transition:transform .15s}
-.big:active{transform:scale(.97)}
+/* all three days share one card: the next one large at the top, the others as rows under it */
+.days3{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:26px;overflow:hidden}
+.big.hero{flex:0 1 226px;min-height:0;container-type:size;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:0;background:none;padding:16px;text-align:left;overflow:hidden}
+.big:active,.big.press{transform:none}.big .go{transition:transform .15s}.big:active .go,.big.press .go{transform:scale(.97)}
 .bi{flex:none;display:grid;place-items:center;border-radius:50%;color:var(--ct);background:color-mix(in srgb,var(--c) 18%,transparent)}
 .ht{display:flex;justify-content:space-between;gap:12px}
 .ht>span:first-child{display:grid;align-content:start}
@@ -125,7 +127,8 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 @container (max-height:118px){.big.hero small{display:none}}
 @container (max-height:96px){.ht em{display:none}}
 @container (max-height:84px){.big.hero .go{display:none}}
-.smalls{flex:none;background:var(--card);border-radius:26px;overflow:hidden}
+.smalls{flex:none}
+.smalls .hr:first-child::before{content:'';position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
 .hr{position:relative;width:100%;height:58px;display:flex;align-items:center;gap:12px;padding:0 16px;border:0;background:none;text-align:left}
 .hr:active,.hr.press{transform:none;background:var(--fill)}
 .hr+.hr::before{content:'';position:absolute;top:0;left:68px;right:16px;height:1px;background:var(--line)}
@@ -172,6 +175,8 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .strip i.pop{animation:pop .45s ease}
 .strip:empty{display:none}
 #notice{scroll-margin-top:calc(var(--st) + 40px)}
+/* the exercise and the list; the one leaving is held in place over the one arriving */
+.panes{position:relative}.panes>*{backface-visibility:hidden}.panes>.leave{position:absolute;left:0;right:0}
 .pager{overflow:hidden;overflow:clip;/* clip: nothing (a focus, a tap) can nudge the row of cards sideways */margin-inline:calc(-1*max(16px,4vw));touch-action:pan-y;transition:height .32s cubic-bezier(.3,.8,.25,1)}
 .pager .cards{display:flex;align-items:flex-start;gap:0;will-change:transform;transition:transform .34s cubic-bezier(.3,.8,.25,1)}
 .pager .cards.drag{transition:none}
@@ -186,7 +191,8 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 /* what to do today, at the end of the line under the name */
 .adv{font-weight:600;white-space:nowrap;color:var(--teal)}.adv.up{color:var(--good)}.adv.stall{color:var(--hot)}
 .xn+.last{font-size:16px;line-height:1.4}
-.card .cf[hidden]{display:none}
+.xh{display:flex;align-items:center;gap:4px}.xh .ib{flex:none;width:44px;height:44px;margin:-6px 0}
+.card .mi{margin:0}.card .mi .abt{overflow:hidden;min-height:0;padding:0}.card .mi .abt p{font-size:14px;color:var(--mute);margin:0 0 8px;padding:0}.card .mi p::after{display:none}.card .abt b{color:var(--ink);font-weight:600}
 .card .aim{margin:0 0 12px;padding:0;border:0;background:none}
 .card .aim.stall b{color:var(--hot)}
 .eqw{border-radius:26px;padding:12px;margin:0 0 12px;background:var(--card)}
@@ -213,9 +219,9 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .plb svg{display:block;width:100%;height:100%}
 .flyp{position:fixed;z-index:16;border-radius:5px;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.25)}
 .dbb{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left}
-.dbb svg{flex:none;width:96px;height:48px;color:var(--ink)}
+.dbb .wi{--u:1.4px;flex:none}
 .dbb b{font-size:34px;line-height:1}
-.dbb span{display:block;font-size:14px;color:var(--mute)}
+.dbb div span{display:block;font-size:14px;color:var(--mute)}
 .dbb .chev{margin-left:auto;margin-right:6px}
 .dbb[aria-expanded=true] .chev{transform:rotate(135deg)}
 .dbwrap .dbrow{transition:opacity .25s}
@@ -223,12 +229,22 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .dbwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.25,1)}
 .dbwrap.open{grid-template-rows:1fr}
 .dbwrap>div{overflow:hidden}
+.wi{--u:.93px;--iron:light-dark(#5b6066,#8d9299);position:relative;display:block;width:calc(60*var(--u));height:calc(36*var(--u))}
+.wi i{position:absolute;display:block}
+.wi .wt1{--s:var(--iron);width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transition:width .28s cubic-bezier(.3,1.5,.5,1),height .28s cubic-bezier(.3,1.5,.5,1)}
+.wi.db .hd{left:20%;right:20%;top:calc(50% - 2.2*var(--u));height:calc(4.4*var(--u));background:light-dark(#a3a8ad,#5e6368)}
+.wi.db .wt1{top:50%;transform:translateY(-50%);border-radius:calc(3*var(--u))}.wi.db .l{right:73.3%}.wi.db .r{left:73.3%}
+.wi.kb .wt1{left:50%;bottom:calc(1*var(--u));transform:translateX(-50%);border-radius:50%}
+/* the kettlebell's handle grows with it */
+.wi.kb .hd{left:50%;bottom:calc((var(--h)*.72 + 1)*var(--u));width:calc(var(--w)*.72*var(--u));height:calc((var(--h)*.28 + 6)*var(--u));transform:translateX(-50%);border:calc(3.2*var(--u)) solid color-mix(in srgb,var(--iron) 82%,#000);border-bottom:0;border-radius:calc(7*var(--u)) calc(7*var(--u)) 0 0;transition:width .28s,height .28s,bottom .28s}
+.wi.grow{animation:wgrow .36s cubic-bezier(.3,.8,.25,1)}.wi.shrink{animation:wshrink .36s cubic-bezier(.3,.8,.25,1)}
+@keyframes wgrow{40%{transform:scale(1.16)}}@keyframes wshrink{40%{transform:scale(.86)}}
 .dbrow{display:flex;gap:4px;overflow-x:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;padding:10px 0 4px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .dbrow::-webkit-scrollbar{display:none}
 .dbrow::before,.dbrow::after{content:'';flex:0 0 calc(50% - 34px)}
 .dbi{flex:none;width:64px;scroll-snap-align:center;display:grid;justify-items:center;gap:2px;border:2px solid transparent;border-radius:12px;background:none;padding:6px 0;color:var(--mute);transition:color .2s,border-color .2s,transform .2s}
-.dbi svg{width:56px;height:34px}
-.dbi span{font:700 16px var(--fh)}
+.dbi .wi{opacity:.5;transition:opacity .2s}.dbi.on .wi{opacity:1}
+.dbi>span:last-child{font:700 16px var(--fh)}
 .dbi.on{color:var(--ink);background:var(--fill);transform:scale(1.08)}
 /* all the sets share one card: finished ones ticked, the one in hand with its − and +, the rest waiting in grey */
 .sets{background:var(--card);border-radius:26px;overflow:hidden}
@@ -246,21 +262,19 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .sv b{font:400 16px var(--fh);font-variant-numeric:tabular-nums;display:inline-block}
 .wr2{font-size:16px;font-weight:400}
 .set.done .sv,.set.done .sv b{color:var(--ink)}
+/* a finished set is plainly finished: the whole row turns green. Tapping it opens it again */
+.sets:not(.mx) .set.cmp.done{background:color-mix(in srgb,light-dark(#34c759,#30d158) 20%,transparent)}
+.sets:not(.mx) .set.cmp.done .n,.sets:not(.mx) .set.cmp.done .sv b{font-weight:600}
+.sets .set.cmp.done+.set.cmp.done::before{background:color-mix(in srgb,light-dark(#34c759,#30d158) 30%,transparent)}
 .sw{display:grid;gap:2px;justify-items:stretch}.sw small{font-size:12px;text-align:center;color:var(--mute)}
 .sets .step{height:46px}
 .sets .step input{font-size:20px}
 .sets .tick{height:46px}
 .sets.mx .sv{justify-content:center;gap:4px}.sets.mx .n{line-height:1.5!important;align-self:center!important}
-/* the menu behind "..." */
-.sbody .rows{margin-bottom:12px}
-.mrow{display:block;width:calc(100% - 32px);min-height:50px;margin:0 16px;padding:0;border:0;background:none;text-align:left;font-size:17px;color:var(--teal)}
-.mrow+.mrow{border-top:1px solid var(--line)}
-.mrow:active,.mrow.press{transform:none!important;opacity:.5}
-.abt{padding:4px 16px 0}.abt h4{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--mute)}.abt p{margin:0;font-size:16px;line-height:1.4}
 /* what you can do to the exercise: a row of equal buttons */
 .card .cf{display:flex;flex-wrap:nowrap;gap:8px;margin:12px 0 0}
 .card .cf:empty{display:none}
-.card .cf .lnk{flex:1 1 0;padding:0 4px;border-radius:12px;background:var(--card);color:var(--ink);font-size:14px;white-space:nowrap}
+.card .cf .lnk{flex:1 1 0;padding:0 4px;border-radius:12px;background:var(--card);color:var(--teal);font-size:16px;white-space:nowrap;border-radius:999px}.card .cf .lnk:disabled{color:var(--mute);opacity:.5}
 .nxt{width:100%;margin-top:10px;padding:12px 0 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center}
 .nxt b{color:var(--ink);font-weight:600}
 .nxt:active{opacity:.6}
@@ -277,6 +291,9 @@ body.inlist .rest span::after,body:not(.insess) .rest span::after{content:'';dis
 .xr .xt small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
 .xr.now .xt small{color:var(--ct)}
 .xr.done .no{background:light-dark(#34c759,#30d158);color:#fff}
+.xr.done,.xr.done:active{background:color-mix(in srgb,light-dark(#34c759,#30d158) 20%,transparent)}.xr.done .xt small{color:var(--good)}
+.xr.done+.xr.done::before{background:color-mix(in srgb,light-dark(#34c759,#30d158) 30%,transparent)}
+.sets .set.cmp.done+.set:not(.done)::before,.xr.done+.xr:not(.done)::before{display:none}
 /* picker */
 .ps{min-height:46px;width:100%;padding:0 12px;margin-bottom:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}

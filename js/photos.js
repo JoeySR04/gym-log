@@ -7,7 +7,7 @@ const PH={db:null,
 const purl=new Map();
 async function photoURL(id){if(purl.has(id))return purl.get(id);const b=await PH.get(id).catch(()=>null)||await photoFromGh(id);if(!b)return null;const u=URL.createObjectURL(b);purl.set(id,u);return u}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.8)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-const CAM='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
+const CAM='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h2.3L8.1 4.5h7.8l1.8 3H20v12H4z"/><circle cx="12" cy="12" r="3.1"/></svg>';
 /* a row of thumbnails plus an "add photo" tile; get() returns the ids, set(ids) stores them */
 function photoStrip(el,get,set){
   const draw=()=>{const ids=get();el.innerHTML=ids.map(id=>`<button class="pht" data-ph="${esc(id)}" aria-label="Open photo"><img alt=""></button>`).join('')+`<label class="pha">${CAM}<span>${ids.length?'Add':'Add photo'}</span><input type="file" accept="image/*" multiple></label>`;

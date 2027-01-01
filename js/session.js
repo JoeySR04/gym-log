@@ -39,16 +39,30 @@ function flipRows(c,old){if(!c||reduced())return;let any=false;
   if(any)trackH(c,320)}
 /* while a panel inside the card opens or closes, the pager's height follows it frame by frame */
 function trackH(c,ms=380){const pg=$('#pager'),t0=performance.now();pg.style.transition='none';
-  const f=()=>{pg.style.height=c.offsetHeight+'px';if(performance.now()-t0<ms)requestAnimationFrame(f);else pg.style.transition=''};requestAnimationFrame(f)}
+  /* the card may be redrawn meanwhile (a quick second tap): follow the new one */
+  const f=()=>{if(!c.isConnected)c=$('#cards').children[curI()]||c;pg.style.height=c.offsetHeight+'px';if(performance.now()-t0<ms)requestAnimationFrame(f);else pg.style.transition=''};requestAnimationFrame(f)}
 function goEx(i,anim=true){const n=draft.order.length;if(!n)return;i=Math.max(0,Math.min(n-1,i));const ch=i!==curI();draft.cur=i;saveDraft();renderStrip();fitPager(anim);centreDb($('#cards').children[i],false);
   if(ch&&scrollY>0)scrollTo({top:0,behavior:reduced()?'auto':'smooth'})}
 const markList=()=>document.body.classList.toggle('inlist',smode==='list'&&document.body.classList.contains('insess'));
 /* inside a session: the exercise on screen, or the list */
 const sessPane=()=>$(smode==='one'?'#pager':'#xlist');
+/* The list and the exercise slide past each other. Both are the real thing, not copies, and nothing is redrawn on the way, so the phone only has to
+   move two finished pictures. Tapping again halfway turns them round from where they are. If the page was scrolled, the title and bars ease back in. */
 function setMode(m){
   if(m===smode)return;
-  const upd=()=>{smode=m;markList();$('#pager').hidden=m!=='one';$('#xlist').hidden=m!=='list';if(m==='list')renderXList();renderStrip();if(m==='one'){fitPager(false);centreDb($('#cards').children[curI()],false)}window.scrollTo(0,0)};
-  slide(sessPane,m==='one'?1:-1,upd,{clip:below($('#strip'))});
+  const dir=m==='one'?1:-1,W=document.documentElement.clientWidth,out=sessPane(),inn=$(m==='one'?'#pager':'#xlist'),box=$('#panes'),y=scrollY,
+    xOf=el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,mid=slideNow&&slideNow.mode?[xOf(out),xOf(inn)]:null;
+  slideEnd();smode=m;if(m==='list')renderXList();inn.hidden=false;
+  const cs=[...$('#cards').children],done=()=>{out.hidden=true;out.inert=false;out.classList.remove('leave');out.style.top='';box.style.clipPath='';cs.forEach(c=>{c.style.visibility=''})};
+  if(m==='one'){fitPager(false);centreDb(cs[curI()],false,true)}
+  markList();renderStrip();
+  if(reduced()){done();scrollTo(0,0);return}
+  out.inert=true;out.classList.add('leave');out.style.top=-y+'px';box.style.clipPath='inset(0 -100vw -100vh)';if(y)scrollTo(0,0);
+  /* the exercises either side aren't on show, so they needn't be drawn */
+  cs.forEach((c,i)=>{if(i!==curI())c.style.visibility='hidden'});
+  const o={duration:SLIDE,easing:EASE,fill:'both'},X=v=>({transform:`translate3d(${v}px,0,0)`}),an=[out.animate([X(mid?mid[0]:0),X(-dir*W)],o),inn.animate([X(mid?mid[1]:dir*W),X(0)],o)];
+  if(y){const h=Math.min(y,$('.top').offsetHeight);[$('.top'),$('#strip')].forEach(el=>an.push(el.animate([{transform:`translateY(${-h}px)`},{transform:'none'}],o)))}
+  const me=slideNow={mode:true,host:{remove(){}},an,end:()=>{done();const p=sessPane();p.hidden=false}};an[0].onfinish=()=>{if(slideNow===me)slideEnd()}
 }
 function renderSession(dayAnim){
   ensure();const h=onHome();$('#home').hidden=!h;$('#sess').hidden=h;
@@ -74,22 +88,16 @@ function goState(){
     if(focJ(x)!==j){delete x.f;rerenderCard(id)}const b=$('#cards').children[curI()].querySelector('.foc [data-a=tick]');if(b)b.click()}};
   const k=draft.order.findIndex(q=>draft.ex[q].sets.some(t=>!t.d));return k>=0?{t:'Next exercise',go:()=>goEx(k)}:{t:'Finish session',go:confirmFinish}}
 function syncGo(){const g=goState(),n=doneCount(),bar=$('#bar');if(g)$('#goT').textContent=g.t;
-  bar.classList.toggle('one',!!g);bar.style.setProperty('--c',COL[draft.day]||'var(--teal)');bar.classList.toggle('show',n>0||!!g);document.body.classList.toggle('hasbar',n>0||!!g)}
+  bar.classList.toggle('one',!!g);bar.style.setProperty('--c',COL[draft.day]||'var(--teal)');bar.classList.toggle('show',n>0||!!g);document.body.classList.toggle('hasbar',n>0||!!g);
+  /* sets done out of sets planned: along the bottom of Finish when that's showing, else under the session time */
+  const all=draft.order.reduce((a,id)=>a+draft.ex[id].sets.length,0);document.body.style.setProperty('--sp',all?Math.min(1,n/all):0);document.body.classList.toggle('finbar',n>0&&!g)}
 $('#goSet').addEventListener('click',()=>{const g=goState();if(g)g.go()});
-/* everything else you can do to the exercise, and the longer notes about it, live behind the "..." button */
-$('#moreB').addEventListener('click',()=>{
-  const id=draft.order[curI()],c=$('#cards').children[curI()],e=info(id),x=draft.ex[id],n=doneCount(),h=hist(id),B=best4(h),L=B||h[h.length-1],s=suggest(e,x.sets.length);if(!c)return;
-  const row=(k,t)=>`<button class="mrow" data-go="${k}">${t}</button>`,acts=[...c.querySelectorAll('.cf [data-a]')].map(b=>row(b.dataset.a,({add:'Add a set',del:'Remove a set',swap:'Swap exercise',skip:'Skip today'})[b.dataset.a]||b.textContent));
-  openSheet(e.name,`<div class="rows">${acts.join('')}</div><div class="rows">${row('list','See every exercise')}${row('finish',n?`Finish session (${n} set${n>1?'s':''})`:'Finish session')}</div>
-<div class="abt"><h4>Today</h4><p><b>${esc(s.head)}</b> ${esc(s.msg)}</p>${L?`<h4>${B?'Best in the last 4 weeks':'Last time'}, ${esc(dlabel(L.date))}</h4><p>${setsTxt(L.sets)}</p>`:''}${e.tip?`<h4>Technique</h4><p>${esc(e.tip)}</p>`:''}</div>`,(b,close)=>b.addEventListener('click',ev=>{
-    const r=ev.target.closest('[data-go]');if(!r)return;const k=r.dataset.go;close();
-    if(k==='list')setMode('list');else if(k==='finish')confirmFinish();else{const q=c.isConnected&&c.querySelector(`.cf [data-a="${k}"]`);if(q)q.click()}}))});
 function updBar(){markList();const n=doneCount();syncGo();sizeHome();$('#finish').textContent=n?`Finish (${n} set${n>1?'s':''})`:'Finish session';tickRest()}
 function tickRest(){
   if(!draft)return;{const t=draft.start&&draft.date===today()?Math.floor((Date.now()-draft.start)/1000):0;$('#elT').textContent=t>=3600?Math.floor(t/3600)+':'+pad2(Math.floor(t%3600/60))+':'+pad2(t%60):mmss(t)}const st=$('#stime');
   st.textContent=draft.start&&draft.date===today()?`Started ${new Date(draft.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, ${Math.round((Date.now()-draft.start)/60000)} min in.`:'';
   const el=draft.lastTick?Math.floor((Date.now()-draft.lastTick)/1000):-1;
-  $('#goR').textContent=el<0||el>1200?'':el>=((draft.lastEx&&info(draft.lastEx).rest)||120)?`Rested, ${mmss(el)}`:`Rest ${mmss(el)} of ${mmss((draft.lastEx&&info(draft.lastEx).rest)||120)}`;
+  $('#goSet').classList.toggle('resting',el>=0&&el<=1200);$('#goR').textContent=el<0||el>1200?'':el>=((draft.lastEx&&info(draft.lastEx).rest)||120)?`Rested, ${mmss(el)}`:`Rest ${mmss(el)} of ${mmss((draft.lastEx&&info(draft.lastEx).rest)||120)}`;
   if(el<0||el>1200){$('#bar').style.setProperty('--rp',0);$('#rest').textContent='0:00';$('#restT').textContent='rest';$('#bar').classList.remove('ready');return}
   const tgt=(draft.lastEx&&info(draft.lastEx).rest)||120;
   $('#rest').textContent=mmss(el);$('#restT').textContent=el>=tgt?'Rested. Next set.':`of ${mmss(tgt)} rest`;$('#bar').classList.toggle('ready',el>=tgt);$('#bar').style.setProperty('--rp',Math.min(1,el/tgt));
