@@ -2,9 +2,9 @@
 /* ---------- segmented controls ---------- */
 function placeSeg(el,anim){const b=el.querySelector('button.on'),ind=el.querySelector('.ind');if(!b||!ind)return;if(!anim)el.classList.remove('go');ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(!anim)requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('go')))}
 /* press, or hold and slide: the item under the finger is selected as soon as the finger reaches it */
-function segSlide(el,pick){let on=false;const at=x=>[...el.querySelectorAll('button')].find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<r.right});
-  el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}const b=at(e.clientX);if(b)pick(b)});
-  el.addEventListener('pointermove',e=>{if(!on)return;const b=at(e.clientX);if(b)pick(b)});
+function segSlide(el,pick){let on=false;const at=e=>sideways()?btnAt(e,el):[...el.querySelectorAll('button')].find(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right});
+  el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}const b=at(e);if(b)pick(b)});
+  el.addEventListener('pointermove',e=>{if(!on)return;const b=at(e);if(b)pick(b)});
   ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,()=>{on=false}));
   el.addEventListener('keydown',e=>{const b=e.target.closest('button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(b)}})}
 function setSeg(el,sel){el.querySelectorAll('button').forEach(b=>{const on=b.matches(sel);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});placeSeg(el,el.classList.contains('go'))}
@@ -15,7 +15,7 @@ let sheetClose=null;
 function openSheet(title,html,onMount){
   const r=$('#sheetRoot');r.innerHTML=`<div class="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="shd"><h2>${esc(title)}</h2><button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sbody">${html}</div></div></div>`;
   const bg=r.firstElementChild;document.body.style.overflow='hidden';
-  const close=()=>{if(sheetClose!==close)return;sheetClose=null;document.body.style.overflow='';if(reduced()){r.innerHTML='';return}bg.classList.add('out');setTimeout(()=>{if(r.firstElementChild===bg)r.innerHTML=''},240)};sheetClose=close;
+  const close=()=>{if(sheetClose!==close)return;sheetClose=null;document.body.style.overflow=$('#modalRoot').firstElementChild?'hidden':'';if(reduced()){r.innerHTML='';return}bg.classList.add('out');setTimeout(()=>{if(r.firstElementChild===bg)r.innerHTML=''},240)};sheetClose=close;
   bg.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
   if(onMount)onMount(bg.querySelector('.sbody'),close);
 }

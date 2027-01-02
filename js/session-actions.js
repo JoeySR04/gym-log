@@ -44,7 +44,7 @@ $('#cards').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;let c=b.closest('.card');const id=c.dataset.id,x=draft.ex[id];if(!x)return;
   const e=info(id),row=b.closest('.set'),fj=focJ(x);let a=b.dataset.a;
   /* the thin middle of the bar (between the collars, 70 to 270 of the drawing's 340) folds the plate buttons, like the total does */
-  if(a==='unplate'){const q=b.getBoundingClientRect(),f=(ev.clientX-q.left)/q.width*340;if(f>=70&&f<=270)a='plfold'}
+  if(a==='unplate'){const q=b.getBoundingClientRect(),f=(!sideways()?(ev.clientX-q.left)/q.width:document.documentElement.classList.contains('r')?(ev.clientY-q.top)/q.height:(q.bottom-ev.clientY)/q.height)*340;if(f>=70&&f<=270)a='plfold'}
   if(a==='next'){goEx(draft.order.indexOf(id)+1);return}
   if(a==='nomax'){redraft(null);return}
   if(a==='made'||a==='miss'||a==='untry'||a==='endtry'||a==='moretry'){

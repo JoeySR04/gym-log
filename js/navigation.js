@@ -56,11 +56,11 @@ function goView(v,anim,after,swiped){
 }
 /* bottom nav: tap or drag along it */
 {const tb=$('#tabs'),ind=tb.querySelector('.ind'),btns=[...tb.querySelectorAll('button')];let dr=null;
- const idxAt=x=>{const r=tb.getBoundingClientRect(),w=btns[0].offsetWidth;return Math.max(0,Math.min(btns.length-1,Math.floor((x-r.left-3)/w)))};
+ const idxAt=e=>{if(sideways()){const b=btnAt(e,tb);return b?btns.indexOf(b):dr?dr.i:btns.findIndex(q=>q.dataset.v===view)}const x=e.clientX,r=tb.getBoundingClientRect(),w=btns[0].offsetWidth;return Math.max(0,Math.min(btns.length-1,Math.floor((x-r.left-3)/w)))};
  /* sliding a held finger selects each item as it passes over it */
- tb.addEventListener('pointerdown',e=>{dr={x:e.clientX,moved:false,id:e.pointerId,i:idxAt(e.clientX)};try{tb.setPointerCapture(e.pointerId)}catch(_){}});
- tb.addEventListener('pointermove',e=>{if(!dr)return;if(!dr.moved&&Math.abs(e.clientX-dr.x)>6)dr.moved=true;if(!dr.moved)return;const i=idxAt(e.clientX);if(i!==dr.i){dr.i=i;const v=btns[i].dataset.v;if(v!==view)goView(v,true)}});
- const end=e=>{if(!dr)return;const wasDrag=dr.moved;dr=null;if(wasDrag){setSeg(tb,`[data-v="${view}"]`);return}const v=btns[idxAt(e.clientX)].dataset.v;if(v!==view)goView(v,true);else if(v==='session'&&!onHome()&&!document.body.classList.contains('insess'))toSession()};
+ tb.addEventListener('pointerdown',e=>{dr={x:e.clientX,moved:false,id:e.pointerId,i:idxAt(e)};try{tb.setPointerCapture(e.pointerId)}catch(_){}});
+ tb.addEventListener('pointermove',e=>{if(!dr)return;if(!dr.moved&&Math.abs(e.clientX-dr.x)>6)dr.moved=true;if(!dr.moved)return;const i=idxAt(e);if(i!==dr.i){dr.i=i;const v=btns[i].dataset.v;if(v!==view)goView(v,true)}});
+ const end=e=>{if(!dr)return;const wasDrag=dr.moved;dr=null;if(wasDrag){setSeg(tb,`[data-v="${view}"]`);return}const v=btns[idxAt(e)].dataset.v;if(v!==view)goView(v,true);else if(v==='session'&&!onHome()&&!document.body.classList.contains('insess'))toSession()};
  tb.addEventListener('pointerup',end);tb.addEventListener('pointercancel',()=>{dr=null;setSeg(tb,`[data-v="${view}"]`)});
  tb.addEventListener('keydown',e=>{const b=e.target.closest('button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(b.dataset.v!==view)goView(b.dataset.v,true)}});}
 /* swipe between pages: both pages follow the finger */
